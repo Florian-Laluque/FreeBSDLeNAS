@@ -62,7 +62,7 @@ To be defined in the repository / `proxmox-test` environment settings:
 | `PKG_PORTS_URL` | variable | ports repository (default: `https://pkg.freebsd.org/FreeBSD:15:amd64/latest`) |
 | `ENABLE_DEPLOY_TEST` | variable | `true` to enable the `deploy-test` job on tag |
 | `NAS_TEST_VM_ID` | variable | ID of the BIOS test VM (CI default: `9201`) |
-| `FORGEJO_URL` | variable | Forgejo URL for publishing the Package (default: `https://forgejo.example.com`) |
+| `PKG_FORGEJO_URL` | variable | Forgejo base URL for publishing the Package (e.g. `https://gogs.e-responsables.com`; default: `https://forgejo.example.com`) |
 | `GH_RELEASE_REPOSITORY` | variable | optional GitHub `owner/repo` (e.g. `Florian-Laluque/FreeBSDLeNAS`); when set on a tag, CI publishes the GitHub Release |
 | `PROXMOX_ENDPOINT` | variable | Proxmox API URL (`TF_VAR_proxmox_endpoint`) |
 | `PROXMOX_NODE` | variable | Proxmox node (`TF_VAR_node_name`) |

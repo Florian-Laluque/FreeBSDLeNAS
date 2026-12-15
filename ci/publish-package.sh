@@ -3,8 +3,10 @@
 # (package générique). Appelé par la CI uniquement sur un tag release.
 #
 # Variables :
-#   FORGEJO_URL       Forgejo base URL (default https://forgejo.example.com)
-#   FORGEJO_TOKEN     token avec le scope write:package (secret CI)
+#   PKG_FORGEJO_URL   Forgejo base URL (default https://forgejo.example.com;
+#                     FORGEJO_URL is accepted as a local alias only, Forgejo
+#                     rejects variable names starting with FORGEJO_)
+#   FORGEJO_TOKEN     token with write:package scope (secret CI)
 #   PACKAGE_OWNER     propriétaire (défaut flobb)
 #   PACKAGE_NAME      nom du Package (défaut FreeBSDLeNAS)
 #   VERSION           version (défaut : build/scripts/version.sh)
@@ -15,7 +17,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORK=${WORK:-$ROOT/work}
 ARCH=${ARCH:-amd64}
-URL=${FORGEJO_URL:-https://forgejo.example.com}
+URL=${PKG_FORGEJO_URL:-${FORGEJO_URL:-https://forgejo.example.com}}
 OWNER=${PACKAGE_OWNER:-flobb}
 NAME=${PACKAGE_NAME:-FreeBSDLeNAS}
 VERSION=${VERSION:-$(sh "$ROOT/build/scripts/version.sh")}

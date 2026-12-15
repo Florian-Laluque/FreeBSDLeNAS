@@ -59,7 +59,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: sh ci/publish-package.sh
         env:
-          FORGEJO_URL: ${{ vars.FORGEJO_URL }}
+          PKG_FORGEJO_URL: ${{ vars.PKG_FORGEJO_URL }}
           FORGEJO_TOKEN: ${{ secrets.PKG_TOKEN }}
           PACKAGE_OWNER: flobb
 

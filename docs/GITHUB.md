@@ -48,7 +48,9 @@ Developer push/tag ──► Forgejo repository (build CI)
    Forgejo Actions secret named `GH_RELEASE_TOKEN` (Forgejo rejects names
    starting with `GITHUB_`, `FORGEJO_`, `GITEA_`, or named `CI`).
 3. **Forgejo configuration**: add repository/environment variable
-   `GH_RELEASE_REPOSITORY=Florian-Laluque/FreeBSDLeNAS`.
+   `GH_RELEASE_REPOSITORY=Florian-Laluque/FreeBSDLeNAS`. For the optional
+   Forgejo Package, also add `PKG_FORGEJO_URL=<base URL of the Forgejo
+   instance>` and the `PKG_TOKEN` secret.
 4. **Release**: bump `VERSION`, commit, create the matching tag
    (`<pkgbase>-<VERSION>`, e.g. `15.2-RELEASE-2`), and push the tag to
    Forgejo. On a tag, CI runs:

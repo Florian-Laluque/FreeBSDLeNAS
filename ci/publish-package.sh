@@ -30,14 +30,37 @@ for f in $files; do
     [ -f "$f" ] || { echo "artefact absent: $f" >&2; exit 1; }
 done
 
+TMP=$(mktemp)
+trap 'rm -f "$TMP"' EXIT INT TERM
+published=0
 for f in $files; do
     base=$(basename "$f")
     echo "Package $NAME/$VERSION : $base ($(du -h "$f" | awk '{print $1}'))"
-    curl -fsS -X PUT \
+    code=$(curl -sS -o "$TMP" -w '%{http_code}' -X PUT \
         -H "Authorization: token $TOKEN" \
         --upload-file "$f" \
-        "$URL/api/packages/$OWNER/generic/$NAME/$VERSION/$base"
-    echo
+        "$URL/api/packages/$OWNER/generic/$NAME/$VERSION/$base")
+    case "$code" in
+        200|201)
+            published=1
+            echo "  uploaded"
+            ;;
+        409)
+            # The package version/asset already exists (e.g. re-running a tag).
+            # Keep the existing Forgejo Package and let the job continue to the
+            # official GitHub Release publication.
+            echo "  already exists; skipping"
+            ;;
+        *)
+            echo "  upload failed (HTTP $code):" >&2
+            cat "$TMP" >&2
+            exit 1
+            ;;
+    esac
 done
 
-echo "Package publié : $URL/$OWNER/-/packages/generic/$NAME/$VERSION"
+if [ "$published" = "1" ]; then
+    echo "Package published: $URL/$OWNER/-/packages/generic/$NAME/$VERSION"
+else
+    echo "Package already present: $URL/$OWNER/-/packages/generic/$NAME/$VERSION"
+fi

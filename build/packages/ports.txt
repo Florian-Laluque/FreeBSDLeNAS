@@ -1,0 +1,6 @@
+bastille
+git-lite
+samba425
+smartmontools
+vm-bhyve
+bhyve-firmware

@@ -1,0 +1,68 @@
+{{define "bastille_setup.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Assistant Bastille — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.card.done{border-color:#3a7;background:#eef8ee}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px}
+label{display:block;margin:4px 0}input,select{padding:4px;margin:2px 0;min-width:180px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px;font-size:12px}
+.badge.ok{background:#d8f0d8;border-color:#3a7}.badge.warn{background:#ffe6bd;border-color:#c80}
+.badge.err{background:#fdd;border-color:#a00}.muted{color:#666}.warn{color:#a00;font-weight:bold}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/network">Réseau jails</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a> · {{template "logout"}}</nav>
+<h1>Assistant Bastille</h1>
+<p class="muted">Bastille vit entièrement sur le pool de données : configuration, releases, templates, jails et logs. Le root RAM ne conserve que le binaire.</p>
+
+<div class="card {{if .Status.Installed}}done{{end}}">
+<h2 style="margin-top:0">1. Binaire Bastille</h2>
+{{if .Status.Installed}}<p><span class="badge ok">installé {{.Status.Version}}</span></p>
+{{else}}<p class="warn">Le binaire <code>bastille</code> est absent. Il doit être inclus dans l'image (pkgbase/ports), pas installé à chaud : /usr/local est en lecture seule.</p>{{end}}
+</div>
+
+<div class="card {{if .Status.Configured}}done{{end}}">
+<h2 style="margin-top:0">2. Dataset et configuration</h2>
+{{if .Status.Configured}}
+<p><span class="badge ok">configuré</span> <code>{{.Status.ConfPath}}</code></p>
+<p>Dataset : <code>{{.Status.Dataset}}</code> — préfixe : <code>{{.Status.Prefix}}</code></p>
+{{else}}
+<p class="muted">Choisissez un pool et un dataset. Le dataset <code>&lt;pool&gt;/jails</code> sera créé s'il n'existe pas ; Bastille utilisera <code>&lt;mountpoint&gt;/bastille</code>.</p>
+<form method="post" action="/api/v1/bastille/init" class="grid">
+  <label>Pool
+    <select name="pool" required>{{range .Pools}}<option value="{{.}}">{{.}}</option>{{end}}</select>
+  </label>
+  <label>Dataset (sous le pool) <input name="dataset" value="jails" required></label>
+  <label>Mountpoint <input name="mountpoint" placeholder="/mnt/&lt;pool&gt;/jails"></label>
+  <label>Préfixe Bastille <input name="prefix" value="bastille"></label>
+  <label>Release par défaut <input name="release" value="{{.Release}}" required></label>
+  <button type="submit">Créer le dataset et initialiser Bastille</button>
+</form>
+{{if not .Pools}}<p class="warn">Aucun pool déclaré. Créez ou importez un pool dans <a href="/pools">Stockage</a> d'abord.</p>{{end}}
+{{end}}
+</div>
+
+<div class="card {{if .Status.Releases}}done{{end}}">
+<h2 style="margin-top:0">3. Release FreeBSD</h2>
+{{if .Status.Releases}}<p>Releases installées : {{range .Status.Releases}}<span class="badge ok">{{.}}</span> {{end}}</p>
+{{else if .Status.Configured}}
+<p class="muted">Téléchargez une release sur le disque data. Le bootstrap peut prendre plusieurs minutes.</p>
+<form method="post" action="/bastille/bootstrap" class="grid">
+  <label>Release <input name="release" value="{{.Release}}" required></label>
+  <label><input type="checkbox" name="pkgbase" value="1"> Bootstrap pkgbase (FreeBSD 15+)</label>
+  <button type="submit">Télécharger et bootstrapper</button>
+</form>
+{{else}}<p class="muted">Initialisez d'abord le dataset.</p>{{end}}
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">4. Réseau et jails</h2>
+<p><a href="/bastille/network">Configurer le réseau Bastille</a> · <a href="/bastille/jails">Gérer les jails</a></p>
+<p class="muted">Le mode loopback (bastille0) est le plus simple pour démarrer. Le mode VNET nécessite un bridge existant.</p>
+</div>
+</body></html>{{end}}

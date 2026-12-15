@@ -1,0 +1,42 @@
+{{define "cron.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Tâches planifiées — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left;vertical-align:top}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+label{display:block;margin:4px 0}input,select,textarea{padding:4px;margin:2px 0;min-width:190px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.muted{color:#666}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/system/cron">Tâches planifiées</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
+<h1>Tâches planifiées</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<p class="muted">Générées dans <code>/etc/cron.d/nas</code> par <code>apply-config</code> à partir de <code>system.cron</code>. Les snapshots automatiques ajoutent leur propre tâche horaire.</p>
+
+<table>
+<tr><th>Nom</th><th>Planification</th><th>Utilisateur</th><th>Commande</th><th>État</th><th>Action</th></tr>
+{{range .Jobs}}<tr>
+<td>{{.Name}}</td><td><code>{{.Schedule}}</code></td><td>{{if .User}}{{.User}}{{else}}root{{end}}</td>
+<td><code>{{.Command}}</code></td><td>{{if .Enabled}}active{{else}}désactivée{{end}}</td>
+<td><form class="inline" method="post" action="/api/v1/system/cron/{{.Name}}"><input type="hidden" name="_method" value="DELETE"><button type="submit">Supprimer</button></form></td>
+</tr>{{end}}
+</table>
+{{if not .Jobs}}<p class="muted">Aucune tâche déclarée.</p>{{end}}
+
+<h2>Ajouter une tâche</h2>
+<div class="card">
+<form method="post" action="/api/v1/system/cron">
+<label>Nom <input name="name" placeholder="kopia-nuit" required></label>
+<label>Planification (5 champs) <input name="schedule" placeholder="30 2 * * *" required></label>
+<label>Commande <input name="command" placeholder="/usr/local/bin/kopia snapshot create /data" required></label>
+<label>Utilisateur <input name="user" placeholder="root"></label>
+<button type="submit">Enregistrer</button>
+</form>
+</div>
+</body></html>{{end}}

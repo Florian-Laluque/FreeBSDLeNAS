@@ -1,0 +1,32 @@
+#!/bin/sh
+# PROVIDE: nas_bastille
+# REQUIRE: nas_zfs
+# BEFORE: LOGIN
+# KEYWORD: shutdown
+#
+# Démarre Bastille avec une configuration stockée sur le pool de données.
+# Le service Bastille d'origine n'est pas utilisé : il lirait la configuration
+# par défaut dans /usr/local/etc/bastille, qui est en lecture seule.
+
+. /etc/rc.subr
+
+name="nas_bastille"
+rcvar="nas_bastille_enable"
+start_cmd="nas_bastille_start"
+stop_cmd="nas_bastille_stop"
+
+nas_bastille_start()
+{
+    LD_LIBRARY_PATH=/usr/local/lib/samba4
+    export LD_LIBRARY_PATH
+    /usr/local/bin/nasctl bastille-start
+}
+
+nas_bastille_stop()
+{
+    /usr/local/bin/nasctl bastille-stop
+}
+
+load_rc_config "$name"
+: "${nas_bastille_enable:=NO}"
+run_rc_command "$1"

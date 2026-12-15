@@ -1,0 +1,4427 @@
+openapi: 3.0.3
+info:
+  title: FreeBSDLeNAS API
+  version: 0.1.0-mvp
+  description: |
+    Administration API for the FreeBSDLeNAS appliance.
+
+    - All `/api/v1` routes require a session, except `/login`, `/session`
+      and `/setup` (first boot).
+    - HTML forms use the same URLs with
+      `application/x-www-form-urlencoded`, using `_method=PUT` or
+      `_method=DELETE` for methods not supported by HTML.
+    - Destructive storage actions require a single-use token obtained via
+      `/storage/preview`, exact entry of the target, and
+      `confirm=true`. Forms then receive an HTML confirmation or error
+      page.
+    - Long-running operations (Bastille bootstrap) return a job
+      identifier to poll.
+  contact:
+    name: FreeBSDLeNAS
+  license:
+    name: BSD-2-Clause
+
+servers:
+  - url: https://{host}:8181
+    description: FreeBSDLeNAS appliance (self-signed HTTPS by default)
+    variables:
+      host:
+        default: nas
+        description: Appliance hostname or address
+
+tags:
+  - name: Auth
+    description: Administrator session
+  - name: System
+    description: Status, dashboard and monolithic configuration
+  - name: Network
+    description: IPv4, IPv6, DNS and interfaces
+  - name: Storage
+    description: Disks, ZFS pools, datasets, volumes and snapshots
+  - name: Storage safety
+    description: Preview, confirmation and execution of destructive actions
+  - name: SMB
+    description: Samba server, global settings and shares
+  - name: NFS
+    description: NFS exports
+  - name: Accounts
+    description: System groups and users (stable UID/GID)
+  - name: Files
+    description: Restricted navigation under /mnt to choose a directory
+  - name: Bastille
+    description: Bastille releases, network and jails on the data pool
+
+security:
+  - sessionCookie: []
+
+paths:
+  /api/v1/login:
+    post:
+      operationId: post_api_v1_login
+      tags: [Auth]
+      summary: Open a session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Session created, `nas_session` cookie set.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      expires_at:
+                        type: string
+                        format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/logout:
+    post:
+      operationId: post_api_v1_logout
+      tags: [Auth]
+      summary: Close the current session
+      responses:
+        '200':
+          description: Session destroyed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/session:
+    get:
+      operationId: get_api_v1_session
+      tags: [Auth]
+      summary: Current session status
+      security: []
+      responses:
+        '200':
+          description: Whether the session is valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+
+  /api/v1/password:
+    post:
+      operationId: post_api_v1_password
+      tags: [Auth]
+      summary: Change the administrator password
+      description: |
+        Verifies the current password, applies the new one via `cfg-write` and
+        invalidates all sessions (a new session is created).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Password updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/v1/setup:
+    post:
+      operationId: post_api_v1_setup
+      tags: [Auth]
+      summary: Create the initial configuration
+      description: Public only when `/conf/config.json` is missing.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Configuration created and session opened.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/status:
+    get:
+      operationId: get_api_v1_status
+      tags: [System]
+      summary: Appliance summary status
+      responses:
+        '200':
+          description: Current status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/dashboard:
+    get:
+      operationId: get_api_v1_dashboard
+      tags: [System]
+      summary: Detailed system information
+      responses:
+        '200':
+          description: Collected information (best-effort).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/config:
+    get:
+      operationId: get_api_v1_config
+      tags: [System]
+      summary: Read the monolithic configuration
+      responses:
+        '200':
+          description: Current configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_config
+      tags: [System]
+      summary: Replace the configuration via cfg-write
+      description: |
+        The body can be the full `Config` object, or `{"config":"<json>"}`
+        for a form submission. The `schema_version` schema is
+        verified before writing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigPutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Configuration written and applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_config
+      tags: [System]
+      summary: Form alias for `PUT /api/v1/config`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/network:
+    get:
+      operationId: get_api_v1_network
+      tags: [Network]
+      summary: Read the network configuration
+      responses:
+        '200':
+          description: IPv4, IPv6 and DNS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Network'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_network
+      tags: [Network]
+      summary: Save the network configuration
+      description: |
+        Saves via `cfg-write` and regenerates `rc.conf.d/nas`, `resolv.conf`
+        and `pf.conf`. Immediate application is a separate action.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Configuration saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_network
+      tags: [Network]
+      summary: Form alias for `PUT /api/v1/network`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/network/apply:
+    post:
+      operationId: post_api_v1_network_apply
+      tags: [Network]
+      summary: Apply IPv4, IPv6 and DNS immediately
+      description: |
+        Runs `nasctl network-apply`. A change to the management address may
+        interrupt the HTTP session.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Configuration applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/network/interfaces:
+    get:
+      operationId: get_api_v1_network_interfaces
+      tags: [Network]
+      summary: List interfaces and their addresses
+      responses:
+        '200':
+          description: Detected interfaces.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InterfaceInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/disks:
+    get:
+      operationId: get_api_v1_disks
+      tags: [Storage]
+      summary: List and classify disks
+      responses:
+        '200':
+          description: Disks with state, fingerprint and SMART health.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Disk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/pools:
+    get:
+      operationId: get_api_v1_pools
+      tags: [Storage]
+      summary: List pools declared in the configuration
+      responses:
+        '200':
+          description: Declared pools.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pool'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_pools
+      tags: [Storage]
+      summary: Declare a pool in the configuration (no ZFS action)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Pool declared.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/{name}:
+    delete:
+      operationId: delete_api_v1_pools_by_name
+      tags: [Storage]
+      summary: Remove a pool from the configuration
+      description: Does not destroy the ZFS pool on the disks.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      responses:
+        '200':
+          description: Pool removed from the configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: post_api_v1_pools_by_name
+      tags: [Storage]
+      summary: Form alias for `DELETE /api/v1/pools/{name}`
+      description: Requires `_method=DELETE`.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/info:
+    get:
+      operationId: get_api_v1_pools_info
+      tags: [Storage]
+      summary: Imported pools with datasets, volumes, snapshots and health
+      responses:
+        '200':
+          description: Full pool overview.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PoolInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/detected:
+    get:
+      operationId: get_api_v1_pools_detected
+      tags: [Storage]
+      summary: Detected or already imported pools
+      responses:
+        '200':
+          description: Importable pools and active pools.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DetectedPool'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/create:
+    post:
+      operationId: post_api_v1_pools_create
+      tags: [Storage]
+      summary: Create a pool on empty disks
+      description: |
+        Requires a token obtained via `/storage/preview` and confirmation of the pool
+        name. Disks must be classified as `EMPTY` or
+        `EMPTY_ZFS_PARTITION`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoolCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Pool created and declared.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/pools/import:
+    post:
+      operationId: post_api_v1_pools_import
+      tags: [Storage]
+      summary: Import an existing pool
+      description: |
+        A normal import erases nothing. `force=true` is a separate operation
+        that also requires a token and confirmation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoolImportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Pool imported and declared.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/pools/{name}/status:
+    get:
+      operationId: get_api_v1_pools_by_name_status
+      tags: [Storage]
+      summary: Output of `zpool status`
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      responses:
+        '200':
+          description: Text output.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/{name}/tools:
+    post:
+      operationId: post_api_v1_pools_by_name_tools
+      tags: [Storage]
+      summary: Pool tools
+      description: |
+        Non-destructive actions (`scrub`, `status`, `history`, `online`,
+        `clear`) or destructive actions (`offline`, `replace`, `attach`, `detach`,
+        `add`, `remove`, `export`) with token and confirmation.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoolToolRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Action executed or text output.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/pools/tools:
+    post:
+      operationId: post_api_v1_pools_tools
+      tags: [Storage]
+      summary: Form alias for pool tools
+      description: The `pool` field replaces the path segment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/PoolToolRequest'
+                - type: object
+                  required: [pool]
+                  properties:
+                    pool:
+                      type: string
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Action executed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/pools/{name}/datasets:
+    post:
+      operationId: post_api_v1_pools_by_name_datasets
+      tags: [Storage]
+      summary: Create a ZFS dataset and declare it
+      description: A short name (`data`) is prefixed with the pool. The dataset is created and then persisted in `storage.pools`.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatasetCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Dataset created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/{name}/datasets/{dataset}:
+    delete:
+      operationId: delete_api_v1_pools_by_name_datasets_by_dataset
+      tags: [Storage]
+      summary: Destroy a dataset
+      description: |
+        The dataset must be empty (no children or snapshots). Requires `token`,
+        `confirmation` and `confirm`.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+        - $ref: '#/components/parameters/DatasetPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Dataset destroyed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    post:
+      operationId: post_api_v1_pools_by_name_datasets_by_dataset
+      tags: [Storage]
+      summary: Form alias for `DELETE /api/v1/pools/{name}/datasets/{dataset}`
+      description: Requires `_method=DELETE`, `token`, `confirmation` and `confirm`.
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+        - $ref: '#/components/parameters/DatasetPath'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/datasets/{dataset}:
+    put:
+      operationId: put_api_v1_datasets_by_dataset
+      tags: [Storage]
+      summary: Modify a dataset property
+      description: "Allowed properties: compression, quota, readonly, atime, mountpoint."
+      parameters:
+        - $ref: '#/components/parameters/DatasetPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatasetPropertyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Property applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/datasets/update:
+    post:
+      operationId: post_api_v1_datasets_update
+      tags: [Storage]
+      summary: Form alias for `PUT /api/v1/datasets/{dataset}`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatasetPropertyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Property applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/{name}/volumes:
+    post:
+      operationId: post_api_v1_pools_by_name_volumes
+      tags: [Storage]
+      summary: Create a ZFS volume (zvol)
+      parameters:
+        - $ref: '#/components/parameters/PoolName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolumeCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Volume created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/pools/volumes:
+    post:
+      operationId: post_api_v1_pools_volumes
+      tags: [Storage]
+      summary: Form alias for zvol creation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VolumeCreateRequest'
+                - type: object
+                  required: [pool]
+                  properties:
+                    pool:
+                      type: string
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Volume created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/volumes/delete:
+    post:
+      operationId: post_api_v1_volumes_delete
+      tags: [Storage]
+      summary: Destroy a ZFS volume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolumeDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Volume destroyed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/snapshots:
+    post:
+      operationId: post_api_v1_snapshots
+      tags: [Storage]
+      summary: Create a snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Snapshot created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/snapshots/delete:
+    post:
+      operationId: post_api_v1_snapshots_delete
+      tags: [Storage]
+      summary: Destroy a snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ConfirmationRequest'
+                - type: object
+                  required: [name]
+                  properties:
+                    name:
+                      type: string
+                      description: Snapshot `dataset@name`.
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Snapshot destroyed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/snapshots/rollback:
+    post:
+      operationId: post_api_v1_snapshots_rollback
+      tags: [Storage]
+      summary: Restore a snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ConfirmationRequest'
+                - type: object
+                  required: [name]
+                  properties:
+                    name:
+                      type: string
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Snapshot restored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/snapshots/clone:
+    post:
+      operationId: post_api_v1_snapshots_clone
+      tags: [Storage]
+      summary: Clone a snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotCloneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Clone created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/storage/preview:
+    post:
+      operationId: post_api_v1_storage_preview
+      tags: [Storage safety]
+      summary: Classify disks and prepare a destructive action
+      description: |
+        Returns the exact command, classified disks, fingerprint and a
+        single-use token (5 minutes). The token is bound to the actual state.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Preview and token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/storage/execute:
+    post:
+      operationId: post_api_v1_storage_execute
+      tags: [Storage safety]
+      summary: Execute a confirmed action
+      description: |
+        Requires the token, the exact target and `confirm=true`. The server rebuilds
+        the plan, revalidates the state, writes the audit entry before execution and consumes
+        the token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Action executed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/services/smb:
+    get:
+      operationId: get_api_v1_services_smb
+      tags: [SMB]
+      summary: Read global Samba settings
+      responses:
+        '200':
+          description: Global settings and shares.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SMB'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_services_smb
+      tags: [SMB]
+      summary: Replace global Samba settings
+      description: Existing shares are preserved. The service is restarted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMB'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Settings applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_services_smb
+      tags: [SMB]
+      summary: Form alias for `PUT /api/v1/services/smb`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/services/smb/reload:
+    post:
+      operationId: post_api_v1_services_smb_reload
+      tags: [SMB]
+      summary: Restart Samba with the current configuration
+      responses:
+        '200':
+          description: Service restarted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/shares/smb:
+    get:
+      operationId: get_api_v1_shares_smb
+      tags: [SMB]
+      summary: List SMB shares
+      responses:
+        '200':
+          description: Declared shares.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SMShare'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_shares_smb
+      tags: [SMB]
+      summary: Create an SMB share
+      description: Enables SMB and restarts the service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMShare'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Share created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/shares/smb/{name}:
+    parameters:
+      - $ref: '#/components/parameters/ShareName'
+    get:
+      operationId: get_api_v1_shares_smb_by_name
+      tags: [SMB]
+      summary: Read an SMB share
+      responses:
+        '200':
+          description: Share.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SMShare'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: put_api_v1_shares_smb_by_name
+      tags: [SMB]
+      summary: Replace an SMB share
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMShare'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Share updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: delete_api_v1_shares_smb_by_name
+      tags: [SMB]
+      summary: Delete an SMB share
+      responses:
+        '200':
+          description: Share deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: post_api_v1_shares_smb_by_name
+      tags: [SMB]
+      summary: Form PUT/DELETE alias for a share
+      description: Requires `_method=PUT` or `_method=DELETE`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/shares/nfs:
+    get:
+      operationId: get_api_v1_shares_nfs
+      tags: [NFS]
+      summary: List NFS exports
+      responses:
+        '200':
+          description: Declared exports.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NFSExport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_shares_nfs
+      tags: [NFS]
+      summary: Create an NFS export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NFSExport'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Export created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/shares/nfs/{path}:
+    parameters:
+      - $ref: '#/components/parameters/NfsPath'
+    delete:
+      operationId: delete_api_v1_shares_nfs_by_path
+      tags: [NFS]
+      summary: Delete an NFS export
+      responses:
+        '200':
+          description: Export deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_shares_nfs_by_path
+      tags: [NFS]
+      summary: Form alias for `DELETE /api/v1/shares/nfs/{path}`
+      description: Requires `_method=DELETE`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/accounts:
+    get:
+      operationId: get_api_v1_accounts
+      tags: [Accounts]
+      summary: Read declared groups and accounts
+      responses:
+        '200':
+          description: Account configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accounts'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/accounts/groups:
+    put:
+      operationId: put_api_v1_accounts_groups
+      tags: [Accounts]
+      summary: Set the primary and SFTP groups
+      description: |
+        GIDs must remain stable: they are shared by SFTP, SMB and NFS.
+        Users that had the old GID are reassigned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountGroups'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Groups saved and applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: post_api_v1_accounts_groups
+      tags: [Accounts]
+      summary: Form alias for `PUT /api/v1/accounts/groups`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/accounts/users:
+    post:
+      operationId: post_api_v1_accounts_users
+      tags: [Accounts]
+      summary: Add an account
+      description: |
+        Creates the system account via `pw` after saving the configuration.
+        The home must be under `/mnt`. No password is stored in
+        `config.json`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Account added and applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/accounts/users/{name}:
+    parameters:
+      - $ref: '#/components/parameters/AccountName'
+    put:
+      operationId: put_api_v1_accounts_users_by_name
+      tags: [Accounts]
+      summary: Update an account
+      description: Renaming is not supported; `name` must match the path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Account updated and applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: delete_api_v1_accounts_users_by_name
+      tags: [Accounts]
+      summary: Remove an account from the configuration
+      description: |
+        Requires `confirm=true`. The system account and its home are not destroyed:
+        the account disappears on the next boot, when the RAM root is rebuilt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmOnly'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Account removed from the configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_accounts_users_by_name
+      tags: [Accounts]
+      summary: Form PUT/DELETE alias for an account
+      description: Requires `_method=PUT` or `_method=DELETE`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/accounts/users/{name}/password:
+    parameters:
+      - $ref: '#/components/parameters/AccountName'
+    post:
+      operationId: post_api_v1_accounts_users_by_name_password
+      tags: [Accounts]
+      summary: Set the password of a local account
+      description: |
+        Applies the same password to the system account and, if the account is
+        declared `smb`, to the local `tdbsam` backend. No AD/LDAP. The system hash
+        is kept in `config.json` so it can be reapplied at boot.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Password applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/accounts/apply:
+    post:
+      operationId: post_api_v1_accounts_apply
+      tags: [Accounts]
+      summary: Reapply system accounts
+      responses:
+        '200':
+          description: Accounts applied via `pw`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/files/browse:
+    get:
+      operationId: get_api_v1_files_browse
+      tags: [Files]
+      summary: List subdirectories of a path under /mnt
+      description: |
+        Read-only browser restricted to `/mnt`. Symbolic links that
+        point outside `/mnt`, files and hidden directories are excluded.
+        Without `path`, the `/mnt` root is listed.
+      parameters:
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+          example: /mnt/zdata/data
+      responses:
+        '200':
+          description: Directories and declared roots.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/bastille/status:
+    get:
+      operationId: get_api_v1_bastille_status
+      tags: [Bastille]
+      summary: Bastille status
+      responses:
+        '200':
+          description: Installation, dataset, releases and jails.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BastilleStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/config:
+    get:
+      operationId: get_api_v1_bastille_config
+      tags: [Bastille]
+      summary: Read the Bastille general configuration
+      responses:
+        '200':
+          description: Configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jails'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_bastille_config
+      tags: [Bastille]
+      summary: Update the Bastille general configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Jails'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Configuration applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_bastille_config
+      tags: [Bastille]
+      summary: Form alias for `PUT /api/v1/bastille/config`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/network:
+    get:
+      operationId: get_api_v1_bastille_network
+      tags: [Bastille]
+      summary: Read the Bastille network
+      responses:
+        '200':
+          description: Jail network.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JailNetwork'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_bastille_network
+      tags: [Bastille]
+      summary: Update the Bastille network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JailNetwork'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Network applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_bastille_network
+      tags: [Bastille]
+      summary: Form alias for `PUT /api/v1/bastille/network`
+      description: Requires `_method=PUT`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/init:
+    post:
+      operationId: post_api_v1_bastille_init
+      tags: [Bastille]
+      summary: Initialize the Bastille dataset on the data pool
+      description: |
+        Creates `<pool>/<dataset>` if needed, adds it to the configuration,
+        creates the Bastille dataset and writes `bastille.conf` to the data disk.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BastilleInitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Dataset and configuration initialized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/bootstrap:
+    post:
+      operationId: post_api_v1_bastille_bootstrap
+      tags: [Bastille]
+      summary: Start a release bootstrap
+      description: Starts an in-memory job; track it via `/api/v1/bastille/jobs/{id}`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BootstrapRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Job created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      job:
+                        type: string
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/jobs/{id}:
+    get:
+      operationId: get_api_v1_bastille_jobs_by_id
+      tags: [Bastille]
+      summary: Job status and output
+      parameters:
+        - $ref: '#/components/parameters/JobID'
+      responses:
+        '200':
+          description: Job.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/bastille/releases:
+    get:
+      operationId: get_api_v1_bastille_releases
+      tags: [Bastille]
+      summary: List installed releases
+      responses:
+        '200':
+          description: Releases.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/releases/{release}:
+    delete:
+      operationId: delete_api_v1_bastille_releases_by_release
+      tags: [Bastille]
+      summary: Destroy a release
+      description: Requires `confirm=true` and exact entry of the release name.
+      parameters:
+        - $ref: '#/components/parameters/ReleaseName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Release destroyed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/releases/delete:
+    post:
+      operationId: post_api_v1_bastille_releases_delete
+      tags: [Bastille]
+      summary: Form alias for release destruction
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/jails:
+    get:
+      operationId: get_api_v1_bastille_jails
+      tags: [Bastille]
+      summary: List jails
+      responses:
+        '200':
+          description: Bastille jails and configuration entries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BastilleJail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_bastille_jails
+      tags: [Bastille]
+      summary: Create a jail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JailCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Jail created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/jails/{name}/{action}:
+    post:
+      operationId: post_api_v1_bastille_jails_by_name_by_action
+      tags: [Bastille]
+      summary: Start, stop, restart or destroy a jail
+      parameters:
+        - $ref: '#/components/parameters/JailName'
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [start, stop, restart, destroy]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JailActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Action executed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkData'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/jails/{name}/console/ticket:
+    post:
+      operationId: post_api_v1_bastille_jails_by_name_console_ticket
+      tags: [Bastille]
+      summary: Issue a console ticket for a jail
+      description: |
+        Issues a single-use ticket bound to the session, the jail and the source
+        IP, valid for 30 seconds. The jail must be running. The ticket is
+        then used in the WebSocket URL
+        `/api/v1/bastille/jails/{name}/console?ticket=...` (flow not modeled
+        by OpenAPI 3.0; see docs/API.md).
+      parameters:
+        - $ref: '#/components/parameters/JailName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsoleTicketRequest'
+      responses:
+        '200':
+          description: Ticket issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsoleTicketResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Jail not running.
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/bastille/templates:
+    get:
+      tags: [Bastille]
+      summary: Template catalog and installed templates
+      description: |
+        Returns the BastilleBSD catalog (built-in list or refreshed from
+        GitHub), the templates installed on the data pool, the target jails and
+        the catalog source.
+      operationId: get_api_v1_bastille_templates
+      responses:
+        '200':
+          description: Catalog and local state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateCatalog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/templates/refresh:
+    post:
+      tags: [Bastille]
+      summary: Refresh the catalog from GitHub
+      description: Fetches the `BastilleBSD/templates` tree and replaces the in-memory cache.
+      operationId: post_api_v1_bastille_templates_refresh
+      responses:
+        '200':
+          description: Catalog refreshed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      source:
+                        type: string
+                        example: github
+                      catalog:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TemplateInfo'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/templates/bootstrap:
+    post:
+      tags: [Bastille]
+      summary: Install or update the full catalog
+      description: Starts a `bastille bootstrap https://github.com/BastilleBSD/templates` job.
+      operationId: post_api_v1_bastille_templates_bootstrap
+      responses:
+        '200':
+          description: Job created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/templates/apply:
+    post:
+      tags: [Bastille]
+      summary: Deploy a template to a jail
+      description: |
+        Runs the Bastillefile in the target jail. The first deployment of an
+        uninstalled catalog template bootstraps the catalog. Embedded
+        templates (`www/garage`) are materialized automatically and
+        do not depend on GitHub. For a custom Git source without
+        `subpath`, the URL is passed directly to Bastille. A template runs
+        root commands: `confirm=true` is required.
+      operationId: post_api_v1_bastille_templates_apply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateApplyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          description: Deployment job created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+        '303':
+          $ref: '#/components/responses/FormRedirect'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/system/cron:
+    get:
+      operationId: get_api_v1_system_cron
+      tags: [System]
+      summary: List scheduled tasks
+      responses:
+        '200':
+          description: Declared tasks (system.cron).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CronJob'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_system_cron
+      tags: [System]
+      summary: Replace scheduled tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobs]
+              properties:
+                jobs:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CronJob'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_system_cron
+      tags: [System]
+      summary: Add a scheduled task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CronJob'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/system/cron/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: delete_api_v1_system_cron_by_name
+      tags: [System]
+      summary: Delete a scheduled task
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/datasets/snapshot:
+    put:
+      operationId: put_api_v1_datasets_snapshot
+      tags: [Storage]
+      summary: Set the automatic snapshot policy for a dataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/bastille/jails/{name}/mounts:
+    parameters:
+      - $ref: '#/components/parameters/JailName'
+    put:
+      operationId: put_api_v1_bastille_jails_by_name_mounts
+      tags: [Bastille]
+      summary: Replace a jail's mounts
+      description: |
+        Writes the nullfs entries into the jail's fstab (`nas-mounts` prefix
+        for pruning) and restarts the jail to apply them.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mounts:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/JailMount'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+
+  /api/v1/smart:
+    get:
+      operationId: get_api_v1_smart
+      tags: [System]
+      summary: SMART status and configuration
+      responses:
+        '200':
+          description: Configuration and last check.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config:
+                    $ref: '#/components/schemas/SmartConfig'
+                  state:
+                    $ref: '#/components/schemas/SmartState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: put_api_v1_smart
+      tags: [System]
+      summary: Configure SMART monitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmartConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/smart/check:
+    post:
+      operationId: post_api_v1_smart_check
+      tags: [System]
+      summary: Run an immediate SMART check
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+
+  /api/v1/services/iscsi:
+    get:
+      operationId: get_api_v1_services_iscsi
+      tags: [iSCSI]
+      summary: List iSCSI targets
+      responses:
+        '200':
+          description: iSCSI configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ISCSI'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/services/iscsi/targets:
+    post:
+      operationId: post_api_v1_services_iscsi_targets
+      tags: [iSCSI]
+      summary: Create an iSCSI target on a zvol
+      description: Enables iSCSI, regenerates ctl.conf and restarts ctld.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ISCSITarget'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/services/iscsi/targets/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: delete_api_v1_services_iscsi_targets_by_name
+      tags: [iSCSI]
+      summary: Delete an iSCSI target
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+
+  /api/v1/vms:
+    get:
+      operationId: get_api_v1_vms
+      tags: [VM bhyve]
+      summary: bhyve VM and vm-bhyve status
+      responses:
+        '200':
+          description: Configuration, bhyve availability and vm-bhyve list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enable:
+                    type: boolean
+                  dataset:
+                    type: string
+                  switch:
+                    type: string
+                  interface:
+                    type: string
+                  available:
+                    type: boolean
+                  reason:
+                    type: string
+                  entries:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VMEntry'
+                  list:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: post_api_v1_vms
+      tags: [VM bhyve]
+      summary: Declare a VM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VMEntry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/vms/config:
+    put:
+      operationId: put_api_v1_vms_config
+      tags: [VM bhyve]
+      summary: Configure the dataset, switch and activation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enable:
+                  type: boolean
+                dataset:
+                  type: string
+                  example: tank/vm
+                switch:
+                  type: string
+                  example: public
+                interface:
+                  type: string
+                  example: vtnet0
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormObject'
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/vms/{name}/{action}:
+    post:
+      operationId: post_api_v1_vms_by_name_by_action
+      tags: [VM bhyve]
+      summary: Start, stop, restart or destroy a VM
+      description: |
+        `destroy` requires `confirm=true` and `confirmation=<name>`; the VM
+        files are deleted from the dataset.
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [start, stop, restart, destroy]
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+
+  /api/v1/system/slots:
+    get:
+      operationId: get_api_v1_system_slots
+      tags: [System]
+      summary: System A/B slot status
+      responses:
+        '200':
+          description: Active slot and slot versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active:
+                    type: string
+                  slots:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SlotState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/system/slots/switch:
+    post:
+      operationId: post_api_v1_system_slots_switch
+      tags: [System]
+      summary: Choose the slot to boot (bootme)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slot]
+              properties:
+                slot:
+                  type: string
+                  enum: [a, b]
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/system/slots/rollback:
+    post:
+      operationId: post_api_v1_system_slots_rollback
+      tags: [System]
+      summary: Roll back to the other slot
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/system/slots/update:
+    post:
+      operationId: post_api_v1_system_slots_update
+      tags: [System]
+      summary: Write an update image to the inactive slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path:
+                  type: string
+                  description: "Update image `*-slot.ufs[.gz]` under /mnt (sha256 sidecar verified)."
+                activate:
+                  type: boolean
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: nas_session
+      description: Session created by `POST /api/v1/login` (HttpOnly, Secure, SameSite=Strict).
+
+  parameters:
+    PoolName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    DatasetPath:
+      name: dataset
+      in: path
+      required: true
+      description: Full dataset path, e.g. `zdata/data`. The router accepts `/`.
+      schema:
+        type: string
+    ShareName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    AccountName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-z_][a-z0-9._-]{0,31}$'
+    NfsPath:
+      name: path
+      in: path
+      required: true
+      description: Export path, e.g. `/mnt/zdata/data`. The router accepts `/`.
+      schema:
+        type: string
+    JailName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    ReleaseName:
+      name: release
+      in: path
+      required: true
+      schema:
+        type: string
+    JobID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request or validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+        text/html:
+          schema:
+            type: string
+            description: Error page for HTML forms.
+    Unauthorized:
+      description: Authentication required or invalid session.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden action (invalid confirmation, refused origin).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Unknown resource.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Missing confirmation or invalid/expired token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Too many login attempts.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    FormRedirect:
+      description: Redirect after submitting an HTML form.
+      headers:
+        Location:
+          schema:
+            type: string
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    OkData:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          additionalProperties: true
+          description: Payload varies by operation.
+
+    FormObject:
+      type: object
+      additionalProperties:
+        type: string
+      description: |
+        Fields match the JSON version, encoded as form-urlencoded. Booleans
+        are `on`/`1` (true) or absent/`0` (false). `_method`
+        is `PUT` or `DELETE` for HTML aliases.
+
+    Session:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated:
+          type: boolean
+        expires_at:
+          type: string
+          format: date-time
+
+    LoginRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          format: password
+
+    PasswordChangeRequest:
+      type: object
+      required: [current, password, confirm]
+      properties:
+        current:
+          type: string
+          format: password
+        password:
+          type: string
+          format: password
+          minLength: 8
+        confirm:
+          type: string
+          format: password
+
+    SetupRequest:
+      type: object
+      required: [password, confirm]
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+        confirm:
+          type: string
+          format: password
+
+    Status:
+      type: object
+      properties:
+        config_present:
+          type: boolean
+        hostname:
+          type: string
+        pools:
+          type: array
+          items:
+            type: string
+        services:
+          type: object
+          properties:
+            ssh:
+              type: boolean
+            nfs:
+              type: boolean
+            smb:
+              type: boolean
+            iscsi:
+              type: boolean
+            ui:
+              type: boolean
+
+    Core:
+      type: object
+      properties:
+        Index:
+          type: integer
+        Usage:
+          type: number
+          format: double
+        Temp:
+          type: string
+
+    Memory:
+      type: object
+      properties:
+        Total:
+          type: integer
+          format: int64
+        Used:
+          type: integer
+          format: int64
+        Free:
+          type: integer
+          format: int64
+
+    Swap:
+      type: object
+      properties:
+        Total:
+          type: string
+        Used:
+          type: string
+        Free:
+          type: string
+
+    DashboardPool:
+      type: object
+      properties:
+        Name:
+          type: string
+        Size:
+          type: string
+        Allocated:
+          type: string
+        Free:
+          type: string
+        Health:
+          type: string
+
+    Dashboard:
+      type: object
+      properties:
+        Hostname:
+          type: string
+        ProductVersion:
+          type: string
+        OSVersion:
+          type: string
+        BuildDate:
+          type: string
+        Platform:
+          type: string
+        System:
+          type: string
+        BIOS:
+          type: string
+        Time:
+          type: string
+        Uptime:
+          type: string
+        ConfigChanged:
+          type: string
+        CPUFreq:
+          type: string
+        CPUUsage:
+          type: number
+          format: double
+        Cores:
+          type: array
+          items:
+            $ref: '#/components/schemas/Core'
+        Memory:
+          $ref: '#/components/schemas/Memory'
+        Swap:
+          $ref: '#/components/schemas/Swap'
+        LoadAvg:
+          type: string
+        Pools:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardPool'
+
+    ConfigEnvelope:
+      type: object
+      properties:
+        config_present:
+          type: boolean
+        config:
+          $ref: '#/components/schemas/Config'
+
+    ConfigPutRequest:
+      oneOf:
+        - $ref: '#/components/schemas/Config'
+        - type: object
+          required: [config]
+          properties:
+            config:
+              type: string
+              description: JSON configuration encoded as a string.
+
+    Config:
+      type: object
+      required: [schema_version, system, network, storage, services, accounts, jails]
+      properties:
+        schema_version:
+          type: integer
+          enum: [1]
+        system:
+          $ref: '#/components/schemas/System'
+        network:
+          $ref: '#/components/schemas/Network'
+        storage:
+          $ref: '#/components/schemas/Storage'
+        services:
+          $ref: '#/components/schemas/Services'
+        accounts:
+          $ref: '#/components/schemas/Accounts'
+        jails:
+          $ref: '#/components/schemas/Jails'
+
+    System:
+      type: object
+      properties:
+        hostname:
+          type: string
+        domain:
+          type: string
+        timezone:
+          type: string
+        admin_password_hash:
+          type: string
+          description: PBKDF2-SHA256 hash (or legacy sha256$ migrated at login).
+
+    Network:
+      type: object
+      properties:
+        interface:
+          type: string
+          description: Management interface; empty = DHCP on all interfaces.
+        ipv4_mode:
+          type: string
+          enum: [dhcp, static, none]
+        ipv4:
+          type: string
+          description: IPv4 CIDR when mode is static.
+        gateway:
+          type: string
+        ipv6_mode:
+          type: string
+          enum: [off, slaac, static]
+        ipv6:
+          type: string
+          description: IPv6 CIDR when mode is static.
+        ipv6_gateway:
+          type: string
+        dns:
+          type: array
+          items:
+            type: string
+          description: Empty = resolver provided by DHCP.
+        pf_extra:
+          type: string
+          description: |
+            Additional pf rules, one per line, added after the standard rules.
+            Example: `pass in proto tcp to port 3900` for Garage S3.
+
+    NetworkUpdate:
+      $ref: '#/components/schemas/Network'
+
+    InterfaceInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+        mac:
+          type: string
+        ipv4:
+          type: array
+          items:
+            type: string
+        ipv6:
+          type: array
+          items:
+            type: string
+
+    Storage:
+      type: object
+      properties:
+        pool:
+          type: string
+          description: Legacy single-pool field, kept for compatibility.
+        pools:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pool'
+        jails_dataset:
+          type: string
+        data_dataset:
+          type: string
+        iscsi_dataset:
+          type: string
+        log_dataset:
+          type: string
+        zpool_cachefile:
+          type: string
+
+    Pool:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        mountpoint:
+          type: string
+        vdevs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vdev'
+        datasets:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetConfig'
+
+    Vdev:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [stripe, disk, mirror, raidz, raidz1, raidz2, raidz3, spare, cache, log]
+        disks:
+          type: array
+          items:
+            type: string
+
+
+
+
+
+    VMEntry:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: web01
+        cpus:
+          type: integer
+          default: 2
+        memory:
+          type: string
+          example: 2G
+        disk:
+          type: string
+          example: 20G
+        loader:
+          type: string
+          enum: [uefi, bhyveload, grub]
+        template:
+          type: string
+        autostart:
+          type: boolean
+
+    VMs:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        dataset:
+          type: string
+        switch:
+          type: string
+        interface:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/VMEntry'
+
+    ISCSITarget:
+      type: object
+      required: [name, zvol]
+      properties:
+        name:
+          type: string
+          example: iqn.2026-12.local.nas:disk0
+        zvol:
+          type: string
+          example: tank/vol0
+
+    ISCSI:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ISCSITarget'
+
+
+    SlotState:
+      type: object
+      properties:
+        slot:
+          type: string
+          enum: [a, b]
+        label:
+          type: string
+        device:
+          type: string
+        version:
+          type: string
+        bootme:
+          type: boolean
+        index:
+          type: integer
+        disk:
+          type: string
+
+    SmartConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        every_hours:
+          type: integer
+          default: 6
+          description: Minimum interval between two checks.
+        warning_temp:
+          type: integer
+          default: 50
+        critical_temp:
+          type: integer
+          default: 60
+        webhook:
+          type: string
+          description: http(s) URL called via POST for each new alert.
+        smartd:
+          type: boolean
+          description: Enables smartd(8) in addition to the periodic check.
+        self_test:
+          type: string
+          example: S/../.././02|L/../../6/03
+          description: smartd self-test schedule (-s).
+
+    SmartAlert:
+      type: object
+      properties:
+        device:
+          type: string
+        severity:
+          type: string
+          enum: [warning, critical]
+        code:
+          type: string
+          example: pending
+        message:
+          type: string
+
+    SmartDisk:
+      type: object
+      properties:
+        disk:
+          type: string
+        model:
+          type: string
+        serial:
+          type: string
+        supported:
+          type: boolean
+        health:
+          type: string
+          example: PASSED
+        temperature:
+          type: integer
+        attributes:
+          type: object
+          properties:
+            reallocated:
+              type: integer
+            pending:
+              type: integer
+            offline_uncorrectable:
+              type: integer
+            crc:
+              type: integer
+            media_errors:
+              type: integer
+            percentage_used:
+              type: integer
+        attrs_text:
+          type: string
+        error:
+          type: string
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SmartAlert'
+
+    SmartState:
+      type: object
+      properties:
+        checked_at:
+          type: string
+          format: date-time
+        disks:
+          type: array
+          items:
+            $ref: '#/components/schemas/SmartDisk'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SmartAlert'
+
+    CronJob:
+      type: object
+      required: [name, schedule, command]
+      properties:
+        name:
+          type: string
+          example: kopia-night
+        schedule:
+          type: string
+          example: "30 2 * * *"
+          description: Five cron fields (minute hour day month weekday).
+        command:
+          type: string
+          example: /usr/local/bin/kopia snapshot create /data
+        user:
+          type: string
+          default: root
+        enabled:
+          type: boolean
+          default: true
+
+    SnapshotPolicy:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        every_hours:
+          type: integer
+          minimum: 1
+          maximum: 8760
+          description: 24 = daily, 168 = weekly.
+        keep:
+          type: integer
+          minimum: 1
+          maximum: 3650
+        prefix:
+          type: string
+          default: auto
+
+    SnapshotPolicyRequest:
+      allOf:
+        - $ref: '#/components/schemas/SnapshotPolicy'
+        - type: object
+          required: [dataset]
+          properties:
+            dataset:
+              type: string
+              example: tank/data
+
+    JailMount:
+      type: object
+      required: [source, target]
+      properties:
+        source:
+          type: string
+          description: Host path under /mnt.
+          example: /mnt/tank/data
+        target:
+          type: string
+          description: Absolute path inside the jail.
+          example: /data
+        read_only:
+          type: boolean
+          default: false
+
+    DatasetConfig:
+      type: object
+      properties:
+        name:
+          type: string
+        mountpoint:
+          type: string
+
+    Services:
+      type: object
+      properties:
+        ssh:
+          $ref: '#/components/schemas/SSH'
+        nfs:
+          $ref: '#/components/schemas/NFS'
+        smb:
+          $ref: '#/components/schemas/SMB'
+        iscsi:
+          $ref: '#/components/schemas/ISCSI'
+        ui:
+          $ref: '#/components/schemas/UI'
+
+    SSH:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        sftp:
+          type: boolean
+        sftp_root:
+          type: string
+
+    NFS:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        version:
+          type: integer
+        exports:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFSExport'
+
+    NFSExport:
+      type: object
+      properties:
+        path:
+          type: string
+        clients:
+          type: string
+        options:
+          type: string
+
+    AccountGroups:
+      type: object
+      required: [group, gid, sftp_group, sftp_gid]
+      properties:
+        group:
+          type: string
+          pattern: '^[a-z_][a-z0-9._-]{0,31}$'
+          example: nasusers
+        gid:
+          type: integer
+          minimum: 1
+          example: 2000
+        sftp_group:
+          type: string
+          pattern: '^[a-z_][a-z0-9._-]{0,31}$'
+          example: sftp
+        sftp_gid:
+          type: integer
+          minimum: 1
+          example: 2001
+
+    AccountPasswordRequest:
+      type: object
+      required: [password, confirm]
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+        confirm:
+          type: string
+          format: password
+          minLength: 8
+
+    ConfirmOnly:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+
+    BrowseRoot:
+      type: object
+      properties:
+        path:
+          type: string
+          example: /mnt/zdata/data
+        label:
+          type: string
+          example: zdata/data
+
+    BrowseEntry:
+      type: object
+      properties:
+        name:
+          type: string
+          example: public
+        path:
+          type: string
+          example: /mnt/zdata/data/public
+
+    BrowseResponse:
+      type: object
+      properties:
+        path:
+          type: string
+        parent:
+          type: string
+          description: Absent at the `/mnt` root.
+        roots:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrowseRoot'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrowseEntry'
+
+    SMB:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        workgroup:
+          type: string
+        netbios_name:
+          type: string
+        server_string:
+          type: string
+        local_master:
+          type: boolean
+        domain_master:
+          type: boolean
+        preferred_master:
+          type: boolean
+        time_server:
+          type: boolean
+        wins_support:
+          type: boolean
+        wins_server:
+          type: string
+        interfaces:
+          type: array
+          items:
+            type: string
+        bind_interfaces_only:
+          type: boolean
+        min_protocol:
+          type: string
+          enum: [NT1, SMB2_02, SMB2_10, SMB2_22, SMB2_24, SMB3_00, SMB3_02, SMB3_10, SMB3_11]
+        max_protocol:
+          type: string
+          enum: [NT1, SMB2_02, SMB2_10, SMB2_22, SMB2_24, SMB3_00, SMB3_02, SMB3_10, SMB3_11]
+        unix_charset:
+          type: string
+        dos_charset:
+          type: string
+        log_level:
+          type: integer
+          minimum: 0
+          maximum: 10
+        map_to_guest:
+          type: string
+          enum: [Never, Bad User, Bad Password]
+        guest_account:
+          type: string
+        null_passwords:
+          type: boolean
+        unix_extensions:
+          type: boolean
+        ea_support:
+          type: boolean
+        store_dos_attributes:
+          type: boolean
+        hosts_allow:
+          type: string
+        hosts_deny:
+          type: string
+        extra:
+          type: string
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/SMShare'
+
+    SMShare:
+      type: object
+      required: [name, path]
+      properties:
+        name:
+          type: string
+        comment:
+          type: string
+        path:
+          type: string
+        browseable:
+          type: boolean
+          nullable: true
+          default: true
+        available:
+          type: boolean
+          nullable: true
+          default: true
+        readonly:
+          type: boolean
+        guest_ok:
+          type: boolean
+        guest_only:
+          type: boolean
+        access_based_share_enum:
+          type: boolean
+        valid_users:
+          type: string
+        invalid_users:
+          type: string
+        read_list:
+          type: string
+        write_list:
+          type: string
+        admin_users:
+          type: string
+        hosts_allow:
+          type: string
+        hosts_deny:
+          type: string
+        max_connections:
+          type: integer
+          minimum: 0
+        force_user:
+          type: string
+        force_group:
+          type: string
+        create_mask:
+          type: string
+          example: '0744'
+        directory_mask:
+          type: string
+          example: '0755'
+        inherit_permissions:
+          type: boolean
+        inherit_acls:
+          type: boolean
+        inherit_owner:
+          type: boolean
+        zfs_acl:
+          type: boolean
+        show_dot_files:
+          type: boolean
+        hide_files:
+          type: string
+        veto_files:
+          type: string
+        delete_veto_files:
+          type: boolean
+        wide_links:
+          type: boolean
+        store_dos_attributes:
+          type: boolean
+        recycle:
+          type: boolean
+        recycle_repository:
+          type: string
+        recycle_keep_tree:
+          type: boolean
+        recycle_versions:
+          type: boolean
+        recycle_touch:
+          type: boolean
+        recycle_exclude:
+          type: string
+        apple:
+          type: boolean
+        time_machine:
+          type: boolean
+        time_machine_max_size:
+          type: string
+        fruit_metadata:
+          type: string
+          enum: [stream, xattr, netatalk]
+        fruit_resource:
+          type: string
+          enum: [stream, xattr, file]
+        shadow_copy:
+          type: boolean
+        shadow_format:
+          type: string
+          example: auto-%Y-%m-%d-%H%M
+        extra:
+          type: string
+
+    ISCSI:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ISCSITarget'
+
+    ISCSITarget:
+      type: object
+      properties:
+        name:
+          type: string
+        zvol:
+          type: string
+
+    UI:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        listen:
+          type: string
+        port:
+          type: integer
+
+    Accounts:
+      type: object
+      properties:
+        group:
+          type: string
+        gid:
+          type: integer
+        sftp_group:
+          type: string
+        sftp_gid:
+          type: integer
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountUser'
+
+    AccountUser:
+      type: object
+      required: [name, uid, gid, home]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-z_][a-z0-9._-]{0,31}$'
+        uid:
+          type: integer
+          minimum: 1
+        gid:
+          type: integer
+          minimum: 1
+          description: Primary GID or declared SFTP GID.
+        home:
+          type: string
+          description: Home directory, under `/mnt`.
+        sftp:
+          type: boolean
+        smb:
+          type: boolean
+
+    Jails:
+      type: object
+      properties:
+        enable:
+          type: boolean
+        dataset:
+          type: string
+        prefix:
+          type: string
+        release:
+          type: string
+        pkgbase_set:
+          type: string
+        bootstrap_archives:
+          type: string
+        url:
+          type: string
+        network:
+          $ref: '#/components/schemas/JailNetwork'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/JailEntry'
+
+    JailNetwork:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [loopback, shared, vnet]
+        interface:
+          type: string
+        gateway:
+          type: string
+        gateway6:
+          type: string
+        shared:
+          type: string
+        loopback:
+          type: string
+        vnet_type:
+          type: string
+          enum: [if_bridge, netgraph]
+        pf_ext_if:
+          type: string
+        pf_table:
+          type: string
+
+    JailEntry:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        release:
+          type: string
+        ip:
+          type: string
+          description: IPv4, `inherit` or `ip_hostname`.
+        interface:
+          type: string
+        vnet:
+          type: boolean
+        template:
+          type: string
+        autostart:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string
+        priority:
+          type: integer
+          minimum: 0
+          maximum: 1000
+        type:
+          type: string
+          enum: [thin, thick]
+        mounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/JailMount'
+
+    DetectedPool:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          type: string
+        state:
+          type: string
+        action:
+          type: string
+        config:
+          type: string
+
+    Partition:
+      type: object
+      properties:
+        provider:
+          type: string
+        type:
+          type: string
+        label:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+
+    DiskState:
+      type: string
+      enum:
+        - EMPTY
+        - EMPTY_ZFS_PARTITION
+        - IMPORTABLE_POOL
+        - ZFS_MEMBER
+        - FOREIGN_FS
+        - BOOT
+        - UNKNOWN
+
+    Disk:
+      type: object
+      properties:
+        name:
+          type: string
+        mediasize:
+          type: string
+        mediasize_bytes:
+          type: integer
+          format: int64
+        sectorsize:
+          type: integer
+          format: int64
+        ident:
+          type: string
+        label:
+          type: string
+        state:
+          $ref: '#/components/schemas/DiskState'
+        reason:
+          type: string
+        fingerprint:
+          type: string
+        has_gpt:
+          type: boolean
+        partitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partition'
+        used_by:
+          type: string
+        temperature:
+          type: string
+        health:
+          type: string
+
+    PoolInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: string
+        allocated:
+          type: string
+        free:
+          type: string
+        capacity:
+          type: string
+        capacity_pct:
+          type: integer
+        health:
+          type: string
+        altroot:
+          type: string
+        mountpoint:
+          type: string
+        status:
+          type: string
+        history:
+          type: string
+        datasets:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetInfo'
+        volumes:
+          type: array
+          items:
+            $ref: '#/components/schemas/VolumeInfo'
+        snapshots:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotInfo'
+
+    DatasetInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        mountpoint:
+          type: string
+        compression:
+          type: string
+        quota:
+          type: string
+        readonly:
+          type: string
+        available:
+          type: string
+        used:
+          type: string
+        deletable:
+          type: boolean
+        delete_reason:
+          type: string
+
+    VolumeInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: string
+        used:
+          type: string
+        available:
+          type: string
+        blocksize:
+          type: string
+
+    SnapshotInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        used:
+          type: string
+        referenced:
+          type: string
+        creation:
+          type: string
+
+    PreviewRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum:
+            - pool_create
+            - pool_tool
+            - dataset_delete
+            - volume_delete
+            - snapshot_delete
+            - snapshot_rollback
+            - pool_import_force
+        name:
+          type: string
+          description: Pool, dataset, volume, snapshot or target name.
+        mountpoint:
+          type: string
+        vdevs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vdev'
+        action:
+          type: string
+          enum: [scrub, status, history, clear, offline, online, replace, attach, detach, add, remove, export]
+        device:
+          type: string
+        new_device:
+          type: string
+        new_name:
+          type: string
+
+    PreviewResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          properties:
+            kind:
+              type: string
+            target:
+              type: string
+            command:
+              type: array
+              items:
+                type: string
+            disks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Disk'
+            state:
+              type: string
+            labels:
+              type: array
+              items:
+                type: string
+            token:
+              type: string
+            expires_at:
+              type: string
+              format: date-time
+            confirmation:
+              type: string
+
+    ExecuteRequest:
+      type: object
+      required: [token, confirm, confirmation]
+      properties:
+        token:
+          type: string
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    ConfirmationRequest:
+      type: object
+      required: [token, confirm, confirmation]
+      properties:
+        token:
+          type: string
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    PoolCreateRequest:
+      type: object
+      required: [name, vdevs, token, confirm, confirmation]
+      properties:
+        name:
+          type: string
+        mountpoint:
+          type: string
+        vdevs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vdev'
+        token:
+          type: string
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    PoolImportRequest:
+      type: object
+      required: [pool]
+      properties:
+        pool:
+          type: string
+        name:
+          type: string
+        new_name:
+          type: string
+        force:
+          type: boolean
+        token:
+          type: string
+          description: Required if `force=true`.
+        confirm:
+          type: boolean
+          description: Required if `force=true`.
+        confirmation:
+          type: string
+          description: Required if `force=true`.
+
+    PoolToolRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [scrub, status, history, clear, offline, online, replace, attach, detach, add, remove, export]
+        device:
+          type: string
+        new_device:
+          type: string
+        pool:
+          type: string
+          description: Form alias for `/pools/tools`.
+        token:
+          type: string
+          description: Required for destructive actions.
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    DatasetCreateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: Short name or full path.
+        mountpoint:
+          type: string
+        compression:
+          type: string
+          example: lz4
+        quota:
+          type: string
+          example: 100G
+        readonly:
+          type: boolean
+
+    DatasetPropertyRequest:
+      type: object
+      required: [property, value]
+      properties:
+        dataset:
+          type: string
+          description: Required for the `/datasets/update` alias.
+        property:
+          type: string
+          enum: [compression, quota, readonly, atime, mountpoint]
+        value:
+          type: string
+
+    VolumeCreateRequest:
+      type: object
+      required: [name, size]
+      properties:
+        name:
+          type: string
+        size:
+          type: string
+          example: 100G
+        blocksize:
+          type: string
+          example: 16K
+        pool:
+          type: string
+          description: Required for the `/pools/volumes` alias.
+
+    VolumeDeleteRequest:
+      type: object
+      required: [name, token, confirm, confirmation]
+      properties:
+        name:
+          type: string
+        token:
+          type: string
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    SnapshotCreateRequest:
+      type: object
+      required: [path, name]
+      properties:
+        path:
+          type: string
+        name:
+          type: string
+        recursive:
+          type: boolean
+
+    SnapshotCloneRequest:
+      type: object
+      required: [snapshot, target]
+      properties:
+        snapshot:
+          type: string
+        target:
+          type: string
+
+    TemplateInfo:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: www/nginx
+        description:
+          type: string
+
+    TemplateCatalog:
+      type: object
+      properties:
+        catalog:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateInfo'
+        installed:
+          type: array
+          items:
+            type: string
+        jails:
+          type: array
+          items:
+            $ref: '#/components/schemas/BastilleJail'
+        source:
+          type: string
+          enum: [static, github]
+        configured:
+          type: boolean
+
+    TemplateApplyRequest:
+      type: object
+      required: [target, confirm]
+      properties:
+        source:
+          type: string
+          enum: [catalog, git]
+          description: Inferred from `git_url` if absent.
+        template:
+          type: string
+          description: "`category/name` name for the catalog, or Git sub-template."
+        git_url:
+          type: string
+          description: "`https://` or `git@` URL of a template repository."
+        subpath:
+          type: string
+          description: "`category/name` sub-template in a multi-template repository."
+        target:
+          type: string
+          description: Name of an existing jail.
+        args:
+          type: string
+          description: "`KEY=value` arguments, one line per argument."
+        confirm:
+          type: boolean
+          description: "Required: the template runs root commands."
+
+    JobResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          properties:
+            job:
+              type: string
+            template:
+              type: string
+            target:
+              type: string
+
+    BastilleStatus:
+      type: object
+      properties:
+        installed:
+          type: boolean
+        version:
+          type: string
+        configured:
+          type: boolean
+        enable:
+          type: boolean
+        dataset:
+          type: string
+        prefix:
+          type: string
+        release:
+          type: string
+        pkgbase_set:
+          type: string
+        bootstrap_archives:
+          type: string
+        url:
+          type: string
+        conf_path:
+          type: string
+        mountpoint:
+          type: string
+        releases:
+          type: array
+          items:
+            type: string
+        templates:
+          type: array
+          items:
+            type: string
+        jails:
+          type: array
+          items:
+            $ref: '#/components/schemas/BastilleJail'
+        error:
+          type: string
+        network:
+          $ref: '#/components/schemas/JailNetwork'
+
+    BastilleJail:
+      type: object
+      properties:
+        JID:
+          type: string
+        Name:
+          type: string
+        Boot:
+          type: string
+        Prio:
+          type: string
+        State:
+          type: string
+        Type:
+          type: string
+        IP Address:
+          type: string
+        Published Ports:
+          type: string
+        Release:
+          type: string
+        Tags:
+          type: string
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+          enum: [running, done, error]
+        output:
+          type: string
+        error:
+          type: string
+        started:
+          type: string
+          format: date-time
+        finished:
+          type: string
+          format: date-time
+
+    BastilleInitRequest:
+      type: object
+      required: [pool, release]
+      properties:
+        pool:
+          type: string
+        dataset:
+          type: string
+          default: jails
+        mountpoint:
+          type: string
+        prefix:
+          type: string
+          default: bastille
+        release:
+          type: string
+          example: 15.2-RELEASE
+
+    BootstrapRequest:
+      type: object
+      required: [release]
+      properties:
+        release:
+          type: string
+          example: 15.2-RELEASE
+        pkgbase:
+          type: boolean
+
+    ReleaseDeleteRequest:
+      type: object
+      required: [release, confirm, confirmation]
+      properties:
+        release:
+          type: string
+        confirm:
+          type: boolean
+        confirmation:
+          type: string
+
+    JailCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/JailEntry'
+        - type: object
+          properties:
+            start:
+              type: boolean
+              description: Start immediately after creation.
+
+    JailActionRequest:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+          description: Required for `destroy`.
+        confirmation:
+          type: string
+          description: Exact jail name for `destroy`.
+
+    ConsoleTicketRequest:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+          description: Must be true to open a root console in the jail.
+
+    ConsoleTicketResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          properties:
+            ticket:
+              type: string
+            expires_at:
+              type: string
+              format: date-time
+            websocket:
+              type: string
+              description: WebSocket path such as `/api/v1/bastille/jails/{name}/console?ticket=...`.

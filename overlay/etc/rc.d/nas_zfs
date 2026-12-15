@@ -1,0 +1,54 @@
+#!/bin/sh
+# PROVIDE: nas_zfs
+# REQUIRE: nas_config
+# BEFORE: LOGIN
+# KEYWORD: shutdown
+#
+# Importe les pools déclarés dans config.json et monte leurs datasets sous
+# /mnt. Aucun pool n'est touché s'il n'est pas explicitement déclaré.
+
+. /etc/rc.subr
+
+name="nas_zfs"
+rcvar="nas_zfs_enable"
+start_cmd="nas_zfs_start"
+stop_cmd=":"
+
+nas_zfs_start()
+{
+    conf=/etc/nas-zfs.conf
+    [ -f "$conf" ] || return 0
+
+    awk '$1 == "pool" {print $2}' "$conf" | while read -r pool; do
+        [ -z "$pool" ] && continue
+        if ! zpool list -H -o name 2>/dev/null | grep -qw "$pool"; then
+            zpool import -o cachefile=none "$pool" || \
+                echo "nas_zfs: import de $pool échoué" >&2
+        fi
+    done
+
+    awk '$1 == "dataset" {print $2, $3}' "$conf" | while read -r ds mp; do
+        [ -z "$ds" ] && continue
+        [ -z "$mp" ] && mp="/mnt/$ds"
+        mkdir -p "$mp"
+        zfs set mountpoint="$mp" "$ds" 2>/dev/null || true
+        zfs mount "$ds" 2>/dev/null || true
+    done
+
+    # Logs persistants : le dataset déclaré (storage.log_dataset) est monté
+    # sur /var/log avant le démarrage de syslogd (nas_config s'en charge).
+    awk '$1 == "logdataset" {print $2, $3}' "$conf" | while read -r ds mp; do
+        [ -z "$ds" ] && continue
+        [ -z "$mp" ] && mp="/var/log"
+        mkdir -p "$mp"
+        # Le dataset a pu être monté sur son ancien mountpoint (/mnt/...) :
+        # il faut le démonter avant de changer le mountpoint.
+        zfs unmount "$ds" 2>/dev/null || true
+        zfs set mountpoint="$mp" "$ds" 2>/dev/null || true
+        zfs mount "$ds" 2>/dev/null || true
+    done
+}
+
+load_rc_config "$name"
+: "${nas_zfs_enable:=NO}"
+run_rc_command "$1"

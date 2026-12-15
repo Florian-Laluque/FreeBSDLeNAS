@@ -1,0 +1,163 @@
+name: CI FreeBSDLeNAS
+
+on:
+  push:
+    branches: [master]
+    tags: ['*']
+  workflow_dispatch:
+
+# Runner enregistré avec le label `freebsd15` et le backend `host` :
+#   forgejo-runner register --no-interactive --labels freebsd15:host ...
+# Le label `freebsd15` déclare le backend `host` : les étapes tournent sur FreeBSD.
+
+jobs:
+  build:
+    runs-on: freebsd15
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Outils requis
+        run: |
+          go version
+          make -V .MAKE_VERSION
+          pkg --version
+          for c in mdconfig gpart newfs makefs mkuzip qemu-img; do
+            command -v "$c" >/dev/null || { echo "outil manquant: $c"; exit 1; }
+          done
+
+      - name: Compiler nasctl (cross-compilation FreeBSD)
+        run: make -C build ui
+
+      - name: Construire l'image pkgbase (rootfs + GPT)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          make -C build pkgbase-image
+          ls -lh work/FreeBSDLeNAS-*.img*
+        env:
+          PKG_BASE_URL: ${{ vars.PKG_BASE_URL }}
+          PKG_PORTS_URL: ${{ vars.PKG_PORTS_URL }}
+
+      - name: Tests Go
+        run: cd ui && go test ./...
+
+      - name: Vérifier que le tag correspond à la version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          ver=$(sh build/scripts/version.sh)
+          echo "tag=$tag version=$ver"
+          if [ "$tag" != "$ver" ]; then
+            echo "ERREUR: tag $tag != version $ver (base pkgbase + VERSION)" >&2
+            exit 1
+          fi
+
+      - name: Publier le Package Forgejo
+        if: startsWith(github.ref, 'refs/tags/')
+        run: sh ci/publish-package.sh
+        env:
+          FORGEJO_URL: ${{ vars.FORGEJO_URL }}
+          FORGEJO_TOKEN: ${{ secrets.PKG_TOKEN }}
+          PACKAGE_OWNER: flobb
+
+      - name: Publier la GitHub Release (optionnel)
+        if: startsWith(github.ref, 'refs/tags/') && vars.GH_RELEASE_REPOSITORY != ''
+        run: sh ci/publish-github-release.sh
+        env:
+          GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          GH_RELEASE_REPOSITORY: ${{ vars.GH_RELEASE_REPOSITORY }}
+
+      - name: Publier l'artefact image (déploiement de test)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v3
+        with:
+          name: nas-image
+          path: |
+            work/FreeBSDLeNAS-*.img
+            work/FreeBSDLeNAS-*.img.sha256
+            work/FreeBSDLeNAS-*-slot.ufs.gz
+            work/FreeBSDLeNAS-*-slot.ufs.gz.sha256
+
+      - name: Nettoyage workspace (fichiers root)
+        if: always()
+        run: |
+          doas sh -c 'chflags -R noschg work 2>/dev/null || true; rm -rf work/pkgbase work/test.img work/test.img.qcow2' || true
+
+  deploy-test:
+    needs: build
+    # Uniquement sur tag release, et opt-in : nécessite les secrets SOPS et
+    # les variables Proxmox.
+    if: ${{ startsWith(github.ref, 'refs/tags/') && vars.ENABLE_DEPLOY_TEST == 'true' }}
+    runs-on: freebsd15
+    defaults:
+      run:
+        shell: sh
+    environment: proxmox-test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Récupérer l'image
+        uses: actions/download-artifact@v3
+        with:
+          name: nas-image
+          path: work
+
+      - name: Secrets SOPS
+        run: |
+          mkdir -p "$HOME/.config/sops/age"
+          printf '%s\n' "$SOPS_AGE_KEY" > "$HOME/.config/sops/age/keys.txt"
+          printf '%s\n' "$SOPS_SECRETS" > test/secrets.enc.yaml
+          chmod 600 "$HOME/.config/sops/age/keys.txt" test/secrets.enc.yaml
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          SOPS_SECRETS: ${{ secrets.SOPS_SECRETS }}
+
+      - name: Préparer l'image de test (partition config + qcow2)
+        run: doas env sh test/scripts/prepare-image.sh
+
+      - name: Envoyer l'image sur le nœud Proxmox
+        run: sh test/scripts/upload-image.sh
+        env:
+          NODE_SSH_ADDRESS: ${{ vars.PROXMOX_NODE_SSH }}
+
+      - name: Déployer la VM BIOS avec OpenTofu
+        run: |
+          cd test/tofu
+          eval "$(sh ../scripts/proxmox-env.sh ../secrets.enc.yaml)"
+          tofu init -input=false
+          TF_VAR_vm_id_bios="${NAS_TEST_VM_ID:-9201}" TF_VAR_vm_name_bios="nas-ci-bios" \
+            tofu apply -auto-approve -input=false
+        env:
+          NAS_TEST_VM_ID: ${{ vars.NAS_TEST_VM_ID }}
+          TF_VAR_enable_uefi: "false"
+          TF_VAR_proxmox_endpoint: ${{ vars.PROXMOX_ENDPOINT }}
+          TF_VAR_node_name: ${{ vars.PROXMOX_NODE }}
+          TF_VAR_node_ssh_address: ${{ vars.PROXMOX_NODE_SSH }}
+
+      - name: Smoke tests
+        run: sh test/scripts/smoke.sh
+        env:
+          NAS_TEST_HOSTS: ${{ vars.NAS_TEST_HOSTS }}
+
+      - name: Nettoyage workspace (fichiers root)
+        if: always()
+        run: |
+          doas sh -c 'rm -rf work/test.img work/test.img.qcow2 work/mnt-sys work/mnt-cfg' || true
+
+      - name: Nettoyage des VM de test
+        if: always()
+        run: |
+          cd test/tofu
+          eval "$(sh ../scripts/proxmox-env.sh ../secrets.enc.yaml)"
+          TF_VAR_vm_id_bios="${NAS_TEST_VM_ID:-9201}" TF_VAR_vm_name_bios="nas-ci-bios" \
+            tofu destroy -auto-approve -input=false
+        env:
+          NAS_TEST_VM_ID: ${{ vars.NAS_TEST_VM_ID }}
+          TF_VAR_enable_uefi: "false"
+          TF_VAR_proxmox_endpoint: ${{ vars.PROXMOX_ENDPOINT }}
+          TF_VAR_node_name: ${{ vars.PROXMOX_NODE }}
+          TF_VAR_node_ssh_address: ${{ vars.PROXMOX_NODE_SSH }}

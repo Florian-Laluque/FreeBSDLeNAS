@@ -1,0 +1,39 @@
+{{define "datasets.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Datasets — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<body>{{template "shell" .}}
+<h1>Datasets</h1>
+<p><a href="/datasets">↻ Rafraîchir</a> · <a href="/snapshots">Snapshots</a> · <a href="/volumes">Volumes</a></p>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+{{range .Pools}}
+{{$pool := .}}
+<h2>Pool {{.Name}}</h2>
+<table>
+<tr><th>Dataset</th><th>Mountpoint</th><th>Compression</th><th>Quota</th><th>RO</th><th>Utilisé / dispo</th><th>Actions</th></tr>
+{{range .Datasets}}<tr>
+<td>{{.Name}}{{if eq .Name $pool.Name}} <span class="badge muted">racine</span>{{end}}</td>
+<td>{{.Mountpoint}}</td><td>{{.Compression}}</td><td>{{.Quota}}</td><td>{{.Readonly}}</td><td>{{.Used}} / {{.Available}}</td>
+<td>
+  <details><summary>Propriétés</summary>
+    <form class="formrow" method="post" action="/api/v1/datasets/update">
+      <input type="hidden" name="dataset" value="{{.Name}}">
+      <select name="property"><option value="compression">compression</option><option value="quota">quota</option><option value="readonly">readonly</option><option value="mountpoint">mountpoint</option></select>
+      <input name="value" placeholder="lz4, 100G, on…" required><button type="submit">Appliquer</button>
+    </form>
+  </details>
+  <a href="/snapshots">Snapshots</a>
+  {{if .Deletable}}
+  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="dataset_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Supprimer…</button></form>
+  {{else}}<span class="muted" title="{{.DeleteReason}}">non supprimable : {{.DeleteReason}}</span>{{end}}
+</td></tr>{{end}}</table>
+<form class="formrow" method="post" action="/api/v1/pools/{{.Name}}/datasets">
+  <input name="name" placeholder="data" required>
+  <span class="muted">{{.Name}}/</span>
+  <input name="mountpoint" placeholder="/mnt/{{.Name}}/data (optionnel)">
+  <select name="compression"><option value="lz4">lz4</option><option value="zstd">zstd</option><option value="gzip">gzip</option><option value="off">off</option></select>
+  <input name="quota" placeholder="quota (ex. 100G)">
+  <label><input type="checkbox" name="readonly"> lecture seule</label>
+  <button type="submit">Créer le dataset</button>
+</form>
+{{end}}
+{{if not .Pools}}<p class="muted">Aucun pool importé.</p>{{end}}
+</body></html>{{end}}

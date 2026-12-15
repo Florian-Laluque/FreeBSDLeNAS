@@ -1,0 +1,13 @@
+{{define "setup.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Configuration initiale — FreeBSDLeNAS</title></head>
+<body>
+<h1>Premier démarrage</h1>
+<p>Aucune configuration trouvée. Le NAS fonctionne en DHCP avec uniquement SSH
+et l'interface d'administration actifs. Choisissez un mot de passe administrateur
+(8 caractères minimum) pour créer <code>/conf/config.json</code>.</p>
+<form method="post" action="/api/v1/setup">
+  <p>Mot de passe : <input type="password" name="password" required minlength="8"></p>
+  <p>Confirmation : <input type="password" name="confirm" required minlength="8"></p>
+  <p><button type="submit">Enregistrer et redémarrer les services</button></p>
+</form>
+</body></html>{{end}}

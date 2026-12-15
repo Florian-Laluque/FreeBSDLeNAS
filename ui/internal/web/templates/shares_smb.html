@@ -1,0 +1,169 @@
+{{define "shares_smb.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Partages SMB — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+h3{margin:0;font-size:16px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0 14px}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left;vertical-align:top}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.card>summary{cursor:pointer;font-weight:bold;font-size:15px}
+fieldset{border:1px solid #bbb;background:#fafafa;margin:10px 0;padding:8px 12px}
+legend{font-weight:bold;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 16px}
+label{display:block;margin:4px 0}input,select,textarea{padding:4px;margin:2px 0;max-width:100%}
+input[type=text],input:not([type]),input[type=number]{min-width:180px}
+textarea{width:100%;box-sizing:border-box;font-family:monospace}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px;font-size:12px;margin-left:6px}
+.badge.ro{background:#fdd;border-color:#a00}.badge.guest{background:#ffe6bd;border-color:#c80}
+.badge.info{background:#dde8f7;border-color:#468}.badge.ok{background:#d8f0d8;border-color:#3a7}
+.muted{color:#666}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/shares/smb">Configuration Samba</a> · <a href="/shares/smb/shares">Partages SMB</a> · <a href="/shares/nfs">Exports NFS</a></nav>
+<h1>Partages SMB</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<p class="muted">Configuration globale Samba : <a href="/shares/smb">réglages du service</a>.</p>
+
+<datalist id="smb-paths">{{range .HostPaths}}<option value="{{.}}">{{end}}</datalist>
+<datalist id="smb-users">{{range .Users}}<option value="{{.}}">{{end}}</datalist>
+<datalist id="smb-groups">{{range .Groups}}<option value="{{.}}">{{end}}</datalist>
+
+<h2>Partages</h2>
+{{range .Shares}}
+<details class="card">
+<summary>{{.Name}}
+  {{if .Readonly}}<span class="badge ro">lecture seule</span>{{end}}
+  {{if .GuestOK}}<span class="badge guest">invité</span>{{end}}
+  {{if .ZFSACL}}<span class="badge info">ZFS ACL</span>{{end}}
+  {{if .Recycle}}<span class="badge ok">corbeille</span>{{end}}
+  {{if .Apple}}<span class="badge info">Apple</span>{{end}}
+  {{if .TimeMachine}}<span class="badge info">Time Machine</span>{{end}}
+  {{if .ShadowCopy}}<span class="badge info">shadow copies</span>{{end}}
+  <span class="muted">— {{.HostPath}}</span>
+</summary>
+<form method="post" action="/api/v1/shares/smb/{{.Name}}">
+<input type="hidden" name="_method" value="PUT">
+{{template "smbsharefields" .}}
+<button type="submit">Enregistrer ce partage</button>
+</form>
+<form method="post" action="/api/v1/shares/smb/{{.Name}}" onsubmit="return confirm('Supprimer le partage {{.Name}} ?')">
+<input type="hidden" name="_method" value="DELETE">
+<button type="submit">Supprimer ce partage</button>
+</form>
+</details>
+{{end}}
+{{if not .Shares}}<p class="muted">Aucun partage SMB.</p>{{end}}
+
+<details class="card">
+<summary>Nouveau partage</summary>
+<form method="post" action="/api/v1/shares/smb">
+{{template "smbsharefields" .NewShare}}
+<button type="submit">Créer le partage</button>
+</form>
+</details>
+{{template "dirpicker" .}}
+</body></html>{{end}}
+
+{{define "smbsharefields"}}
+<fieldset><legend>Identité</legend>
+<div class="grid">
+<label>Nom <input name="name" value="{{.Name}}" required></label>
+<label>Commentaire <input name="comment" value="{{.Comment}}" placeholder="Partage public"></label>
+<label>Chemin <input name="path" value="{{.Path}}" list="smb-paths" placeholder="/mnt/zdata/public" required> <button type="button" class="dirpick">Choisir…</button></label>
+</div>
+<div class="grid">
+<label><input type="hidden" name="browseable" value="0"><input type="checkbox" name="browseable" value="1" {{if .IsBrowseable}}checked{{end}}> Parcourable</label>
+<label><input type="hidden" name="available" value="0"><input type="checkbox" name="available" value="1" {{if .IsAvailable}}checked{{end}}> Disponible</label>
+<label><input type="checkbox" name="readonly" value="1" {{if .Readonly}}checked{{end}}> Lecture seule</label>
+<label><input type="checkbox" name="guest_ok" value="1" {{if .GuestOK}}checked{{end}}> Accès invité</label>
+<label><input type="checkbox" name="guest_only" value="1" {{if .GuestOnly}}checked{{end}}> Invité uniquement</label>
+<label><input type="checkbox" name="access_based_share_enum" value="1" {{if .AccessBased}}checked{{end}}> Énumération selon accès</label>
+</div>
+</fieldset>
+
+<fieldset><legend>Accès</legend>
+<div class="grid">
+<label>Utilisateurs valides <input name="valid_users" value="{{.ValidUsers}}" list="smb-users" placeholder="alice bob"></label>
+<label>Utilisateurs invalides <input name="invalid_users" value="{{.InvalidUsers}}" list="smb-users"></label>
+<label>Liste lecture <input name="read_list" value="{{.ReadList}}" list="smb-users"></label>
+<label>Liste écriture <input name="write_list" value="{{.WriteList}}" list="smb-users"></label>
+<label>Administrateurs <input name="admin_users" value="{{.AdminUsers}}" list="smb-users"></label>
+<label>Hôtes autorisés <input name="hosts_allow" value="{{.HostsAllow}}" placeholder="192.168.1.0/24"></label>
+<label>Hôtes refusés <input name="hosts_deny" value="{{.HostsDeny}}" placeholder="all"></label>
+<label>Connexions max <input type="number" name="max_connections" min="0" value="{{.MaxConnections}}"></label>
+</div>
+</fieldset>
+
+<fieldset><legend>Permissions</legend>
+<div class="grid">
+<label>Force user <input name="force_user" value="{{.ForceUser}}" list="smb-users"></label>
+<label>Force group <input name="force_group" value="{{.ForceGroup}}" list="smb-groups"></label>
+<label>Create mask <input name="create_mask" value="{{.CreateMask}}" placeholder="0744"></label>
+<label>Directory mask <input name="directory_mask" value="{{.DirectoryMask}}" placeholder="0755"></label>
+<label><input type="checkbox" name="inherit_permissions" value="1" {{if .InheritPermissions}}checked{{end}}> Hériter les permissions</label>
+<label><input type="checkbox" name="inherit_acls" value="1" {{if .InheritACLs}}checked{{end}}> Hériter les ACL</label>
+<label><input type="checkbox" name="inherit_owner" value="1" {{if .InheritOwner}}checked{{end}}> Hériter le propriétaire</label>
+<label><input type="checkbox" name="zfs_acl" value="1" {{if .ZFSACL}}checked{{end}}> ACL ZFS natives</label>
+</div>
+</fieldset>
+
+<fieldset><legend>Fichiers</legend>
+<div class="grid">
+<label><input type="checkbox" name="show_dot_files" value="1" {{if .ShowDotFiles}}checked{{end}}> Afficher les fichiers cachés (dotfiles)</label>
+<label>Fichiers masqués <input name="hide_files" value="{{.HideFiles}}" placeholder="/.*/"></label>
+<label>Fichiers veto <input name="veto_files" value="{{.VetoFiles}}" placeholder=".DS_Store/"></label>
+<label><input type="checkbox" name="delete_veto_files" value="1" {{if .DeleteVetoFiles}}checked{{end}}> Supprimer les fichiers veto</label>
+<label><input type="checkbox" name="wide_links" value="1" {{if .WideLinks}}checked{{end}}> Autoriser les liens larges</label>
+<label><input type="checkbox" name="store_dos_attributes" value="1" {{if .StoreDOSAttrs}}checked{{end}}> Stocker les attributs DOS</label>
+</div>
+</fieldset>
+
+<fieldset><legend>Corbeille (recycle)</legend>
+<div class="grid">
+<label><input type="checkbox" name="recycle" value="1" {{if .Recycle}}checked{{end}}> Activer la corbeille</label>
+<label>Répertoire <input name="recycle_repository" value="{{.RecycleRepository}}" placeholder=".recycle"></label>
+<label><input type="checkbox" name="recycle_keep_tree" value="1" {{if .RecycleKeepTree}}checked{{end}}> Conserver l'arborescence</label>
+<label><input type="checkbox" name="recycle_versions" value="1" {{if .RecycleVersions}}checked{{end}}> Conserver les versions</label>
+<label><input type="checkbox" name="recycle_touch" value="1" {{if .RecycleTouch}}checked{{end}}> Mettre à jour la date</label>
+<label>Exclusions <input name="recycle_exclude" value="{{.RecycleExclude}}" placeholder="*.tmp"></label>
+</div>
+</fieldset>
+
+<fieldset><legend>Apple / Time Machine</legend>
+<div class="grid">
+<label><input type="checkbox" name="apple" value="1" {{if .Apple}}checked{{end}}> Extensions Apple (fruit)</label>
+<label><input type="checkbox" name="time_machine" value="1" {{if .TimeMachine}}checked{{end}}> Time Machine</label>
+<label>Taille max Time Machine <input name="time_machine_max_size" value="{{.TimeMachineMaxSize}}" placeholder="1T"></label>
+<label>Métadonnées fruit
+  <select name="fruit_metadata">
+    <option value="stream" {{if or (eq .FruitMetadata "") (eq .FruitMetadata "stream")}}selected{{end}}>stream</option>
+    <option value="xattr" {{if eq .FruitMetadata "xattr"}}selected{{end}}>xattr</option>
+    <option value="netatalk" {{if eq .FruitMetadata "netatalk"}}selected{{end}}>netatalk</option>
+  </select>
+</label>
+<label>Ressources fruit
+  <select name="fruit_resource">
+    <option value="stream" {{if or (eq .FruitResource "") (eq .FruitResource "stream")}}selected{{end}}>stream</option>
+    <option value="xattr" {{if eq .FruitResource "xattr"}}selected{{end}}>xattr</option>
+    <option value="file" {{if eq .FruitResource "file"}}selected{{end}}>file</option>
+  </select>
+</label>
+</div>
+</fieldset>
+
+<fieldset><legend>Shadow copies (snapshots ZFS)</legend>
+<div class="grid">
+<label><input type="checkbox" name="shadow_copy" value="1" {{if .ShadowCopy}}checked{{end}}> Activer shadow_copy2</label>
+<label>Format des snapshots <input name="shadow_format" value="{{.ShadowFormat}}" placeholder="auto-%Y-%m-%d-%H%M"></label>
+</div>
+<p class="muted">Le format doit correspondre aux noms de snapshots ZFS. Les snapshots sont lus dans <code>.zfs/snapshot</code>.</p>
+</fieldset>
+
+<details><summary>Options auxiliaires Samba (partage)</summary>
+<textarea name="extra" rows="4" placeholder="vfs objects = ...">{{.Extra}}</textarea>
+</details>
+{{end}}

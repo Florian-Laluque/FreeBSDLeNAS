@@ -1,0 +1,100 @@
+#!/bin/sh
+# PROVIDE: nas_local
+# REQUIRE: mountcritlocal
+# BEFORE: netif
+# KEYWORD: shutdown
+#
+# Monte la partition du slot actif (A/B) sur /var/nasos, /boot en nullfs puis
+# /usr/local depuis mdlocal.uzip. Le slot actif est celui qui porte l'attribut
+# GPT bootme (respecté par gptboot en BIOS et gptboot.efi en UEFI) ; repli sur
+# une variable kenv nas_slot et sur l'ancien label unique gpt/nasos.
+
+. /etc/rc.subr
+
+name="nas_local"
+rcvar="nas_local_enable"
+start_cmd="nas_local_start"
+stop_cmd="nas_local_stop"
+
+# detect_sys_label : renvoie nasos_a ou nasos_b selon bootme (ou kenv).
+detect_sys_label()
+{
+    s=$(kenv -q nas_slot 2>/dev/null || true)
+    case "$s" in
+        a|b) echo "nasos_$s"; return ;;
+    esac
+    gpart list 2>/dev/null | awk '
+        /^[0-9]+\. Name: / {
+            if (name != "" && boot && label ~ /^nasos_[ab]$/) print label
+            name=$0; boot=0; label=""; next
+        }
+        /^[[:space:]]+attrib:/ { if ($0 ~ /bootme/) boot=1 }
+        /^[[:space:]]+label: / { label=$2 }
+        END { if (name != "" && boot && label ~ /^nasos_[ab]$/) print label }
+    ' | head -n 1
+}
+
+nas_local_start()
+{
+    if mount | grep -q ' on /usr/local '; then
+        return 0
+    fi
+    sys_mnt=${nas_local_sys_mnt:-/var/nasos}
+    uzip=""
+
+    mkdir -p "$sys_mnt"
+    if ! mount | grep -q " on $sys_mnt "; then
+        candidates=""
+        if [ -n "${nas_local_sys_dev:-}" ]; then
+            candidates="$nas_local_sys_dev"
+        elif slot_label=$(detect_sys_label) && [ -n "$slot_label" ]; then
+            candidates="/dev/gpt/$slot_label /dev/gpt/nasos_a /dev/gpt/nasos_b /dev/gpt/nasos"
+        else
+            candidates="/dev/gpt/nasos /dev/gpt/nasos_a /dev/gpt/nasos_b"
+        fi
+        for cand in $candidates; do
+            [ -e "$cand" ] || continue
+            if mount -o ro "$cand" "$sys_mnt" 2>/dev/null; then
+                break
+            fi
+        done
+    fi
+    # /boot complet (kernel, tous les modules, firmware) vit dans le slot : le
+    # monter en nullfs évite de dupliquer 130 Mo de .ko dans le root RAM.
+    if mount | grep -q " on $sys_mnt "; then
+        kldload nullfs 2>/dev/null || true
+        mkdir -p /boot
+        mount -t nullfs -o ro "$sys_mnt/boot" /boot 2>/dev/null || \
+            echo "nas_local: nullfs /boot indisponible (modules du mfsroot seuls)" >&2
+    fi
+    if [ -f "$sys_mnt/mdlocal.uzip" ]; then
+        uzip="$sys_mnt/mdlocal.uzip"
+    elif [ -f /mdlocal.uzip ]; then
+        uzip=/mdlocal.uzip
+    fi
+    [ -n "$uzip" ] || {
+        echo "nas_local: mdlocal.uzip absent (ni $sys_mnt ni /)" >&2
+        return 1
+    }
+
+    mkdir -p /usr/local
+    unit=$(mdconfig -a -t vnode -o readonly -f "$uzip") || {
+        echo "nas_local: mdconfig $uzip échoué" >&2
+        return 1
+    }
+    mount -o ro "/dev/${unit}.uzip" /usr/local || {
+        echo "nas_local: mount /dev/${unit}.uzip échoué" >&2
+        return 1
+    }
+}
+
+nas_local_stop()
+{
+    umount /usr/local 2>/dev/null || true
+    umount /boot 2>/dev/null || true
+    umount "${nas_local_sys_mnt:-/var/nasos}" 2>/dev/null || true
+}
+
+load_rc_config $name
+: "${nas_local_enable:=YES}"
+run_rc_command "$1"

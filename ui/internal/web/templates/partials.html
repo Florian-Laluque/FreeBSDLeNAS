@@ -1,0 +1,228 @@
+{{define "logout"}}<form method="post" action="/logout" style="display:inline"><button type="submit">Déconnexion</button></form>{{end}}
+
+{{define "shell"}}
+<style>
+:root{--sidebar-w:224px;--topbar-h:56px;--sb-bg:#1f2d3d;--sb-hover:#2b3e52;--sb-active:#2f4b66;--accent:#5b9bd5}
+body{padding-left:var(--sidebar-w)!important;padding-top:var(--topbar-h)!important;margin:12px!important;background:#f2f3f5!important}
+body>nav{display:none!important}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sb-bg);color:#c9d3de;overflow-y:auto;z-index:40;transition:transform .2s ease}
+.brand{display:flex;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid #17222e;font-size:16px;font-weight:bold;color:#fff;letter-spacing:.2px}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:5px;background:#5b9bd5;color:#fff;font-size:18px}
+.brand small{display:block;font-size:10px;font-weight:normal;color:#8fa4b8;letter-spacing:1px}
+.menu{padding:8px 0;margin:0!important}
+.menu a,.menu summary{display:flex;align-items:center;gap:11px;padding:10px 16px;margin:0!important;color:#c9d3de;text-decoration:none;font-size:14px;cursor:pointer;user-select:none}
+.menu a:hover,.menu summary:hover{background:var(--sb-hover);color:#fff}
+.menu a.active{background:var(--sb-active);color:#fff;border-left:3px solid var(--accent);padding-left:13px}
+.menu .ico{width:20px;text-align:center;font-size:16px;opacity:.9}
+.menu .section{margin:14px 16px 4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7f95ab}
+.menu details{border:0}
+.menu summary{list-style:none;outline:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:after{margin-left:auto;content:"›";color:#8fa4b8;font-size:16px;transform:rotate(90deg)}
+.menu details[open] summary:after{transform:rotate(-90deg)}
+.menu .sub a{padding-left:47px;font-size:13px}
+.menu .sub a.active{padding-left:44px}
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);background:var(--accent);color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;z-index:35;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.hamburger{display:none;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px}
+.crumb{font-size:15px;font-weight:600}
+.crumb .home{opacity:.85;margin-right:8px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px}
+.top-right a{color:#fff;text-decoration:none;font-size:16px}
+.top-right form button{background:#3f7fb5;border:1px solid #2f6b9d;color:#fff;border-radius:3px;padding:4px 9px;cursor:pointer}
+.shell-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:38}
+.nav-open .shell-overlay{display:block}
+.nav-open .sidebar{transform:translateX(0)}
+@media(max-width:900px){
+  body{padding-left:0!important}
+  .sidebar{transform:translateX(-100%)}
+  .topbar{left:0}
+  .hamburger{display:block}
+}
+</style>
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">◈</span><span>FreeBSDLeNAS<small>NAS ADMIN</small></span></div>
+  <nav class="menu">
+    <a href="/" data-path="/"><span class="ico">▦</span> Tableau de bord</a>
+
+    <div class="section">Opérations</div>
+    <a href="/shares/smb/shares" data-path="/shares/smb/shares"><span class="ico">▣</span> Partages SMB</a>
+    <a href="/shares/nfs" data-path="/shares/nfs"><span class="ico">▣</span> Exports NFS</a>
+    <a href="/shares/iscsi" data-path="/shares/iscsi"><span class="ico">▣</span> Cibles iSCSI</a>
+    <a href="/snapshots" data-path="/snapshots"><span class="ico">◷</span> Snapshots</a>
+    <a href="/bastille/jails" data-path="/bastille/jails"><span class="ico">▥</span> Jails</a>
+    <a href="/vms" data-path="/vms"><span class="ico">▥</span> VM bhyve</a>
+
+    <div class="section">Stockage</div>
+    <a href="/disks" data-path="/disks"><span class="ico">▤</span> Disques</a>
+    <a href="/pools" data-path="/pools"><span class="ico">▤</span> Pools</a>
+    <a href="/datasets" data-path="/datasets"><span class="ico">▤</span> Datasets</a>
+    <a href="/volumes" data-path="/volumes"><span class="ico">▤</span> Volumes</a>
+    <a href="/storage/import" data-path="/storage/import"><span class="ico">▤</span> Import / détection</a>
+
+    <details>
+      <summary><span class="ico">⚙</span> Administration</summary>
+      <div class="sub">
+        <a href="/network" data-path="/network">Réseau</a>
+        <a href="/accounts" data-path="/accounts">Comptes</a>
+        <a href="/system/cron" data-path="/system/cron">Tâches planifiées</a>
+        <a href="/system/smart" data-path="/system/smart">SMART</a>
+        <a href="/system/slots" data-path="/system/slots">Mises à jour A/B</a>
+        <a href="/shares/smb" data-path="/shares/smb">Configuration Samba</a>
+        <a href="/bastille/templates" data-path="/bastille/templates">Templates Bastille</a>
+        <a href="/bastille/setup" data-path="/bastille/setup">Assistant Bastille</a>
+        <a href="/bastille/network" data-path="/bastille/network">Réseau des jails</a>
+        <a href="/bastille/releases" data-path="/bastille/releases">Releases Bastille</a>
+        <a href="/bastille" data-path="/bastille">Configuration Bastille</a>
+        <a href="/config" data-path="/config">Configuration système</a>
+        <a href="/config/download">Télécharger la configuration</a>
+      </div>
+    </details>
+  </nav>
+</aside>
+<header class="topbar">
+  <button type="button" class="hamburger" id="nav-toggle-btn" aria-label="Menu">☰</button>
+  <div class="crumb"><span class="home">⌂</span><span id="crumb-title">Tableau de bord</span></div>
+  <div class="top-right">
+    <span id="nas-host">FreeBSDLeNAS</span>
+    <a href="/config" title="Configuration">⚙</a>
+    {{template "logout"}}
+  </div>
+</header>
+<div class="shell-overlay" id="nav-overlay"></div>
+<script>
+(function(){
+  var body=document.body;
+  var btn=document.getElementById('nav-toggle-btn');
+  var overlay=document.getElementById('nav-overlay');
+  if(btn) btn.addEventListener('click',function(){body.classList.toggle('nav-open');});
+  if(overlay) overlay.addEventListener('click',function(){body.classList.remove('nav-open');});
+  var path=window.location.pathname;
+  var links=Array.prototype.slice.call(document.querySelectorAll('.menu a[data-path]'));
+  var best=null, bestLen=-1;
+  links.forEach(function(a){
+    var target=a.getAttribute('data-path');
+    var exact = target==='/' ? path==='/' : path===target;
+    var prefix = target!=='/' && (path===target || path.indexOf(target+'/')===0);
+    if(exact){ a.classList.add('active'); }
+    if(prefix && target.length>bestLen){ best=a; bestLen=target.length; }
+  });
+  if(!document.querySelector('.menu a.active') && best){ best.classList.add('active'); }
+  document.querySelectorAll('.menu details').forEach(function(d){
+    if(d.querySelector('a.active')) d.open=true;
+  });
+  var title=document.title||'';
+  var short=title.split('—')[0].trim();
+  var crumb=document.getElementById('crumb-title');
+  if(crumb && short) crumb.textContent=short;
+  fetch('/api/v1/status',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(s){
+    if(s && s.hostname){ document.getElementById('nas-host').textContent=s.hostname; }
+  }).catch(function(){});
+})();
+</script>
+{{end}}
+
+{{define "dirpicker"}}
+<dialog id="dir-picker">
+  <div class="dp-head"><strong>Choisir un répertoire</strong><button type="button" class="dp-x" id="dp-close" aria-label="Fermer">×</button></div>
+  <div class="dp-roots" id="dp-roots"></div>
+  <div class="dp-path" id="dp-path">/mnt</div>
+  <ul class="dp-list" id="dp-list"></ul>
+  <div class="dp-actions">
+    <button type="button" class="dp-cancel" id="dp-cancel">Annuler</button>
+    <button type="button" class="dp-select" id="dp-select">Choisir ce répertoire</button>
+  </div>
+</dialog>
+<style>
+#dir-picker{border:1px solid #888;border-radius:5px;padding:0;width:min(580px,94vw);max-height:86vh;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#dir-picker::backdrop{background:rgba(0,0,0,.35)}
+.dp-head{display:flex;align-items:center;padding:10px 14px;background:#8c9bb3;color:#fff;font-size:15px}
+.dp-x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.dp-roots{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 4px;background:#f4f4f4}
+.dp-root{border:1px solid #7f8ea6;background:#e6ebf2;color:#233;padding:3px 8px;border-radius:3px;cursor:pointer;font-size:12px}
+.dp-path{padding:8px 14px;font-family:monospace;background:#fff;border-top:1px solid #ccc;border-bottom:1px solid #ccc;word-break:break-all}
+.dp-list{list-style:none;margin:0;padding:6px 10px;max-height:320px;overflow:auto;background:#fff;min-height:60px}
+.dp-list li{margin:0;padding:0}
+.dp-dir{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:3px;padding:6px 8px;cursor:pointer;font-size:14px;color:#234}
+.dp-dir:hover{background:#e6effa}
+.dp-dir.up{color:#666;font-weight:bold}
+.dp-empty{padding:8px;color:#777;font-style:italic}
+.dp-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:#f4f4f4;border-top:1px solid #ccc}
+.dp-actions button{padding:6px 12px;cursor:pointer}
+.dp-select{background:#3f7fb5;border:1px solid #2f6b9d;color:#fff;border-radius:3px}
+</style>
+<script>
+(function(){
+  var dlg=document.getElementById('dir-picker');
+  if(!dlg) return;
+  var pathEl=document.getElementById('dp-path');
+  var listEl=document.getElementById('dp-list');
+  var rootsEl=document.getElementById('dp-roots');
+  var target=null, current='';
+
+  function load(p){
+    var url='/api/v1/files/browse';
+    if(p) url+='?path='+encodeURIComponent(p);
+    fetch(url,{credentials:'same-origin'}).then(function(r){
+      return r.json().then(function(j){
+        if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+        return j;
+      });
+    }).then(render).catch(function(e){
+      pathEl.textContent='Erreur : '+e.message;
+      listEl.textContent='';
+      rootsEl.textContent='';
+    });
+  }
+
+  function addDir(label,p,cls){
+    var li=document.createElement('li');
+    var b=document.createElement('button');
+    b.type='button'; b.className='dp-dir'+(cls?' '+cls:''); b.textContent=label;
+    b.addEventListener('click',function(){ load(p); });
+    li.appendChild(b); listEl.appendChild(li);
+  }
+
+  function render(d){
+    current=d.path||'';
+    pathEl.textContent=current;
+    listEl.textContent='';
+    rootsEl.textContent='';
+    (d.roots||[]).forEach(function(r){
+      var b=document.createElement('button');
+      b.type='button'; b.className='dp-root'; b.textContent=r.label;
+      b.title=r.path;
+      b.addEventListener('click',function(){ load(r.path); });
+      rootsEl.appendChild(b);
+    });
+    if(d.parent) addDir('..', d.parent, 'up');
+    (d.entries||[]).forEach(function(e){ addDir(e.name+'/', e.path, ''); });
+    if(!d.entries || !d.entries.length){
+      var li=document.createElement('li');
+      li.className='dp-empty'; li.textContent='Aucun sous-répertoire.';
+      listEl.appendChild(li);
+    }
+  }
+
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('.dirpick'):null;
+    if(!b) return;
+    ev.preventDefault();
+    var form=b.closest('form');
+    var name=b.getAttribute('data-input')||'path';
+    var input=form&&form.querySelector('input[name="'+name+'"]');
+    if(!input) return;
+    target=input;
+    if(!dlg.open) dlg.showModal();
+    var start=input.value||'';
+    if(start && start.charAt(0)!=='/') start='/mnt/'+start;
+    load(start);
+  });
+  document.getElementById('dp-close').addEventListener('click',function(){dlg.close();});
+  document.getElementById('dp-cancel').addEventListener('click',function(){dlg.close();});
+  document.getElementById('dp-select').addEventListener('click',function(){
+    if(target&&current) target.value=current;
+    dlg.close();
+  });
+})();
+</script>
+{{end}}

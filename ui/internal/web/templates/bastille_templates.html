@@ -1,0 +1,86 @@
+{{define "bastille_templates.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Bastille — templates</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px}
+label{display:block;margin:4px 0}input,select,textarea{padding:4px;margin:2px 0;min-width:190px}
+textarea{width:100%;box-sizing:border-box;font-family:monospace}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px;font-size:12px}
+.badge.ok{background:#d8f0d8;border-color:#3a7}.badge.warn{background:#ffe6bd;border-color:#c80}
+.badge.err{background:#fdd;border-color:#a00}.muted{color:#666}.warn{color:#a00;font-weight:bold}
+.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:#f9f9f9}th,td{border:1px solid #aaa;padding:6px}
+th{background:#8c9bb3;color:#fff}code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+form.inline{display:inline-block;margin-right:8px}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/network">Réseau jails</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a> · {{template "logout"}}</nav>
+<h1>Templates Bastille</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<p>
+{{if .Status.Installed}}<span class="badge ok">Bastille {{.Status.Version}}</span>{{else}}<span class="badge err">bastille absent</span>{{end}}
+{{if .Status.Configured}}<span class="badge ok">configuré sur data</span>{{else}}<span class="badge warn">non initialisé</span>{{end}}
+{{if gt (len .Installed) 0}}<span class="badge ok">{{len .Installed}} template(s) installé(s)</span>{{end}}
+<span class="badge">catalogue : {{.Source}}</span>
+</p>
+{{if not .Status.Configured}}<p class="warn">Initialisez Bastille dans <a href="/bastille/setup">l'assistant</a> avant de déployer un template.</p>{{end}}
+{{if not .Jails}}<p class="warn">Aucune jail cible. <a href="/bastille/jails">Créez une jail</a> d'abord.</p>{{end}}
+
+<h2>Catalogue BastilleBSD</h2>
+<div class="card">
+<p class="muted">Templates du dépôt <a href="https://github.com/BastilleBSD/templates" target="_blank" rel="noopener">BastilleBSD/templates</a>. Le premier déploiement d'un template non installé télécharge le catalogue sur le pool data.</p>
+<form method="post" action="/api/v1/bastille/templates/apply">
+<div class="grid">
+  <label>Template
+    <select name="template" required>
+      {{range .Catalog}}<option value="{{.Name}}">{{.Name}}{{if .Installed}} (installé){{end}}{{if .Description}} — {{.Description}}{{end}}</option>{{end}}
+    </select>
+  </label>
+  <label>Jail cible
+    <select name="target" required>
+      {{range .Jails}}<option value="{{.Name}}">{{.Name}} ({{.State}})</option>{{end}}
+    </select>
+  </label>
+  <label>Arguments (une ligne CLE=valeur)</label>
+</div>
+<textarea name="args" rows="3" placeholder="DOMAIN=example.com&#10;ADMIN_EMAIL=admin@example.com"></textarea>
+<label><input type="checkbox" name="confirm" value="1" required> Je confirme : un template exécute des commandes root dans la jail.</label>
+<button type="submit" {{if or (not .Status.Configured) (not .Jails)}}disabled{{end}}>Déployer le template</button>
+</form>
+<p class="warn">Un template Bastillefile peut installer des paquets, modifier des fichiers et exécuter des commandes dans la jail. Ne déployez que des sources de confiance.</p>
+<div>
+<form class="inline" method="post" action="/api/v1/bastille/templates/refresh"><button type="submit">Rafraîchir le catalogue depuis GitHub</button></form>
+<form class="inline" method="post" action="/api/v1/bastille/templates/bootstrap"><button type="submit" {{if not .Status.Configured}}disabled{{end}}>Installer / mettre à jour tout le catalogue</button></form>
+</div>
+</div>
+
+<h2>Déployer un template Git personnalisé</h2>
+<div class="card">
+<form method="post" action="/api/v1/bastille/templates/apply">
+<input type="hidden" name="source" value="git">
+<div class="grid">
+  <label>URL Git <input name="git_url" placeholder="https://github.com/user/mon-template" required></label>
+  <label>Sous-template (optionnel) <input name="subpath" placeholder="categorie/nom"></label>
+  <label>Jail cible
+    <select name="target" required>{{range .Jails}}<option value="{{.Name}}">{{.Name}} ({{.State}})</option>{{end}}</select>
+  </label>
+</div>
+<textarea name="args" rows="3" placeholder="CLE=valeur"></textarea>
+<label><input type="checkbox" name="confirm" value="1" required> Je confirme que ce dépôt est de confiance.</label>
+<button type="submit" {{if or (not .Status.Configured) (not .Jails)}}disabled{{end}}>Déployer depuis Git</button>
+</form>
+<p class="muted">Sans sous-template, Bastille bootstrappe l'URL et applique le Bastillefile à la racine du dépôt. Pour un dépôt multi-templates (comme BastilleBSD/templates), indiquez le sous-chemin, ex. <code>www/nginx</code>.</p>
+</div>
+
+<h2>Templates installés localement</h2>
+<div class="card">
+{{if .Installed}}<table><tr><th>Template</th></tr>
+{{range .Installed}}<tr><td>{{.}}</td></tr>{{end}}</table>
+{{else}}<p class="muted">Aucun template installé. Le catalogue intégré reste consultable ; le déploiement téléchargera le dépôt.</p>{{end}}
+</div>
+</body></html>{{end}}

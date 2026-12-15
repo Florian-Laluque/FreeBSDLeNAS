@@ -1,0 +1,3 @@
+#!/bin/sh
+# Appelé par smartd -M exec : transmet l'alerte à nasctl (journal, état, webhook).
+exec /usr/local/bin/nasctl smartd-alert

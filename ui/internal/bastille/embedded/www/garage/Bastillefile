@@ -1,0 +1,6 @@
+# Garage — stockage objet S3 local, single-node.
+# Template embarqué FreeBSDLeNAS : matérialisé sous <prefix>/templates/www/garage.
+PKG garage
+CP usr /
+SYSRC garage_enable=YES
+CMD /bin/sh /usr/local/share/garage/setup.sh

@@ -1,0 +1,41 @@
+{{define "bastille_releases.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Releases Bastille — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left;vertical-align:top}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+form.inline{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+label{display:block;margin:4px 0}input{padding:4px;margin:2px 0}
+button{padding:4px 9px;cursor:pointer}
+.muted{color:#666}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+.grid{display:flex;gap:12px;flex-wrap:wrap}
+.grid>label{flex:1 1 260px}
+</style></head><body>
+{{template "shell" .}}
+<h1>Releases Bastille</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<div class="card">
+{{if .Status.Releases}}
+<table><tr><th>Release</th><th>Action</th></tr>
+{{range .Status.Releases}}<tr><td>{{.}}</td><td>
+<form method="post" action="/api/v1/bastille/releases/delete" class="inline">
+  <input type="hidden" name="release" value="{{.}}">
+  <input name="confirmation" placeholder="saisir {{.}}" size="22" required>
+  <label><input type="checkbox" name="confirm" value="1"> confirmer</label>
+  <button type="submit">Détruire la release</button>
+</form>
+</td></tr>{{end}}</table>
+{{else}}<p class="muted">Aucune release installée sur le disque data.</p>{{end}}
+</div>
+<h2>Télécharger une release</h2>
+<div class="card">
+<form method="post" action="/bastille/bootstrap" class="grid">
+  <label>Release à télécharger <input name="release" value="{{.Release}}" required></label>
+  <label><input type="checkbox" name="pkgbase" value="1"> Bootstrap pkgbase (FreeBSD 15+)</label>
+  <button type="submit">Lancer le bootstrap</button>
+</form>
+<p class="muted">Le téléchargement s'exécute en tâche de fond ; une page de suivi affiche la sortie.</p>
+</div>
+</body></html>{{end}}

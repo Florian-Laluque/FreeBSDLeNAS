@@ -1,0 +1,102 @@
+#!/bin/sh
+# PROVIDE: nas_config
+# REQUIRE: zfs
+# BEFORE: sshd samba mountd nfsd ctld bastille
+# KEYWORD: shutdown
+#
+# Monte la partition de configuration en lecture seule puis applique la config.
+
+. /etc/rc.subr
+
+name="nas_config"
+rcvar="nas_config_enable"
+start_cmd="nas_config_start"
+stop_cmd=":"
+
+nas_config_start()
+{
+    echo "nas_config: start $(date)" > /var/log/nas-config.log
+    mkdir -p /conf
+    if ! mount | grep -q ' on /conf '; then
+        mount -o ro /dev/gpt/nascfg /conf 2>>/var/log/nas-config.log || {
+            echo "nas_config: mount /conf échoué" >> /var/log/nas-config.log
+            return 1
+        }
+    fi
+    echo "nas_config: /conf monté" >> /var/log/nas-config.log
+    /usr/local/sbin/apply-config >> /var/log/nas-config.log 2>&1
+    echo "nas_config: apply-config exit=$?" >> /var/log/nas-config.log
+
+    # Les pools/datasets doivent être montés avant tout ce qui vit sur le pool
+    # de données, notamment la configuration et les jails Bastille.
+    service nas_zfs onestart >> /var/log/nas-config.log 2>&1 || true
+
+    # Logs : syslogd démarre après le montage du dataset de logs (nas_zfs).
+    # Pré-créer les fichiers évite que newsyslog (qui tourne après nas-config)
+    # remplace l'inode déjà ouvert par syslogd : sinon les messages partent
+    # dans un fichier supprimé.
+    for f in messages security auth.log maillog cron debug.log; do
+        [ -f "/var/log/$f" ] || : > "/var/log/$f"
+    done
+    service syslogd onerestart >> /var/log/nas-config.log 2>&1 || true
+
+    # État SMART immédiatement disponible pour le tableau de bord (le cron
+    # respecte l'intervalle ; --now n'est pas utilisé ici).
+    /usr/local/bin/nasctl smart-check >> /var/log/nas-config.log 2>&1 || true
+    if grep -q '^smartd_enable="YES"' /etc/rc.conf.d/nas 2>/dev/null; then
+        service smartd onerestart >> /var/log/nas-config.log 2>&1 || true
+    fi
+
+    # VM bhyve : le dataset est monté par nas_zfs, on écrit la conf vm-bhyve
+    # puis on démarre les VM déclarées autostart (service vm fait vm init).
+    if grep -q '^vm_enable="YES"' /etc/rc.conf.d/nas 2>/dev/null; then
+        /usr/local/bin/nasctl vms-sync >> /var/log/nas-config.log 2>&1 || true
+        service vm onestart >> /var/log/nas-config.log 2>&1 || true
+    fi
+
+    # Les comptes doivent exister avant sshd, Samba et NFS.
+    /usr/local/bin/nasctl accounts-apply >> /var/log/nas-config.log 2>&1
+    echo "nas_config: accounts-apply exit=$?" >> /var/log/nas-config.log
+
+    # Les scripts /usr/local/etc/rc.d tournent en fin de séquence rc : les
+    # fichiers générés à l'instant sont trop tardifs pour les rc.d système.
+    # On démarre donc explicitement les services core ici (MVP).
+    # Le réseau IPv4/IPv6/DNS est appliqué par nasctl, qui lit config.json.
+    /usr/local/bin/nasctl network-apply >> /var/log/nas-config.log 2>&1
+    echo "nas_config: network-apply exit=$?" >> /var/log/nas-config.log
+
+    # Bannière de console : URL d'admin si le réseau est up, sinon consigne.
+    ip=$(/sbin/ifconfig -l | while read -r iface; do
+        case "$iface" in lo0|plip0|pflog0|tap*|vmx*) continue ;; esac
+        /sbin/ifconfig "$iface" 2>/dev/null | awk '/inet / {print $2; exit}'
+    done | head -n 1)
+    if [ -n "$ip" ]; then
+        printf '\nFreeBSDLeNAS — interface d administration : https://%s:8181/\n\n' "$ip" > /etc/motd
+    else
+        printf '\nFreeBSDLeNAS — DHCP infructueux : aucun réseau.\nConnectez-vous a la console et definissez une IP fixe, exemple :\n  ifconfig vtnet0 inet 192.168.1.x/24\nPuis relancez : service nas_config restart\n\n' > /etc/motd
+    fi
+
+    /sbin/ldconfig /usr/lib/compat /usr/local/lib /usr/local/lib/compat/pkg \
+        /usr/local/lib/samba4 >> /var/log/nas-config.log 2>&1
+    /sbin/pfctl -e -f /etc/pf.conf >> /var/log/nas-config.log 2>&1
+
+    # Les libs Samba sont dans /usr/local/lib/samba4 (pas dans le chemin ldconfig).
+    LD_LIBRARY_PATH=/usr/local/lib/samba4
+    export LD_LIBRARY_PATH
+    for svc in sshd mountd nfsd samba_server ctld; do
+        service "$svc" onestart >> /var/log/nas-config.log 2>&1 || true
+    done
+    service nas_bastille onestart >> /var/log/nas-config.log 2>&1 || true
+
+    # daemon(8) détache réellement le serveur de la session rc.
+    /usr/sbin/daemon -f -p /var/run/nas-ui.pid \
+        -o /var/log/nas-ui.log \
+        /usr/local/bin/nasctl serve \
+            --cert /var/db/nas/tls/tls.crt --key /var/db/nas/tls/tls.key \
+            --listen 0.0.0.0:8181
+    echo "ui: daemon exit=$? pid=$(cat /var/run/nas-ui.pid 2>/dev/null)" >> /var/log/nas-config.log
+}
+
+load_rc_config "$name"
+: "${nas_config_enable:=YES}"
+run_rc_command "$1"

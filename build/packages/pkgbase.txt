@@ -1,0 +1,11 @@
+FreeBSD-set-minimal
+FreeBSD-kernel-generic
+FreeBSD-ssh
+FreeBSD-nfs
+FreeBSD-jail
+FreeBSD-bsdconfig
+FreeBSD-pf
+FreeBSD-bhyve
+FreeBSD-geom
+FreeBSD-ctl
+FreeBSD-zfs

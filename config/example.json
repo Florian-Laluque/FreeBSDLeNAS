@@ -1,0 +1,149 @@
+{
+  "_comment": "Example FreeBSDLeNAS configuration. Single source of truth: read from /conf/config.json at boot, regenerates all service files in the RAM rootfs. Keys prefixed with '_' are ignored by apply-config.",
+
+  "schema_version": 1,
+
+  "system": {
+    "hostname": "nas",
+    "domain": "local",
+    "timezone": "Europe/Paris",
+    "_comment": "admin password hash; never store a plaintext password",
+    "admin_password_hash": "$6$..."
+  },
+
+  "network": {
+    "_comment": "IPv4 dhcp|static|none; IPv6 off|slaac|static; empty DNS = provided by DHCP; pf_extra = additional pf rules (e.g. expose port 3900 of a Garage jail)",
+    "interface": "igb0",
+    "ipv4_mode": "static",
+    "ipv4": "192.168.1.10/24",
+    "gateway": "192.168.1.1",
+    "ipv6_mode": "off",
+    "ipv6": "",
+    "ipv6_gateway": "",
+    "dns": ["1.1.1.1", "9.9.9.9"],
+    "pf_extra": ""
+  },
+
+  "storage": {
+    "_comment": "multiple pools possible, each with its datasets; default mountpoint = /mnt/<dataset>; cachefile=none because the root is in RAM",
+    "pools": [
+      {
+        "name": "datassd",
+        "datasets": [
+          { "name": "datassd/vm", "mountpoint": "/mnt/datassd/vm" },
+          { "name": "datassd/data", "mountpoint": "/mnt/datassd/data" }
+        ]
+      },
+      {
+        "name": "zdata",
+        "datasets": [
+          { "name": "zdata/jails", "mountpoint": "/mnt/zdata/jails" },
+          { "name": "zdata/log", "mountpoint": "/mnt/zdata/log" }
+        ]
+      }
+    ],
+    "jails_dataset": "zdata/jails",
+    "data_dataset": "datassd/data",
+    "iscsi_dataset": "datassd/data/iscsi",
+    "log_dataset": "zdata/log",
+    "zpool_cachefile": "none"
+  },
+
+  "services": {
+    "ssh": {
+      "enable": true,
+      "sftp": true,
+      "_comment": "SFTP in chroot; no shell for these users",
+      "sftp_root": "tank/data/users"
+    },
+
+    "nfs": {
+      "enable": true,
+      "_comment": "NFSv3: no state to preserve between boots",
+      "version": 3,
+      "exports": [
+        { "path": "tank/data/public", "clients": "192.168.1.0/24", "options": "rw" }
+      ]
+    },
+
+    "smb": {
+      "enable": true,
+      "workgroup": "WORKGROUP",
+      "netbios_name": "nas",
+      "server_string": "FreeBSDLeNAS",
+      "min_protocol": "SMB2_02",
+      "max_protocol": "SMB3_11",
+      "map_to_guest": "Never",
+      "unix_extensions": true,
+      "ea_support": false,
+      "store_dos_attributes": true,
+      "_comment": "tdbsam and secrets persisted in /conf/samba/; per-share options: access, ZFS ACLs, recycle bin, Apple/Time Machine, shadow_copy2",
+      "shares": [
+        {
+          "name": "public",
+          "comment": "Public share",
+          "path": "tank/data/public",
+          "readonly": false,
+          "browseable": true,
+          "guest_ok": false,
+          "valid_users": "alice",
+          "create_mask": "0744",
+          "directory_mask": "0755",
+          "zfs_acl": true,
+          "recycle": true,
+          "recycle_repository": ".recycle"
+        }
+      ]
+    },
+
+    "iscsi": {
+      "enable": true,
+      "_comment": "targets = zvols under storage.iscsi_dataset; config in /conf/ctl.conf",
+      "targets": [
+        { "name": "iqn.2026-12.local.nas:disk0", "zvol": "tank/data/iscsi/disk0" }
+      ]
+    },
+
+    "ui": {
+      "enable": true,
+      "listen": "0.0.0.0",
+      "port": 8181
+    }
+  },
+
+  "accounts": {
+    "_comment": "Explicit and stable UID/GIDs: the same identities serve SFTP, SMB and NFS. Local SMB authentication (no AD/LDAP); password_hash is the system hash managed by the UI, never a plaintext password.",
+    "group": "nasusers",
+    "gid": 2000,
+    "sftp_group": "sftp",
+    "sftp_gid": 2001,
+    "users": [
+      {
+        "name": "alice",
+        "uid": 2101,
+        "gid": 2000,
+        "home": "tank/data/users/alice",
+        "sftp": true,
+        "smb": true
+      }
+    ]
+  },
+
+  "jails": {
+    "_comment": "all Bastille state (config, releases, templates, jails, logs) lives on the data dataset; e.g. to add: nextcloud (nextcloud template, autostart)",
+    "enable": true,
+    "dataset": "zdata/jails",
+    "prefix": "bastille",
+    "release": "15.2-RELEASE",
+    "pkgbase_set": "minimal-jail",
+    "bootstrap_archives": "base",
+    "url": "http://ftp.freebsd.org/pub/FreeBSD/releases/",
+    "network": {
+      "mode": "loopback",
+      "loopback": "bastille0"
+    },
+    "entries": [
+      { "name": "logging", "release": "15.2-RELEASE", "ip": "127.0.1.10", "template": "logging", "autostart": true }
+    ]
+  }
+}

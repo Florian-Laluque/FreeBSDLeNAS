@@ -1,0 +1,3 @@
+#!/bin/sh
+# wrapper — le travail est dans le binaire Go unique.
+exec /usr/local/bin/nasctl apply-config "$@"

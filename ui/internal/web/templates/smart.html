@@ -1,0 +1,57 @@
+{{define "smart.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>SMART — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left;vertical-align:top}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+label{display:block;margin:4px 0}input,select{padding:4px;margin:2px 0;min-width:190px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.muted{color:#666}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+.warn{background:#fff4d6;border:1px solid #c90;padding:6px 9px;margin:4px 0}
+.crit{background:#fde2e1;border:1px solid #a00;padding:6px 9px;margin:4px 0}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/system/smart">SMART</a> · <a href="/system/cron">Tâches planifiées</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
+<h1>Surveillance SMART</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<p class="muted">Dernier contrôle : {{if .State.CheckedAt.IsZero}}jamais{{else}}{{.State.CheckedAt}}{{end}}</p>
+<form method="post" action="/api/v1/smart/check"><button type="submit">Vérifier maintenant</button></form>
+
+{{if .State.Alerts}}
+<h2>Alertes</h2>
+{{range .State.Alerts}}<div class="{{if eq .Severity "critical"}}crit{{else}}warn{{end}}">
+<strong>{{.Device}}</strong> — {{.Message}} <span class="muted">({{.Severity}})</span></div>{{end}}
+{{else}}<p class="muted">Aucune alerte.</p>{{end}}
+
+<h2>Disques</h2>
+<table>
+<tr><th>Disque</th><th>Modèle</th><th>Série</th><th>Santé</th><th>Temp.</th><th>Compteurs</th><th>Note</th></tr>
+{{range .State.Disks}}<tr>
+<td>{{.Disk}}</td><td>{{if .Model}}{{.Model}}{{else}}—{{end}}</td><td>{{if .Serial}}{{.Serial}}{{else}}—{{end}}</td>
+<td>{{.Health}}</td><td>{{if .Temperature}}{{.Temperature}} °C{{else}}—{{end}}</td>
+<td>{{if .AttrsText}}{{.AttrsText}}{{else}}—{{end}}</td>
+<td>{{if .Error}}<span class="muted">SMART indisponible</span>{{else}}{{if not .Supported}}—{{end}}{{end}}</td>
+</tr>{{end}}
+</table>
+
+<h2>Configuration</h2>
+<div class="card">
+<form method="post" action="/api/v1/smart">
+<input type="hidden" name="_method" value="PUT">
+<label><input type="checkbox" name="enabled" value="1" {{if .Config.Enabled}}checked{{end}}> surveillance active</label>
+<label>Intervalle (heures) <input name="every_hours" value="{{.Config.EveryHours}}" placeholder="6"></label>
+<label>Température d'alerte (°C) <input name="warning_temp" value="{{.Config.WarningTemp}}" placeholder="50"></label>
+<label>Température critique (°C) <input name="critical_temp" value="{{.Config.CriticalTemp}}" placeholder="60"></label>
+<label>Webhook (URL http/https, optionnel) <input name="webhook" value="{{.Config.Webhook}}" placeholder="https://..."></label>
+<label><input type="checkbox" name="smartd" value="1" {{if .Config.Smartd}}checked{{end}}> surveillance continue smartd (auto-tests + attributs)</label>
+<label>Planification des auto-tests smartd <input name="self_test" value="{{.Config.SelfTest}}" placeholder="S/../.././02|L/../../6/03"></label>
+<button type="submit">Enregistrer</button>
+</form>
+<p class="muted">Tâche horaire <code>nasctl smart-check</code> ; l'intervalle est appliqué par la commande. Les nouvelles alertes sont journalisées dans <code>/var/log/nas-smart.log</code> et postées au webhook.</p>
+</div>
+</body></html>{{end}}

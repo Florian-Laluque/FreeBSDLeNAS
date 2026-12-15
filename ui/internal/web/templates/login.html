@@ -1,0 +1,25 @@
+{{define "login.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Connexion — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;background:#eee;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:#f4f4f4;border:1px solid #888;padding:24px;width:340px}
+h1{font-size:18px;background:#8c9bb3;color:#fff;padding:8px 10px;margin:-24px -24px 18px}
+label{display:block;margin:10px 0 4px}
+input{width:100%;padding:7px;box-sizing:border-box}
+button{margin-top:14px;padding:7px 14px}
+.error{background:#fdd;border:1px solid #a00;color:#800;padding:8px;margin-bottom:10px}
+.muted{color:#666;font-size:12px;margin-top:12px}
+</style></head>
+<body>
+<div class="card">
+<h1>FreeBSDLeNAS — Administration</h1>
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<form method="post" action="/login">
+  <input type="hidden" name="next" value="{{.Next}}">
+  <label for="password">Mot de passe administrateur</label>
+  <input id="password" type="password" name="password" required autofocus autocomplete="current-password">
+  <button type="submit">Se connecter</button>
+</form>
+<p class="muted">Connexion HTTPS avec certificat auto-signé. Les sessions expirent après 12 heures.</p>
+</div>
+</body></html>{{end}}

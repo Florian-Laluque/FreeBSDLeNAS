@@ -1,0 +1,59 @@
+{{define "bastille.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Bastille — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px}
+label{display:block;margin:4px 0}input,select{padding:4px;margin:2px 0;min-width:170px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px;font-size:12px}
+.badge.ok{background:#d8f0d8;border-color:#3a7}.badge.warn{background:#ffe6bd;border-color:#c80}
+.badge.err{background:#fdd;border-color:#a00}.muted{color:#666}.warn{color:#a00;font-weight:bold}
+.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:8px;max-height:320px;overflow:auto}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/network">Réseau jails</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
+<h1>Bastille — configuration</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<div class="card">
+<p>
+{{if .Status.Installed}}<span class="badge ok">Bastille installé {{.Status.Version}}</span>{{else}}<span class="badge err">binaire bastille absent</span>{{end}}
+{{if .Status.Configured}}<span class="badge ok">configuration sur disque data</span>{{else}}<span class="badge warn">non initialisé</span>{{end}}
+{{if .Status.Enable}}<span class="badge ok">jails activées</span>{{else}}<span class="badge warn">jails désactivées</span>{{end}}
+</p>
+{{if .Status.Dataset}}<p>Dataset : <code>{{.Status.Dataset}}</code> — préfixe : <code>{{.Status.Prefix}}</code></p>{{end}}
+{{if .Status.ConfPath}}<p>Configuration : <code>{{.Status.ConfPath}}</code></p>{{end}}
+{{if .Status.Error}}<p class="warn">{{.Status.Error}}</p>{{end}}
+{{if not .Status.Configured}}<p class="warn">Bastille n'est pas initialisé. <a href="/bastille/setup">Lancer l'assistant</a>.</p>{{end}}
+</div>
+
+<h2>Configuration générale</h2>
+<div class="card">
+<form method="post" action="/api/v1/bastille/config">
+<input type="hidden" name="_method" value="PUT">
+<div class="grid">
+<label><input type="checkbox" name="enable" value="1" {{if .Status.Enable}}checked{{end}}> Activer les jails</label>
+<label>Dataset Bastille
+  <select name="dataset">
+    <option value="">— choisir —</option>
+    {{range .Datasets}}<option value="{{.}}" {{if eq . $.Status.Dataset}}selected{{end}}>{{.}}</option>{{end}}
+  </select>
+</label>
+<label>Préfixe <input name="prefix" value="{{.Status.Prefix}}" placeholder="bastille"></label>
+<label>Release par défaut <input name="release" value="{{.Status.Release}}" placeholder="15.2-RELEASE"></label>
+<label>Jeu pkgbase <input name="pkgbase_set" value="{{.Status.PkgbaseSet}}" placeholder="base-jail"></label>
+<label>Archives bootstrap <input name="bootstrap_archives" value="{{.Status.BootstrapArchives}}" placeholder="base"></label>
+<label>URL des releases <input name="url" value="{{.Status.URL}}" placeholder="http://ftp.freebsd.org/pub/FreeBSD/releases/"></label>
+</div>
+<p class="muted">Tout est stocké sous le dataset data : configuration, releases, templates, jails et logs. Aucun symlink dans <code>/usr/local</code> (lecture seule).</p>
+<button type="submit">Enregistrer et appliquer</button>
+</form>
+</div>
+
+</body></html>{{end}}

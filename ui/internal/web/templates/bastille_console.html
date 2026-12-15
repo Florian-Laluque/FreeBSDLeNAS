@@ -1,0 +1,111 @@
+{{define "bastille_console.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Console {{.Name}} — FreeBSDLeNAS</title>
+<link rel="stylesheet" href="/static/xterm/xterm.css">
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 10px}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.muted{color:#666}.warn{color:#a00;font-weight:bold}
+.console-wrap{background:#101418;border:1px solid #333;border-radius:4px;padding:8px;height:calc(100vh - 220px);min-height:320px}
+#terminal{width:100%;height:100%}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.toolbar button,.toolbar a{padding:5px 10px;border:1px solid #777;background:#e8e8e8;color:#222;text-decoration:none;border-radius:3px;cursor:pointer}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px;font-size:12px}
+.badge.ok{background:#d8f0d8;border-color:#3a7}.badge.err{background:#fdd;border-color:#a00}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<h1>Console — {{.Name}}</h1>
+<p class="muted">Session root dans la jail, journalisée dans <code>/var/log/nas-console.log</code>. Fermer l'onglet termine la session. Durée maximale : 30 minutes.</p>
+{{if .Error}}<p class="warn">{{.Error}}</p>{{end}}
+<div class="toolbar">
+  <a href="/bastille/jails">← Retour aux jails</a>
+  <button type="button" id="reconnect">Reconnecter</button>
+  <span id="status" class="badge">connexion…</span>
+</div>
+<div class="console-wrap"><div id="terminal"></div></div>
+<script src="/static/xterm/xterm.js"></script>
+<script src="/static/xterm/addon-fit.js"></script>
+<script>
+(function(){
+  var jail = "{{.Name}}";
+  var statusEl = document.getElementById('status');
+  var term = new Terminal({
+    cursorBlink: true,
+    fontFamily: 'Menlo, Consolas, monospace',
+    fontSize: 14,
+    theme: { background: '#101418', foreground: '#e6e6e6', cursor: '#e6e6e6' }
+  });
+  var fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  term.open(document.getElementById('terminal'));
+  fit.fit();
+
+  var ws = null;
+  function setStatus(text, ok){
+    statusEl.textContent = text;
+    statusEl.className = 'badge ' + (ok ? 'ok' : 'err');
+  }
+  function sendResize(){
+    if(ws && ws.readyState === WebSocket.OPEN){
+      ws.send(JSON.stringify({type:'resize', cols: term.cols, rows: term.rows}));
+    }
+  }
+  function closeWS(){
+    if(ws){ try{ ws.close(); }catch(e){} ws = null; }
+  }
+  term.onData(function(data){
+    // Le protocole réserve les frames texte au JSON de resize : les frappes
+    // partent en binaire pour ne pas être confondues avec un message de contrôle.
+    if(ws && ws.readyState === WebSocket.OPEN) ws.send(new TextEncoder().encode(data));
+  });
+  term.onResize(sendResize);
+  document.getElementById('terminal').addEventListener('click', function(){ term.focus(); });
+  function connect(){
+    closeWS();
+    setStatus('connexion…', false);
+    fetch('/api/v1/bastille/jails/' + encodeURIComponent(jail) + '/console/ticket', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({confirm: true})
+    }).then(function(r){
+      return r.json().then(function(j){
+        if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        return j;
+      });
+    }).then(function(j){
+      var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(proto + '//' + location.host + j.data.websocket);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = function(){
+        setStatus('connecté', true);
+        fit.fit();
+        sendResize();
+        term.focus();
+      };
+      ws.onmessage = function(ev){
+        if(typeof ev.data === 'string') term.write(ev.data);
+        else term.write(new Uint8Array(ev.data));
+      };
+      ws.onclose = function(){
+        setStatus('session terminée', false);
+        term.write('\r\n\x1b[33m[session terminée]\x1b[0m\r\n');
+      };
+      ws.onerror = function(){
+        setStatus('erreur websocket', false);
+      };
+    }).catch(function(e){
+      setStatus('erreur', false);
+      term.write('\r\n\x1b[31m' + e.message + '\x1b[0m\r\n');
+    });
+  }
+
+  document.getElementById('reconnect').addEventListener('click', connect);
+  window.addEventListener('resize', function(){ fit.fit(); sendResize(); });
+  window.addEventListener('beforeunload', closeWS);
+  connect();
+})();
+</script>
+</body></html>{{end}}

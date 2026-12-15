@@ -1,0 +1,33 @@
+{{define "confirm.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Confirmation — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;background:#eee;margin:16px;max-width:1000px}
+.card{background:#f4f4f4;border:1px solid #888;padding:16px;margin:12px 0}
+.warn{color:#a00;font-weight:bold}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #aaa;padding:6px;text-align:left}th{background:#8c9bb3;color:#fff}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:10px}
+input,button{padding:6px;margin:4px}nav{margin-bottom:12px}
+</style></head>
+<body>
+<nav><a href="/pools">Annuler / retour au stockage</a></nav>
+<h1>Confirmation opérateur obligatoire</h1>
+<div class="card">
+<p class="warn">Cette opération peut écrire ou détruire des données. Vérifiez la cible et les disques avant de continuer.</p>
+<p><strong>Opération :</strong> {{.Plan.Kind}}<br>
+<strong>Cible :</strong> {{.Plan.Target}}<br>
+<strong>Expiration :</strong> {{.Expires.Format "2006-01-02 15:04:05 MST"}}</p>
+<h2>Commandes exactes</h2>
+{{range .Plan.Command}}<pre>{{.}}</pre>{{end}}
+{{if .Plan.Disks}}<h2>Disques concernés</h2>
+<table><tr><th>Disque</th><th>Taille</th><th>Label</th><th>État</th><th>Empreinte</th></tr>
+{{range .Plan.Disks}}<tr><td>{{.Name}}</td><td>{{.Mediasize}}</td><td>{{if .Label}}{{.Label}}{{else}}—{{end}}</td><td>{{.State}}<br><small>{{.Reason}}</small></td><td><code>{{.Fingerprint}}</code></td></tr>{{end}}
+</table>{{end}}
+<form method="post" action="/api/v1/storage/execute">
+  <input type="hidden" name="token" value="{{.Token}}">
+  <p>Pour confirmer, saisissez exactement : <strong>{{.Confirmation}}</strong></p>
+  <input name="confirmation" autocomplete="off" required>
+  <label><input type="checkbox" name="confirm" value="on" required> Je confirme cette opération.</label>
+  <button type="submit">Exécuter</button>
+</form>
+</div>
+</body></html>{{end}}

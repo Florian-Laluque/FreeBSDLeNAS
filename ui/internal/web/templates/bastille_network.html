@@ -1,0 +1,53 @@
+{{define "bastille_network.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Réseau Bastille — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px}
+label{display:block;margin:4px 0}input,select{padding:4px;margin:2px 0;min-width:180px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.muted{color:#666}.warn{color:#a00;font-weight:bold}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/network">Réseau jails</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a> · {{template "logout"}}</nav>
+<h1>Réseau Bastille</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<div class="card">
+<form method="post" action="/api/v1/bastille/network">
+<input type="hidden" name="_method" value="PUT">
+<div class="grid">
+<label>Mode
+  <select name="mode">
+    <option value="loopback" {{if eq .Jails.Network.EffectiveMode "loopback"}}selected{{end}}>Loopback (bastille0)</option>
+    <option value="shared" {{if eq .Jails.Network.EffectiveMode "shared"}}selected{{end}}>Partagé (interface hôte)</option>
+    <option value="vnet" {{if eq .Jails.Network.EffectiveMode "vnet"}}selected{{end}}>VNET</option>
+  </select>
+</label>
+<label>Interface hôte <input name="interface" value="{{.Jails.Network.Interface}}" placeholder="em0"></label>
+<label>Interface loopback <input name="loopback" value="{{.Jails.Network.Loopback}}" placeholder="bastille0"></label>
+<label>Interface partagée <input name="shared" value="{{.Jails.Network.Shared}}" placeholder="em0"></label>
+<label>Passerelle IPv4 <input name="gateway" value="{{.Jails.Network.Gateway}}" placeholder="192.168.1.1"></label>
+<label>Passerelle IPv6 <input name="gateway6" value="{{.Jails.Network.Gateway6}}" placeholder="fe80::1"></label>
+<label>Type VNET
+  <select name="vnet_type">
+    <option value="if_bridge" {{if or (eq .Jails.Network.VnetType "") (eq .Jails.Network.VnetType "if_bridge")}}selected{{end}}>if_bridge</option>
+    <option value="netgraph" {{if eq .Jails.Network.VnetType "netgraph"}}selected{{end}}>netgraph</option>
+  </select>
+</label>
+<label>Interface PF externe <input name="pf_ext_if" value="{{.Jails.Network.PFExtIf}}" placeholder="ext_if"></label>
+<label>Table PF des jails <input name="pf_table" value="{{.Jails.Network.PFTable}}" placeholder="jails"></label>
+</div>
+<p class="muted">
+<strong>Loopback</strong> : les IP des jails sont des alias sur <code>bastille0</code>, accessibles depuis l'hôte.<br>
+<strong>Partagé</strong> : alias sur l'interface hôte ; le filtrage/redirection reste à la charge de PF.<br>
+<strong>VNET</strong> : chaque jail utilise un epair sur un bridge existant ; l'interface doit être un bridge.
+</p>
+<button type="submit">Enregistrer et redémarrer les jails</button>
+</form>
+<p class="muted">Le mode actuel : <code>{{.Jails.Network.EffectiveMode}}</code>. Les modifications réécrivent <code>bastille.conf</code> sur le disque data puis redémarrent le service <code>nas_bastille</code>.</p>
+</div>
+</body></html>{{end}}

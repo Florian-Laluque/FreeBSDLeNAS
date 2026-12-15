@@ -1,0 +1,43 @@
+{{define "iscsi.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>iSCSI — FreeBSDLeNAS</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
+h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
+nav{margin-bottom:12px}nav a{margin-right:10px}
+table{border-collapse:collapse;width:100%;background:#f9f9f9;margin:10px 0}
+th,td{border:1px solid #aaa;padding:6px 9px;text-align:left;vertical-align:top}th{background:#8c9bb3;color:#fff}
+.card{border:1px solid #999;background:#f4f4f4;padding:12px;margin:12px 0}
+label{display:block;margin:4px 0}input,select{padding:4px;margin:2px 0;min-width:220px}
+button{padding:5px 11px;cursor:pointer;margin-top:6px}
+.muted{color:#666}.flash{background:#d8f0d8;border:1px solid #3a7;padding:8px 10px;margin:10px 0}
+code{background:#fff;padding:1px 4px;border:1px solid #ddd}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/iscsi">iSCSI</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
+<h1>Cibles iSCSI</h1>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<p class="muted">Portail <code>0.0.0.0:3260</code>, sans authentification pour l'instant. Chaque cible expose un zvol en LUN 0. Le pare-feu ouvre 3260 dès qu'une cible existe.</p>
+
+<table>
+<tr><th>Cible (IQN)</th><th>Zvol</th><th>Action</th></tr>
+{{range .ISCSI.Targets}}<tr>
+<td>{{.Name}}</td><td>{{.Zvol}}</td>
+<td><form class="inline" method="post" action="/api/v1/services/iscsi/targets/{{.Name}}"><input type="hidden" name="_method" value="DELETE"><button type="submit">Supprimer</button></form></td>
+</tr>{{end}}
+</table>
+{{if not .ISCSI.Targets}}<p class="muted">Aucune cible.</p>{{end}}
+
+<h2>Ajouter une cible</h2>
+<div class="card">
+<form method="post" action="/api/v1/services/iscsi/targets">
+<label>Cible IQN <input name="name" placeholder="iqn.2026-12.local.nas:disk0" required></label>
+<label>Zvol
+  <input name="zvol" list="iscsi-volumes" placeholder="tank/vol0" required>
+  <datalist id="iscsi-volumes">{{range .Volumes}}<option value="{{.}}">{{end}}</datalist>
+</label>
+<button type="submit">Créer la cible</button>
+</form>
+{{if not .Volumes}}<p class="muted">Aucun zvol : créez-en un dans <a href="/volumes">Volumes</a> avant d'ajouter une cible.</p>{{end}}
+</div>
+</body></html>{{end}}

@@ -1,0 +1,49 @@
+{{define "snapshots.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Snapshots — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<body>{{template "shell" .}}
+<h1>Snapshots</h1>
+<p><a href="/snapshots">↻ Rafraîchir</a> · <a href="/datasets">Datasets</a></p>
+{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<h2>Snapshots automatiques</h2>
+{{if .Snapshots}}<table>
+<tr><th>Dataset</th><th>Intervalle</th><th>Rétention</th><th>Préfixe</th><th>État</th></tr>
+{{range .Snapshots}}<tr><td>{{.Name}}</td><td>{{.Policy.EveryHours}} h</td><td>{{.Policy.Keep}}</td><td>{{.Policy.Prefix}}</td><td>{{if .Policy.Enabled}}active{{else}}désactivée{{end}}</td></tr>{{end}}
+</table>{{else}}<p class="muted">Aucune politique déclarée.</p>{{end}}
+<div class="card">
+<form class="formrow" method="post" action="/api/v1/datasets/snapshot">
+  <select name="dataset" required>
+    {{range .Pools}}{{range .Datasets}}<option value="{{.Name}}">{{.Name}}</option>{{end}}{{end}}
+  </select>
+  <label><input type="checkbox" name="enabled" value="1" checked> activer</label>
+  <input name="every_hours" placeholder="intervalle (h, 24=quotidien)" value="24">
+  <input name="keep" placeholder="à conserver (ex. 30)" value="30">
+  <input name="prefix" placeholder="préfixe (auto)">
+  <button type="submit">Appliquer</button>
+</form>
+<p class="muted">Tâche horaire <code>nasctl snapshots-auto</code> ; seuls les snapshots portant le préfixe sont élagués.</p>
+</div>
+<h2>Créer un snapshot</h2>
+<div class="card">
+<form class="formrow" method="post" action="/api/v1/snapshots">
+  <select name="path" required>
+    {{range .Pools}}<optgroup label="{{.Name}}">
+      {{range .Datasets}}<option value="{{.Name}}">{{.Name}}</option>{{end}}
+      {{range .Volumes}}<option value="{{.Name}}">{{.Name}} (volume)</option>{{end}}
+    </optgroup>{{end}}
+  </select>
+  <input name="name" placeholder="nom du snapshot" required>
+  <label><input type="checkbox" name="recursive"> récursif</label>
+  <button type="submit">Créer le snapshot</button>
+</form>
+</div>
+{{range .Pools}}{{if .Snapshots}}
+<h2>Pool {{.Name}}</h2>
+<table><tr><th>Snapshot</th><th>Utilisé</th><th>Référencé</th><th>Créé</th><th>Actions</th></tr>
+{{range .Snapshots}}<tr><td>{{.Name}}</td><td>{{.Used}}</td><td>{{.Referenced}}</td><td>{{.Creation}}</td><td>
+  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="snapshot_rollback"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Restaurer…</button></form>
+  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="snapshot_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Supprimer…</button></form>
+  <form class="inline" method="post" action="/api/v1/snapshots/clone"><input type="hidden" name="snapshot" value="{{.Name}}"><input name="target" placeholder="nom du clone" size="14"><button type="submit">Cloner</button></form>
+</td></tr>{{end}}</table>
+{{end}}{{end}}
+{{if not .Pools}}<p class="muted">Aucun pool importé.</p>{{end}}
+</body></html>{{end}}

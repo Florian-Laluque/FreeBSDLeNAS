@@ -1,0 +1,37 @@
+{{define "bastille_job.html"}}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Bastille — tâche en cours</title>
+<style>
+body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px}
+h1{font-size:20px;margin:6px 0 14px}nav a{margin-right:10px}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:10px;min-height:200px;max-height:70vh;overflow:auto}
+.badge{display:inline-block;padding:2px 7px;border:1px solid #777;background:#fff;border-radius:3px}
+.ok{background:#d8f0d8;border-color:#3a7}.err{background:#fdd;border-color:#a00}.run{background:#ffe6bd;border-color:#c80}
+.muted{color:#666}
+</style></head>
+<body>
+{{template "shell" .}}
+<nav><a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a></nav>
+<h1>{{.Kind}} <span id="state" class="badge run">{{.Status}}</span></h1>
+<p class="muted">Job <code>{{.ID}}</code> — la sortie se met à jour automatiquement.</p>
+<pre id="out">{{.Output}}</pre>
+<p class="muted" id="done"></p>
+<script>
+const out = document.getElementById('out');
+const state = document.getElementById('state');
+async function poll() {
+  try {
+    const r = await fetch('/api/v1/bastille/jobs/{{.ID}}');
+    if (!r.ok) return;
+    const j = await r.json();
+    out.textContent = j.output || '';
+    out.scrollTop = out.scrollHeight;
+    state.textContent = j.status;
+    state.className = 'badge ' + (j.status === 'done' ? 'ok' : (j.status === 'error' ? 'err' : 'run'));
+    if (j.error) out.textContent += '\n[ERREUR] ' + j.error;
+    if (j.status === 'running') setTimeout(poll, 1500);
+    else document.getElementById('done').innerHTML = 'Terminé. <a href="/bastille">Retour à Bastille</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a>';
+  } catch (e) { setTimeout(poll, 3000); }
+}
+poll();
+</script>
+</body></html>{{end}}

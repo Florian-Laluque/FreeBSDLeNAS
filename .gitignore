@@ -1,0 +1,42 @@
+# Images et artefacts de build
+*.img
+*.iso
+*.gz
+*.xz
+*.uzip
+work/
+obj/
+dist/
+images/
+!docs/images/
+!docs/images/**
+logs/
+
+# Éditeurs / OS
+.DS_Store
+*.swp
+*~
+
+# Binaires Go générés (cross-compilés pour l'image ou le poste admin)
+ui/nasctl
+ui/nas-mcp
+
+# État et caches OpenTofu
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+crash.log
+
+# Secrets SOPS / clés / tfvars locaux
+test/secrets.enc.yaml
+test/secrets*.yaml
+test/tofu/*.tfvars
+test/tofu/*.auto.tfvars.json
+.env
+.env.*
+*.key
+*.pem
+*.p12
+id_rsa
+id_ed25519

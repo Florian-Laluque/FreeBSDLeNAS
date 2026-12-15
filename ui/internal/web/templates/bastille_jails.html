@@ -1,5 +1,5 @@
 {{define "bastille_jails.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Jails Bastille — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Jails Bastille — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -20,76 +20,76 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/network">Réseau jails</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a> · {{template "logout"}}</nav>
-<h1>Jails Bastille</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
-{{if not .Status.Configured}}<p class="warn">Bastille n'est pas initialisé. <a href="/bastille/setup">Lancer l'assistant</a>.</p>{{end}}
-{{if .Status.Error}}<p class="warn">{{.Status.Error}}</p>{{end}}
+<nav><a href="/">{{t "Tableau de bord"}}</a> · <a href="/pools">{{t "Stockage"}}</a> · <a href="/shares/smb/shares">{{t "Partages"}}</a> · <a href="/network">{{t "Réseau"}}</a> · <a href="/bastille">{{t "Bastille"}}</a> · <a href="/bastille/setup">{{t "Assistant"}}</a> · <a href="/bastille/network">{{t "Réseau jails"}}</a> · <a href="/bastille/jails">{{t "Jails"}}</a> · <a href="/bastille/templates">{{t "Templates"}}</a> · {{template "logout"}}</nav>
+<h1>{{t "Jails Bastille"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
+{{if not .Status.Configured}}<p class="warn">{{t "Bastille n'est pas initialisé."}} <a href="/bastille/setup">{{t "Lancer l'assistant"}}</a>.</p>{{end}}
+{{if .Status.Error}}<p class="warn">{{t .Status.Error}}</p>{{end}}
 
-<h2>Créer une jail</h2>
+<h2>{{t "Créer une jail"}}</h2>
 <div class="card">
 {{if .Releases}}
 <form method="post" action="/api/v1/bastille/jails">
 <div class="grid">
-  <label>Nom <input name="name" placeholder="nextcloud" required></label>
-  <label>Release
+  <label>{{t "Nom"}} <input name="name" placeholder="nextcloud" required></label>
+  <label>{{t "Release"}}
     <select name="release" required>{{range .Releases}}<option value="{{.}}" {{if eq . $.Jails.Release}}selected{{end}}>{{.}}</option>{{end}}</select>
   </label>
-  <label>IP <input name="ip" placeholder="192.168.1.50 ou inherit"></label>
-  <label>Interface <input name="interface" placeholder="em0 / bridge0"></label>
+  <label>IP <input name="ip" placeholder="{{t "192.168.1.50 ou inherit"}}"></label>
+  <label>{{t "Interface"}} <input name="interface" placeholder="{{t "em0 / bridge0"}}"></label>
   <label><input type="checkbox" name="vnet" value="1"> VNET</label>
-  <label><input type="hidden" name="autostart" value="0"><input type="checkbox" name="autostart" value="1" checked> Démarrage au boot</label>
-  <label>Template <input name="template" list="bastille-templates" placeholder="default/base"></label>
-  <label>Tags <input name="tags" placeholder="web,prod"></label>
-  <label>Priorité <input type="number" name="priority" min="0" max="1000" value="0"></label>
-  <label>Type
-    <select name="type"><option value="thin">thin</option><option value="thick">thick</option></select>
+  <label><input type="hidden" name="autostart" value="0"><input type="checkbox" name="autostart" value="1" checked> {{t "Démarrage au boot"}}</label>
+  <label>{{t "Template"}} <input name="template" list="bastille-templates" placeholder="default/base"></label>
+  <label>{{t "Tags"}} <input name="tags" placeholder="web,prod"></label>
+  <label>{{t "Priorité"}} <input type="number" name="priority" min="0" max="1000" value="0"></label>
+  <label>{{t "Type"}}
+    <select name="type"><option value="thin">{{t "thin"}}</option><option value="thick">{{t "thick"}}</option></select>
   </label>
-  <label><input type="checkbox" name="start" value="1" checked> Démarrer après création</label>
-  <label>Montages (<code>source:target[:ro|rw]</code>, un par ligne)
+  <label><input type="checkbox" name="start" value="1" checked> {{t "Démarrer après création"}}</label>
+  <label>{{t "Montages ("}}<code>source:target[:ro|rw]</code>{{t ", un par ligne)"}}
     <textarea name="mounts" placeholder="/mnt/tank/data:/data:ro"></textarea>
   </label>
 </div>
-<p class="muted">Une jail standard utilise l'IP/alias configuré sur <code>bastille0</code> ou l'interface partagée. Une jail VNET nécessite une interface bridge existante. Le template est appliqué après la création.</p>
-<button type="submit">Créer la jail</button>
+<p class="muted">{{t "Une jail standard utilise l'IP/alias configuré sur"}} <code>bastille0</code> {{t "ou l'interface partagée. Une jail VNET nécessite une interface bridge existante. Le template est appliqué après la création."}}</p>
+<button type="submit">{{t "Créer la jail"}}</button>
 </form>
 <datalist id="bastille-templates">{{range .Templates}}<option value="{{.}}">{{end}}</datalist>
-{{else}}<p class="muted">Aucune release installée. <a href="/bastille">Bootstrap une release</a> avant de créer une jail.</p>{{end}}
+{{else}}<p class="muted">{{t "Aucune release installée."}} <a href="/bastille">{{t "Bootstrap une release"}}</a> {{t "avant de créer une jail."}}</p>{{end}}
 </div>
 
-<h2>Jails</h2>
+<h2>{{t "Jails"}}</h2>
 <table>
-<tr><th>Nom</th><th>État</th><th>IP</th><th>Release</th><th>Boot</th><th>Type</th><th>Actions</th></tr>
+<tr><th>{{t "Nom"}}</th><th>{{t "État"}}</th><th>IP</th><th>{{t "Release"}}</th><th>{{t "Boot"}}</th><th>{{t "Type"}}</th><th>{{t "Actions"}}</th></tr>
 {{range .Status.Jails}}<tr>
-<td>{{.Name}}{{if .Template}}<br><small class="muted">template {{.Template}}</small>{{end}}</td>
-<td>{{if eq .State "non créée"}}<span class="badge warn">non créée</span>{{else if eq .State "RUNNING"}}<span class="badge ok">running</span>{{else}}<span class="badge info">{{.State}}</span>{{end}}</td>
+<td>{{.Name}}{{if .Template}}<br><small class="muted">{{t "template"}} {{.Template}}</small>{{end}}</td>
+<td>{{if eq .State "non créée"}}<span class="badge warn">{{t "non créée"}}</span>{{else if eq .State "RUNNING"}}<span class="badge ok">{{t "running"}}</span>{{else}}<span class="badge info">{{t .State}}</span>{{end}}</td>
 <td>{{if .IP}}{{.IP}}{{else}}—{{end}}</td>
 <td>{{if .Release}}{{.Release}}{{else}}—{{end}}</td>
 <td>{{.Boot}}</td>
 <td>{{if .Type}}{{.Type}}{{else}}—{{end}}</td>
 <td>
-  <a class="btn" href="/bastille/jails/{{.Name}}/console">Console</a>
-  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/start"><button type="submit">Démarrer</button></form>
-  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/stop"><button type="submit">Arrêter</button></form>
-  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/restart"><button type="submit">Redémarrer</button></form>
+  <a class="btn" href="/bastille/jails/{{.Name}}/console">{{t "Console"}}</a>
+  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/start"><button type="submit">{{t "Démarrer"}}</button></form>
+  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/stop"><button type="submit">{{t "Arrêter"}}</button></form>
+  <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/restart"><button type="submit">{{t "Redémarrer"}}</button></form>
   <form class="inline" method="post" action="/api/v1/bastille/jails/{{.Name}}/destroy">
     <input name="confirmation" placeholder="saisir {{.Name}}" size="14" required>
-    <label><input type="checkbox" name="confirm" value="1"> confirmer</label>
-    <button type="submit">Détruire</button>
+    <label><input type="checkbox" name="confirm" value="1"> {{t "confirmer"}}</label>
+    <button type="submit">{{t "Détruire"}}</button>
   </form>
 </td></tr>{{end}}</table>
-{{if not .Status.Jails}}<p class="muted">Aucune jail.</p>{{end}}
+{{if not .Status.Jails}}<p class="muted">{{t "Aucune jail."}}</p>{{end}}
 
-<h2>Montages déclarés</h2>
-<p class="muted">Écrits dans le <code>fstab</code> de la jail par <code>apply-config</code> ; un redémarrage de la jail est nécessaire pour les appliquer.</p>
+<h2>{{t "Montages déclarés"}}</h2>
+<p class="muted">{{t "Écrits dans le"}} <code>fstab</code> {{t "de la jail par"}} <code>apply-config</code> {{t "; un redémarrage de la jail est nécessaire pour les appliquer."}}</p>
 {{range .Jails.Entries}}
 <div class="card">
 <strong>{{.Name}}</strong>
 <form method="post" action="/api/v1/bastille/jails/{{.Name}}/mounts">
 <input type="hidden" name="_method" value="PUT">
-<textarea name="mounts" placeholder="/mnt/tank/data:/data:ro">{{range .Mounts}}{{.Source}}:{{.Target}}:{{if .ReadOnly}}ro{{else}}rw{{end}}
+<textarea name="mounts" placeholder="/mnt/tank/data:/data:ro">{{range .Mounts}}{{.Source}}:{{.Target}}:{{if .ReadOnly}}{{t "ro"}}{{else}}{{t "rw"}}{{end}}
 {{end}}</textarea>
-<button type="submit">Mettre à jour les montages</button>
+<button type="submit">{{t "Mettre à jour les montages"}}</button>
 </form>
 </div>
 {{end}}

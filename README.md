@@ -39,7 +39,7 @@ system regenerates all service files from it on every boot.
 
 ## Screenshots
 
-The admin UI is currently in French; the documentation is in English.
+The admin UI is available in **English and French** (use the `FR`/`EN` switch in the top bar or on the login page; the default follows the browser `Accept-Language`, falling back to English). The documentation is in English.
 
 | Storage pools and datasets |
 |---|
@@ -201,6 +201,7 @@ disks (`gpart recover` is handled automatically).
 - **Security**: admin session (PBKDF2-SHA256, HttpOnly/Secure/SameSite cookie),
   CSRF/origin checks, login throttling, destructive-action tokens and audit
   log, secret redaction in MCP output.
+- **Bilingual UI**: gettext-style `.po` catalogs (English and French) embedded in the binary, switchable at runtime without rebuild.
 - **API and MCP**: OpenAPI 3.0 in [`docs/openapi.yaml`](docs/openapi.yaml),
   reference in [`docs/API.md`](docs/API.md), MCP tools in
   [`docs/MCP.md`](docs/MCP.md).

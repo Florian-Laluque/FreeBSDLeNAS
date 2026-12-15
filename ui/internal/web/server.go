@@ -5,13 +5,13 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
-	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/tlsutil"
 )
 
@@ -39,7 +39,7 @@ func Serve(args []string, cfgPath string) error {
 				i++
 			}
 		default:
-			return fmt.Errorf("option inconnue: %s", args[i])
+			return i18n.Errorf("option inconnue: %s", args[i])
 		}
 	}
 	if cert == "" || key == "" {

@@ -1,11 +1,11 @@
 package web
 
 import (
-	"fmt"
 	"regexp"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 var (
@@ -27,10 +27,10 @@ func poolIndex(c *config.Config, name string) int {
 func addPool(c *config.Config, name string) error {
 	name = strings.TrimSpace(name)
 	if !poolNameRE.MatchString(name) {
-		return fmt.Errorf("nom de pool invalide: %q", name)
+		return i18n.Errorf("nom de pool invalide: %q", name)
 	}
 	if poolIndex(c, name) >= 0 {
-		return fmt.Errorf("pool déjà déclaré: %s", name)
+		return i18n.Errorf("pool déjà déclaré: %s", name)
 	}
 	c.Storage.Pools = append(c.Storage.Pools, config.Pool{Name: name})
 	if c.Storage.Pool == "" {
@@ -58,15 +58,15 @@ func removePool(c *config.Config, name string) {
 func addDataset(c *config.Config, pool, name, mountpoint string) error {
 	i := poolIndex(c, pool)
 	if i < 0 {
-		return fmt.Errorf("pool inconnu: %s", pool)
+		return i18n.Errorf("pool inconnu: %s", pool)
 	}
 	name = strings.TrimSpace(name)
 	if !strings.HasPrefix(name, pool+"/") || !datasetNameRE.MatchString(name) {
-		return fmt.Errorf("dataset invalide: %q (attendu %s/...)", name, pool)
+		return i18n.Errorf("dataset invalide: %q (attendu %s/...)", name, pool)
 	}
 	for _, d := range c.Storage.Pools[i].Datasets {
 		if d.Name == name {
-			return fmt.Errorf("dataset déjà déclaré: %s", name)
+			return i18n.Errorf("dataset déjà déclaré: %s", name)
 		}
 	}
 	c.Storage.Pools[i].Datasets = append(c.Storage.Pools[i].Datasets, config.Dataset{
@@ -100,11 +100,11 @@ func addSMBShareFull(c *config.Config, share config.SMShare) error {
 	share.Name = strings.TrimSpace(share.Name)
 	share.Path = strings.TrimSpace(share.Path)
 	if share.Name == "" || share.Path == "" {
-		return fmt.Errorf("nom et chemin requis")
+		return i18n.Errorf("nom et chemin requis")
 	}
 	for _, s := range c.Services.SMB.Shares {
 		if strings.EqualFold(s.Name, share.Name) {
-			return fmt.Errorf("partage déjà déclaré: %s", share.Name)
+			return i18n.Errorf("partage déjà déclaré: %s", share.Name)
 		}
 	}
 	c.Services.SMB.Shares = append(c.Services.SMB.Shares, share)
@@ -116,7 +116,7 @@ func updateSMBShare(c *config.Config, original string, share config.SMShare) err
 	share.Name = strings.TrimSpace(share.Name)
 	share.Path = strings.TrimSpace(share.Path)
 	if share.Name == "" || share.Path == "" {
-		return fmt.Errorf("nom et chemin requis")
+		return i18n.Errorf("nom et chemin requis")
 	}
 	idx := -1
 	for i, s := range c.Services.SMB.Shares {
@@ -125,11 +125,11 @@ func updateSMBShare(c *config.Config, original string, share config.SMShare) err
 			continue
 		}
 		if strings.EqualFold(s.Name, share.Name) {
-			return fmt.Errorf("partage déjà déclaré: %s", share.Name)
+			return i18n.Errorf("partage déjà déclaré: %s", share.Name)
 		}
 	}
 	if idx < 0 {
-		return fmt.Errorf("partage inconnu: %s", original)
+		return i18n.Errorf("partage inconnu: %s", original)
 	}
 	c.Services.SMB.Shares[idx] = share
 	return nil
@@ -151,11 +151,11 @@ func removeSMBShare(c *config.Config, name string) {
 func addNFSExport(c *config.Config, path, clients, options string) error {
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return fmt.Errorf("chemin requis")
+		return i18n.Errorf("chemin requis")
 	}
 	for _, e := range c.Services.NFS.Exports {
 		if e.Path == path {
-			return fmt.Errorf("export déjà déclaré: %s", path)
+			return i18n.Errorf("export déjà déclaré: %s", path)
 		}
 	}
 	if options == "" {

@@ -103,4 +103,6 @@ GitHub Actions is not needed for the build or the release publication.
 
 The newcomer README, anonymized screenshots (`docs/images/`), and English
 translation of the project documentation are now in the repository. Keep new
-docs and comments in English so the public project stays consistent.
+docs and comments in English so the public project stays consistent. The admin
+UI is bilingual English/French through gettext `.po` catalogs
+(`ui/internal/i18n/locales/{en,fr}.po`).

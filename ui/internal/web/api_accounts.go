@@ -1,12 +1,12 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
 	"regexp"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 )
 
@@ -20,20 +20,20 @@ func parseAccountUser(v values) (config.AccountUser, error) {
 		SMB:  v.Bool("smb"),
 	}
 	if !accountNameRE.MatchString(u.Name) {
-		return u, fmt.Errorf("nom de compte invalide: %q", u.Name)
+		return u, i18n.Errorf("nom de compte invalide: %q", u.Name)
 	}
 	uid, err := parseOptionalInt(v, "uid")
 	if err != nil || uid <= 0 {
-		return u, fmt.Errorf("UID invalide")
+		return u, i18n.Errorf("UID invalide")
 	}
 	gid, err := parseOptionalInt(v, "gid")
 	if err != nil || gid <= 0 {
-		return u, fmt.Errorf("GID invalide")
+		return u, i18n.Errorf("GID invalide")
 	}
 	u.UID = uid
 	u.GID = gid
 	if u.Home == "" {
-		return u, fmt.Errorf("home requis")
+		return u, i18n.Errorf("home requis")
 	}
 	return u, nil
 }
@@ -41,10 +41,10 @@ func parseAccountUser(v values) (config.AccountUser, error) {
 func addAccountUser(c *config.Config, u config.AccountUser) error {
 	for _, existing := range c.Accounts.Users {
 		if strings.EqualFold(existing.Name, u.Name) {
-			return fmt.Errorf("compte déjà déclaré: %s", u.Name)
+			return i18n.Errorf("compte déjà déclaré: %s", u.Name)
 		}
 		if existing.UID == u.UID {
-			return fmt.Errorf("UID déjà utilisé: %d", u.UID)
+			return i18n.Errorf("UID déjà utilisé: %d", u.UID)
 		}
 	}
 	c.Accounts.Users = append(c.Accounts.Users, u)
@@ -53,7 +53,7 @@ func addAccountUser(c *config.Config, u config.AccountUser) error {
 
 func updateAccountUser(c *config.Config, original string, u config.AccountUser) error {
 	if !strings.EqualFold(original, u.Name) {
-		return fmt.Errorf("renommage de compte non supporté")
+		return i18n.Errorf("renommage de compte non supporté")
 	}
 	idx := -1
 	for i, existing := range c.Accounts.Users {
@@ -62,11 +62,11 @@ func updateAccountUser(c *config.Config, original string, u config.AccountUser) 
 			continue
 		}
 		if existing.UID == u.UID {
-			return fmt.Errorf("UID déjà utilisé: %d", u.UID)
+			return i18n.Errorf("UID déjà utilisé: %d", u.UID)
 		}
 	}
 	if idx < 0 {
-		return fmt.Errorf("compte inconnu: %s", original)
+		return i18n.Errorf("compte inconnu: %s", original)
 	}
 	// Le formulaire d'édition ne transporte pas le hash : le conserver.
 	if u.PasswordHash == "" {
@@ -90,13 +90,13 @@ func updateAccountGroups(c *config.Config, group string, gid int, sftpGroup stri
 	group = strings.TrimSpace(group)
 	sftpGroup = strings.TrimSpace(sftpGroup)
 	if !accountNameRE.MatchString(group) || !accountNameRE.MatchString(sftpGroup) {
-		return fmt.Errorf("nom de groupe invalide")
+		return i18n.Errorf("nom de groupe invalide")
 	}
 	if gid <= 0 || sftpGID <= 0 {
-		return fmt.Errorf("GID invalide")
+		return i18n.Errorf("GID invalide")
 	}
 	if gid == sftpGID || group == sftpGroup {
-		return fmt.Errorf("les groupes principal et SFTP doivent être distincts")
+		return i18n.Errorf("les groupes principal et SFTP doivent être distincts")
 	}
 	oldGID := c.Accounts.GID
 	oldSFTPGID := c.Accounts.SFTPGID
@@ -122,7 +122,7 @@ func commitAccounts(cfgPath string, c *config.Config) error {
 		return err
 	}
 	if err := nasctl.AccountsApply(cfgPath); err != nil {
-		return fmt.Errorf("configuration enregistrée, mais application des comptes échouée: %w", err)
+		return i18n.Errorf("configuration enregistrée, mais application des comptes échouée: %w", err)
 	}
 	return nil
 }
@@ -149,7 +149,7 @@ func apiAccountsGet(cfgPath string) http.HandlerFunc {
 func apiAccountGroupsPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/accounts", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/accounts", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -264,7 +264,7 @@ func apiAccountUserDelete(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if !v.Bool("confirm") {
-			apiFail(w, r, isJSON, "/accounts", fmt.Errorf("confirmation requise"))
+			apiFail(w, r, isJSON, "/accounts", i18n.Errorf("confirmation requise"))
 			return
 		}
 		name := r.PathValue("name")
@@ -283,7 +283,7 @@ func apiAccountUserDelete(cfgPath string) http.HandlerFunc {
 		}
 		removeAccountUser(c, name)
 		if len(c.Accounts.Users) == before {
-			apiFail(w, r, isJSON, "/accounts", fmt.Errorf("compte inconnu: %s", name))
+			apiFail(w, r, isJSON, "/accounts", i18n.Errorf("compte inconnu: %s", name))
 			return
 		}
 		if wasSMB {
@@ -310,11 +310,11 @@ func apiAccountPassword(cfgPath string) http.HandlerFunc {
 		name := r.PathValue("name")
 		password := v.Get("password")
 		if len(password) < 8 {
-			apiFail(w, r, isJSON, "/accounts", fmt.Errorf("mot de passe trop court (8 caractères minimum)"))
+			apiFail(w, r, isJSON, "/accounts", i18n.Errorf("mot de passe trop court (8 caractères minimum)"))
 			return
 		}
 		if password != v.Get("confirm") {
-			apiFail(w, r, isJSON, "/accounts", fmt.Errorf("les mots de passe ne correspondent pas"))
+			apiFail(w, r, isJSON, "/accounts", i18n.Errorf("les mots de passe ne correspondent pas"))
 			return
 		}
 		hash, err := nasctl.SetAccountPassword(cfgPath, name, password)
@@ -338,7 +338,7 @@ func apiAccountPassword(cfgPath string) http.HandlerFunc {
 			}
 		}
 		if !found {
-			apiFail(w, r, isJSON, "/accounts", fmt.Errorf("compte inconnu: %s", name))
+			apiFail(w, r, isJSON, "/accounts", i18n.Errorf("compte inconnu: %s", name))
 			return
 		}
 		if err := saveConfig(cfgPath, c); err != nil {
@@ -374,7 +374,7 @@ func registerAccountsAPI(mux *http.ServeMux, cfgPath string) {
 		case "DELETE":
 			apiAccountUserDelete(cfgPath)(w, r)
 		default:
-			apiFail(w, r, false, "/accounts", fmt.Errorf("utiliser _method=PUT ou _method=DELETE"))
+			apiFail(w, r, false, "/accounts", i18n.Errorf("utiliser _method=PUT ou _method=DELETE"))
 		}
 	})
 	mux.HandleFunc("DELETE /api/v1/accounts/users/{name}", apiAccountUserDelete(cfgPath))

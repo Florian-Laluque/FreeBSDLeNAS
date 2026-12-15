@@ -14,6 +14,7 @@ import (
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/auth"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/system"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/vmbhyve"
@@ -26,12 +27,36 @@ var templatesFS embed.FS
 //go:embed static
 var staticFS embed.FS
 
-var tpl = template.Must(template.ParseFS(templatesFS, "templates/*.html"))
+func templatesFor(lang string) *template.Template {
+	lang = i18n.Normalize(lang)
+	funcs := template.FuncMap{
+		"t": func(msgid string, args ...any) string {
+			return i18n.Tf(lang, msgid, args...)
+		},
+		"lang": func() string { return lang },
+		"langName": func(code string) string {
+			if name, ok := i18n.LanguageNames[code]; ok {
+				return name
+			}
+			return code
+		},
+	}
+	return template.Must(template.New("").Funcs(funcs).ParseFS(templatesFS, "templates/*.html"))
+}
+
+var (
+	tpl             = templatesFor(i18n.DefaultLanguage)
+	templatesByLang = map[string]*template.Template{
+		"en": templatesFor("en"),
+		"fr": templatesFor("fr"),
+	}
+)
 
 func register(mux *http.ServeMux, cfgPath string, sessions *sessionStore, limiter *loginLimiter, jobs *jobManager) {
 	if sub, err := fs.Sub(staticFS, "static"); err == nil {
 		mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(sub))))
 	}
+	mux.HandleFunc("GET /lang/{lang}", langHandler)
 	mux.HandleFunc("GET /login", loginPageHandler(cfgPath, sessions))
 	mux.HandleFunc("POST /login", loginSubmitHandler(cfgPath, sessions, limiter))
 	mux.HandleFunc("POST /logout", logoutHandler(sessions))
@@ -106,7 +131,7 @@ func dashboardHandler(cfgPath string) http.HandlerFunc {
 			return
 		}
 		st, _ := nasctl.ReadSmartState()
-		render(w, "dashboard.html", dashboardPage{Info: system.Collect(cfgPath), SmartAlerts: st.Alerts})
+		render(w, r, "dashboard.html", dashboardPage{Info: system.Collect(cfgPath), SmartAlerts: st.Alerts})
 	}
 }
 
@@ -143,7 +168,7 @@ func vmsHandler(cfgPath string) http.HandlerFunc {
 		for _, i := range listInterfaces() {
 			ifaces = append(ifaces, i.Name)
 		}
-		render(w, "vms.html", struct {
+		render(w, r, "vms.html", struct {
 			VMs        config.VMs
 			Available  bool
 			Reason     string
@@ -175,7 +200,7 @@ func iscsiHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Cible enregistrée ; ctld redémarré."
 		}
-		render(w, "iscsi.html", struct {
+		render(w, r, "iscsi.html", struct {
 			ISCSI   config.ISCSI
 			Volumes []string
 			Message string
@@ -195,7 +220,7 @@ func slotsHandler(cfgPath string) http.HandlerFunc {
 		if err != nil {
 			errText = err.Error()
 		}
-		render(w, "slots.html", struct {
+		render(w, r, "slots.html", struct {
 			Active  string
 			Slots   []nasctl.SlotState
 			Message string
@@ -221,7 +246,7 @@ func smartHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Contrôle SMART exécuté."
 		}
-		render(w, "smart.html", struct {
+		render(w, r, "smart.html", struct {
 			Config  config.SmartConfig
 			State   nasctl.SmartState
 			Message string
@@ -300,7 +325,7 @@ func statusHandler(cfgPath string) http.HandlerFunc {
 				{"UI", state(c.Services.UI.Enable)},
 			},
 		}
-		render(w, "status.html", data)
+		render(w, r, "status.html", data)
 	}
 }
 
@@ -310,7 +335,7 @@ func setupHandler(cfgPath string) http.HandlerFunc {
 			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
-		render(w, "setup.html", nil)
+		render(w, r, "setup.html", nil)
 	}
 }
 
@@ -326,11 +351,11 @@ func setupSaveHandler(cfgPath string, sessions *sessionStore) http.HandlerFunc {
 		}
 		password := r.PostForm.Get("password")
 		if len(password) < 8 {
-			http.Error(w, "mot de passe trop court (8 caractères minimum)", http.StatusBadRequest)
+			http.Error(w, tr(r, "mot de passe trop court (8 caractères minimum)"), http.StatusBadRequest)
 			return
 		}
 		if password != r.PostForm.Get("confirm") {
-			http.Error(w, "les mots de passe ne correspondent pas", http.StatusBadRequest)
+			http.Error(w, tr(r, "les mots de passe ne correspondent pas"), http.StatusBadRequest)
 			return
 		}
 		hash, err := auth.Hash(password)
@@ -370,7 +395,7 @@ func configHandler(cfgPath string) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		render(w, "config.html", struct{ Content string }{Content: string(b)})
+		render(w, r, "config.html", struct{ Content string }{Content: string(b)})
 	}
 }
 
@@ -405,7 +430,7 @@ func revertHandler(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		b, err := os.ReadFile(cfgPath + ".prev")
 		if err != nil {
-			http.Error(w, "pas de configuration précédente: "+err.Error(), http.StatusBadRequest)
+			http.Error(w, tr(r, "pas de configuration précédente: ")+err.Error(), http.StatusBadRequest)
 			return
 		}
 		if err := nasctl.Write(cfgPath, b); err != nil {
@@ -470,7 +495,7 @@ func networkHandler(cfgPath string) http.HandlerFunc {
 		case "applied":
 			message = "Configuration réseau appliquée."
 		}
-		render(w, "network.html", struct {
+		render(w, r, "network.html", struct {
 			Network    config.Network
 			Interfaces []interfaceInfo
 			Message    string
@@ -549,7 +574,7 @@ func storageSectionHandler(cfgPath, section string) http.HandlerFunc {
 				}
 			}
 		}
-		render(w, section+".html", data)
+		render(w, r, section+".html", data)
 	}
 }
 
@@ -607,7 +632,7 @@ func cronHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Tâche enregistrée ; /etc/cron.d/nas est régénéré."
 		}
-		render(w, "cron.html", struct {
+		render(w, r, "cron.html", struct {
 			Jobs    []config.CronJob
 			Message string
 		}{c.System.Cron, msg})
@@ -729,7 +754,7 @@ func smbGlobalHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Configuration Samba appliquée et service redémarré."
 		}
-		render(w, "shares_smb_global.html", smbGlobalPage{SMB: c.Services.SMB, Message: msg})
+		render(w, r, "shares_smb_global.html", smbGlobalPage{SMB: c.Services.SMB, Message: msg})
 	}
 }
 
@@ -748,7 +773,7 @@ func sharesHandler(cfgPath string) http.HandlerFunc {
 		for _, s := range c.Services.SMB.Shares {
 			data.Shares = append(data.Shares, smbShareView{SMShare: s, HostPath: s.HostPath()})
 		}
-		render(w, "shares_smb.html", data)
+		render(w, r, "shares_smb.html", data)
 	}
 }
 
@@ -764,7 +789,7 @@ func accountsHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Comptes enregistrés et appliqués."
 		}
-		render(w, "accounts.html", struct {
+		render(w, r, "accounts.html", struct {
 			Accounts  config.Accounts
 			HostPaths []string
 			Message   string
@@ -784,7 +809,7 @@ func sharesNFSHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Export NFS appliqué."
 		}
-		render(w, "shares_nfs.html", nfsPage{NFS: c.Services.NFS, HostPaths: paths, Message: msg})
+		render(w, r, "shares_nfs.html", nfsPage{NFS: c.Services.NFS, HostPaths: paths, Message: msg})
 	}
 }
 
@@ -826,9 +851,14 @@ func nfsDeleteHandler(cfgPath string) http.HandlerFunc {
 	}
 }
 
-func render(w http.ResponseWriter, name string, data any) {
+func render(w http.ResponseWriter, r *http.Request, name string, data any) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tpl.ExecuteTemplate(w, name, data); err != nil {
+	lang := langFromRequest(r)
+	t := templatesByLang[lang]
+	if t == nil {
+		t = tpl
+	}
+	if err := t.ExecuteTemplate(w, name, data); err != nil {
 		fmt.Fprintf(os.Stderr, "template %s: %v\n", name, err)
 	}
 }

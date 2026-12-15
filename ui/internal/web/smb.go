@@ -1,11 +1,11 @@
 package web
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 func splitSMBList(raw string) []string {
@@ -32,7 +32,7 @@ func parseOptionalInt(v values, key string) (int, error) {
 	}
 	n, err := strconv.Atoi(raw)
 	if err != nil {
-		return 0, fmt.Errorf("%s invalide: %q", key, raw)
+		return 0, i18n.Errorf("%s invalide: %q", key, raw)
 	}
 	return n, nil
 }
@@ -83,7 +83,7 @@ func findSMBShare(c *config.Config, name string) (config.SMShare, error) {
 			return s, nil
 		}
 	}
-	return config.SMShare{}, fmt.Errorf("partage inconnu: %s", name)
+	return config.SMShare{}, i18n.Errorf("partage inconnu: %s", name)
 }
 
 func parseSMBShare(v values, base config.SMShare) (config.SMShare, error) {

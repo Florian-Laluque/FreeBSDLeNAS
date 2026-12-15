@@ -692,9 +692,9 @@ cluster, 14.x base.
     assets. Internal hostnames/domains/production topology references were
     sanitized with documentation placeholders (`example.lan`, `192.0.2.x`);
     no credentials or private keys are in the tree or history. All project
-    documentation, AGENTS.md and config/example.json comments are in English;
-    the admin UI remains French (separate future task). The README targets
-    newcomers and uses anonymized screenshots stored in `docs/images/`.
+    documentation, AGENTS.md and config/example.json comments are in English.
+    The README targets newcomers and uses anonymized English screenshots
+    stored in `docs/images/`.
     Details and publication checklist: `docs/GITHUB.md`.
 
 72. **License and third-party notices (2026-12-15)**: the project is
@@ -710,6 +710,22 @@ cluster, 14.x base.
     `/usr/local/share/FreeBSDLeNAS/` inside the image. FreeBSD is a registered
     trademark of The FreeBSD Foundation; the project is independent.
 
+73. **UI internationalization with .po files (2026-12-16)**: the admin UI
+    ships **English and French** translations using gettext-style Portable
+    Object catalogs: `ui/internal/i18n/locales/en.po` and `fr.po` (embedded in
+    the binary with `go:embed`). French is the source msgid language;
+    `en.po` carries the English translations and `fr.po` the French identity
+    catalog. `ui/internal/i18n` parses `.po` files, normalizes language tags,
+    negotiates `Accept-Language`, and exposes `T`/`Tf` plus a localized error
+    type (`i18n.Errorf`/`Localize`) preserving `%w` wrapping. Templates are
+    parsed once per language with `t` (printf-capable) and `lang` functions;
+    `render`/`renderStatus` select the template set from the `nas_lang` cookie
+    or `Accept-Language` (default English). `GET /lang/{lang}` stores the
+    cookie and redirects back; a `FR`/`EN` switch is present in the top bar
+    and on login/setup pages. All template text, JS UI strings and web handler
+    error messages are localized; UI screenshots in `docs/images/` are in
+    English. Tests cover PO parsing, language negotiation and rendering.
+
 ## Source tree
 
 ```
@@ -723,6 +739,7 @@ build/
   scripts/              pkgbase-rootfs.sh, pkgbase-image.sh, version.sh, flash.sh
 overlay/                files copied into the image rootfs
 ui/                     Go binaries (nasctl, cmd/nas-mcp) + HTMX templates
+  internal/i18n/        .po loader + embedded en.po/fr.po UI catalogs
 .forgejo/workflows/     Forgejo Actions workflows (build + deploy-test)
 test/tofu/              OpenTofu IaC: BIOS and UEFI test VMs on Proxmox
 test/scripts/           image preparation and smoke tests
@@ -960,4 +977,4 @@ images only on tags and publishes a generic Package (decision 69), the A/B
 slots and their update/rollback are validated (decision 68), and tests
 run through OpenTofu/Proxmox (decisions 18 to 20). Runner and SOPS secrets are in
 place; `deploy-test` stays opt-in and initial flash is manual (full
-image). The full decision registry goes up to 72.
+image). The full decision registry goes up to 73.

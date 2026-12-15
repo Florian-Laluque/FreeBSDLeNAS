@@ -2,12 +2,12 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"os/exec"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/zfs"
 )
 
@@ -40,16 +40,16 @@ func registerISCSIAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		for _, existing := range c.Services.ISCSI.Targets {
 			if strings.EqualFold(existing.Name, t.Name) {
-				apiFail(w, r, isJSON, "/shares/iscsi", fmt.Errorf("cible déjà déclarée: %s", t.Name))
+				apiFail(w, r, isJSON, "/shares/iscsi", i18n.Errorf("cible déjà déclarée: %s", t.Name))
 				return
 			}
 			if existing.Zvol == t.Zvol {
-				apiFail(w, r, isJSON, "/shares/iscsi", fmt.Errorf("zvol déjà utilisé par %s", existing.Name))
+				apiFail(w, r, isJSON, "/shares/iscsi", i18n.Errorf("zvol déjà utilisé par %s", existing.Name))
 				return
 			}
 		}
 		if !zfs.VolumeExists(t.Zvol) {
-			apiFail(w, r, isJSON, "/shares/iscsi", fmt.Errorf("zvol inexistant: %s", t.Zvol))
+			apiFail(w, r, isJSON, "/shares/iscsi", i18n.Errorf("zvol inexistant: %s", t.Zvol))
 			return
 		}
 		c.Services.ISCSI.Targets = append(c.Services.ISCSI.Targets, t)
@@ -84,7 +84,7 @@ func registerISCSIAPI(mux *http.ServeMux, cfgPath string) {
 			kept = append(kept, t)
 		}
 		if !found {
-			apiFail(w, r, isJSON, "/shares/iscsi", fmt.Errorf("cible inconnue: %s", name))
+			apiFail(w, r, isJSON, "/shares/iscsi", i18n.Errorf("cible inconnue: %s", name))
 			return
 		}
 		c.Services.ISCSI.Targets = kept
@@ -104,7 +104,7 @@ func registerISCSIAPI(mux *http.ServeMux, cfgPath string) {
 	})
 	mux.HandleFunc("POST /api/v1/services/iscsi/targets/{name}", func(w http.ResponseWriter, r *http.Request) {
 		if err := r.ParseForm(); err != nil || r.PostFormValue("_method") != "DELETE" {
-			apiFail(w, r, false, "/shares/iscsi", fmt.Errorf("utiliser _method=DELETE"))
+			apiFail(w, r, false, "/shares/iscsi", i18n.Errorf("utiliser _method=DELETE"))
 			return
 		}
 		deleteTarget(w, r, r.PathValue("name"), false)
@@ -126,7 +126,7 @@ func reloadCTLD(c *config.Config) error {
 		if action == "onestop" && (lower == "" || strings.Contains(lower, "not running")) {
 			return nil
 		}
-		return fmt.Errorf("service ctld %s: %s: %w", action, text, err)
+		return i18n.Errorf("service ctld %s: %s: %w", action, text, err)
 	}
 	return nil
 }

@@ -1,13 +1,13 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
 	"os/exec"
 	"sort"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 )
 
@@ -94,7 +94,7 @@ func apiNetworkGet(cfgPath string) http.HandlerFunc {
 func apiNetworkPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/network", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/network", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)

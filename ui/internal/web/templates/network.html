@@ -1,5 +1,5 @@
 {{define "network.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Réseau — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Réseau — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -18,76 +18,76 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
-<h1>Réseau</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<nav><a href="/">{{t "Tableau de bord"}}</a> · <a href="/pools">{{t "Stockage"}}</a> · <a href="/shares/smb/shares">{{t "Partages"}}</a> · <a href="/network">{{t "Réseau"}}</a> · <a href="/bastille">{{t "Bastille"}}</a> · <a href="/config">{{t "Configuration"}}</a> · {{template "logout"}}</nav>
+<h1>{{t "Réseau"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 
-<h2>Interfaces détectées</h2>
-<table><tr><th>Interface</th><th>État</th><th>MAC</th><th>IPv4</th><th>IPv6</th></tr>
-{{range .Interfaces}}<tr><td>{{.Name}}</td><td>{{.Status}}</td><td>{{if .MAC}}{{.MAC}}{{else}}—{{end}}</td>
+<h2>{{t "Interfaces détectées"}}</h2>
+<table><tr><th>{{t "Interface"}}</th><th>{{t "État"}}</th><th>MAC</th><th>{{t "IPv4"}}</th><th>{{t "IPv6"}}</th></tr>
+{{range .Interfaces}}<tr><td>{{.Name}}</td><td>{{t .Status}}</td><td>{{if .MAC}}{{.MAC}}{{else}}—{{end}}</td>
 <td>{{range .IPv4}}{{.}} {{end}}{{if not .IPv4}}—{{end}}</td>
 <td>{{range .IPv6}}{{.}} {{end}}{{if not .IPv6}}—{{end}}</td></tr>{{end}}</table>
-{{if not .Interfaces}}<p class="muted">Aucune interface détectée.</p>{{end}}
+{{if not .Interfaces}}<p class="muted">{{t "Aucune interface détectée."}}</p>{{end}}
 
-<h2>Configuration</h2>
+<h2>{{t "Configuration"}}</h2>
 <div class="card">
 <form method="post" action="/api/v1/network">
 <input type="hidden" name="_method" value="PUT">
 <div class="grid">
-  <label>Interface
+  <label>{{t "Interface"}}
     <select name="interface">
-      <option value="" {{if eq .Network.Interface ""}}selected{{end}}>— DHCP sur toutes les interfaces —</option>
+      <option value="" {{if eq .Network.Interface ""}}selected{{end}}>{{t "— DHCP sur toutes les interfaces —"}}</option>
       {{range .Interfaces}}<option value="{{.Name}}" {{if eq $.Network.Interface .Name}}selected{{end}}>{{.Name}}</option>{{end}}
     </select>
   </label>
-  <label>IPv4
+  <label>{{t "IPv4"}}
     <select name="ipv4_mode">
       <option value="dhcp" {{if eq .Network.EffectiveIPv4Mode "dhcp"}}selected{{end}}>DHCP</option>
-      <option value="static" {{if eq .Network.EffectiveIPv4Mode "static"}}selected{{end}}>Statique</option>
-      <option value="none" {{if eq .Network.EffectiveIPv4Mode "none"}}selected{{end}}>Désactivé</option>
+      <option value="static" {{if eq .Network.EffectiveIPv4Mode "static"}}selected{{end}}>{{t "Statique"}}</option>
+      <option value="none" {{if eq .Network.EffectiveIPv4Mode "none"}}selected{{end}}>{{t "Désactivé"}}</option>
     </select>
   </label>
-  <label>Adresse IPv4 / CIDR <input name="ipv4" value="{{.Network.IPv4}}" placeholder="192.168.1.10/24"></label>
-  <label>Passerelle IPv4 <input name="gateway" value="{{.Network.Gateway}}" placeholder="192.168.1.1"></label>
+  <label>{{t "Adresse IPv4 / CIDR"}} <input name="ipv4" value="{{.Network.IPv4}}" placeholder="192.168.1.10/24"></label>
+  <label>{{t "Passerelle IPv4"}} <input name="gateway" value="{{.Network.Gateway}}" placeholder="192.168.1.1"></label>
 </div>
 
 <div class="grid">
-  <label>IPv6
+  <label>{{t "IPv6"}}
     <select name="ipv6_mode">
-      <option value="off" {{if eq .Network.EffectiveIPv6Mode "off"}}selected{{end}}>Désactivé</option>
-      <option value="slaac" {{if eq .Network.EffectiveIPv6Mode "slaac"}}selected{{end}}>SLAAC (route advertisement)</option>
-      <option value="static" {{if eq .Network.EffectiveIPv6Mode "static"}}selected{{end}}>Statique</option>
+      <option value="off" {{if eq .Network.EffectiveIPv6Mode "off"}}selected{{end}}>{{t "Désactivé"}}</option>
+      <option value="slaac" {{if eq .Network.EffectiveIPv6Mode "slaac"}}selected{{end}}>{{t "SLAAC (route advertisement)"}}</option>
+      <option value="static" {{if eq .Network.EffectiveIPv6Mode "static"}}selected{{end}}>{{t "Statique"}}</option>
     </select>
   </label>
-  <label>Adresse IPv6 / CIDR <input name="ipv6" value="{{.Network.IPv6}}" placeholder="2001:db8::10/64"></label>
-  <label>Passerelle IPv6 <input name="ipv6_gateway" value="{{.Network.IPv6Gateway}}" placeholder="2001:db8::1"></label>
+  <label>{{t "Adresse IPv6 / CIDR"}} <input name="ipv6" value="{{.Network.IPv6}}" placeholder="2001:db8::10/64"></label>
+  <label>{{t "Passerelle IPv6"}} <input name="ipv6_gateway" value="{{.Network.IPv6Gateway}}" placeholder="2001:db8::1"></label>
 </div>
 
-<p class="muted">SLAAC et statique exigent une interface explicite (pas « DHCP sur toutes »). En statique, l'adresse doit être un CIDR IPv6 (ex. <code>2001:db8::10/64</code>). Le mode « Désactivé » retire les adresses globales et arrête <code>rtsold</code>.</p>
+<p class="muted">{{t "SLAAC et statique exigent une interface explicite (pas « DHCP sur toutes »). En statique, l'adresse doit être un CIDR IPv6 (ex."}} <code>2001:db8::10/64</code>{{t "). Le mode « Désactivé » retire les adresses globales et arrête"}} <code>rtsold</code>.</p>
 
 <div class="grid">
-  <label>Serveurs DNS (séparés par des virgules)
+  <label>{{t "Serveurs DNS (séparés par des virgules)"}}
     <input name="dns" value="{{range $i, $d := .Network.DNS}}{{if $i}}, {{end}}{{$d}}{{end}}" placeholder="192.168.1.1, 9.9.9.9, 2001:4860:4860::8888">
   </label>
 </div>
-<p class="muted">DNS vide : le résolveur est fourni par DHCP. En IP statique, renseignez au moins un DNS. IPv6 SLAAC ou statique ajoute automatiquement l'ouverture ICMPv6 dans pf.</p>
+<p class="muted">{{t "DNS vide : le résolveur est fourni par DHCP. En IP statique, renseignez au moins un DNS. IPv6 SLAAC ou statique ajoute automatiquement l'ouverture ICMPv6 dans pf."}}</p>
 <div class="grid">
-  <label>Règles pf supplémentaires (une par ligne)
-    <textarea name="pf_extra" rows="5" placeholder="pass in proto tcp to port 3900">{{.Network.PFExtra}}</textarea>
+  <label>{{t "Règles pf supplémentaires (une par ligne)"}}
+    <textarea name="pf_extra" rows="5" placeholder="{{t "pass in proto tcp to port 3900"}}">{{.Network.PFExtra}}</textarea>
   </label>
 </div>
-<p class="muted">Utile pour exposer un service de jail derrière le <code>block in all</code> généré, par exemple <code>pass in proto tcp to port 3900</code> pour Garage S3. Les règles sont ajoutées après les règles standard ; gardez-les explicites.</p>
-<button type="submit">Enregistrer</button>
+<p class="muted">{{t "Utile pour exposer un service de jail derrière le"}} <code>block in all</code> {{t "généré, par exemple"}} <code>pass in proto tcp to port 3900</code> {{t "pour Garage S3. Les règles sont ajoutées après les règles standard ; gardez-les explicites."}}</p>
+<button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
 
-<h2>Appliquer</h2>
+<h2>{{t "Appliquer"}}</h2>
 <div class="card">
-<p><span class="badge ok">IPv4 : {{.Network.EffectiveIPv4Mode}}</span> <span class="badge ok">IPv6 : {{.Network.EffectiveIPv6Mode}}</span></p>
+<p><span class="badge ok">{{t "IPv4 :"}} {{.Network.EffectiveIPv4Mode}}</span> <span class="badge ok">{{t "IPv6 :"}} {{.Network.EffectiveIPv6Mode}}</span></p>
 <form method="post" action="/api/v1/network/apply" onsubmit="return confirm('Appliquer maintenant ? Si vous changez l’adresse de gestion, la session peut être coupée.')">
-<button type="submit">Appliquer maintenant</button>
+<button type="submit">{{t "Appliquer maintenant"}}</button>
 </form>
-<p class="muted">L'application immédiate modifie l'interface et les routes ; un changement d'adresse IP peut interrompre l'accès à l'UI. La configuration reste appliquée au prochain démarrage par <code>nasctl network-apply</code>.</p>
+<p class="muted">{{t "L'application immédiate modifie l'interface et les routes ; un changement d'adresse IP peut interrompre l'accès à l'UI. La configuration reste appliquée au prochain démarrage par"}} <code>nasctl network-apply</code>.</p>
 </div>
 <script>
 (function(){

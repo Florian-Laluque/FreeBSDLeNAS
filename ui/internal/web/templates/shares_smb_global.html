@@ -1,5 +1,5 @@
 {{define "shares_smb_global.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Configuration Samba — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Configuration Samba — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -18,82 +18,82 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/shares/smb">Configuration Samba</a> · <a href="/shares/smb/shares">Partages SMB</a> · <a href="/shares/nfs">Exports NFS</a></nav>
-<h1>Configuration générale Samba</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<nav><a href="/shares/smb">{{t "Configuration Samba"}}</a> · <a href="/shares/smb/shares">{{t "Partages SMB"}}</a> · <a href="/shares/nfs">{{t "Exports NFS"}}</a></nav>
+<h1>{{t "Configuration générale Samba"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 
 <div class="card">
 <form method="post" action="/api/v1/services/smb">
 <input type="hidden" name="_method" value="PUT">
-<fieldset><legend>Service</legend>
-<label><input type="checkbox" name="enable" value="1" {{if .SMB.Enable}}checked{{end}}> Activer le serveur SMB</label>
-<p class="muted">Le service est redémarré automatiquement après enregistrement.</p>
+<fieldset><legend>{{t "Service"}}</legend>
+<label><input type="checkbox" name="enable" value="1" {{if .SMB.Enable}}checked{{end}}> {{t "Activer le serveur SMB"}}</label>
+<p class="muted">{{t "Le service est redémarré automatiquement après enregistrement."}}</p>
 </fieldset>
 
-<fieldset><legend>Identité</legend>
+<fieldset><legend>{{t "Identité"}}</legend>
 <div class="grid">
-<label>Groupe de travail <input name="workgroup" value="{{.SMB.Workgroup}}" placeholder="WORKGROUP"></label>
-<label>Nom NetBIOS <input name="netbios_name" value="{{.SMB.NetBIOSName}}" placeholder="NAS" maxlength="15"></label>
-<label>Description du serveur <input name="server_string" value="{{.SMB.ServerString}}" placeholder="FreeBSDLeNAS"></label>
-<label>Compte invité <input name="guest_account" value="{{.SMB.GuestAccount}}" placeholder="nobody"></label>
+<label>{{t "Groupe de travail"}} <input name="workgroup" value="{{.SMB.Workgroup}}" placeholder="{{t "WORKGROUP"}}"></label>
+<label>{{t "Nom NetBIOS"}} <input name="netbios_name" value="{{.SMB.NetBIOSName}}" placeholder="{{t "NAS"}}" maxlength="15"></label>
+<label>{{t "Description du serveur"}} <input name="server_string" value="{{.SMB.ServerString}}" placeholder="{{t "FreeBSDLeNAS"}}"></label>
+<label>{{t "Compte invité"}} <input name="guest_account" value="{{.SMB.GuestAccount}}" placeholder="nobody"></label>
 </div>
 </fieldset>
 
-<fieldset><legend>Découverte et protocoles</legend>
+<fieldset><legend>{{t "Découverte et protocoles"}}</legend>
 <div class="grid">
-<label><input type="checkbox" name="local_master" value="1" {{if .SMB.LocalMaster}}checked{{end}}> Maître navigateur local</label>
-<label><input type="checkbox" name="domain_master" value="1" {{if .SMB.DomainMaster}}checked{{end}}> Maître de domaine</label>
-<label><input type="checkbox" name="preferred_master" value="1" {{if .SMB.PreferredMaster}}checked{{end}}> Maître préféré</label>
-<label><input type="checkbox" name="time_server" value="1" {{if .SMB.TimeServer}}checked{{end}}> Serveur de temps SMB</label>
-<label><input type="checkbox" name="wins_support" value="1" {{if .SMB.WINSSupport}}checked{{end}}> Support WINS</label>
-<label>Serveur WINS <input name="wins_server" value="{{.SMB.WINSServer}}" placeholder="192.168.1.1 (vide si support WINS)"></label>
-<label>Interfaces (séparées par des virgules) <input name="interfaces" value="{{range $i, $v := .SMB.Interfaces}}{{if $i}}, {{end}}{{$v}}{{end}}" placeholder="em0, em1"></label>
-<label><input type="checkbox" name="bind_interfaces_only" value="1" {{if .SMB.BindInterfaces}}checked{{end}}> Écouter uniquement sur ces interfaces</label>
-<label>Protocole minimum
+<label><input type="checkbox" name="local_master" value="1" {{if .SMB.LocalMaster}}checked{{end}}> {{t "Maître navigateur local"}}</label>
+<label><input type="checkbox" name="domain_master" value="1" {{if .SMB.DomainMaster}}checked{{end}}> {{t "Maître de domaine"}}</label>
+<label><input type="checkbox" name="preferred_master" value="1" {{if .SMB.PreferredMaster}}checked{{end}}> {{t "Maître préféré"}}</label>
+<label><input type="checkbox" name="time_server" value="1" {{if .SMB.TimeServer}}checked{{end}}> {{t "Serveur de temps SMB"}}</label>
+<label><input type="checkbox" name="wins_support" value="1" {{if .SMB.WINSSupport}}checked{{end}}> {{t "Support WINS"}}</label>
+<label>{{t "Serveur WINS"}} <input name="wins_server" value="{{.SMB.WINSServer}}" placeholder="{{t "192.168.1.1 (vide si support WINS)"}}"></label>
+<label>{{t "Interfaces (séparées par des virgules)"}} <input name="interfaces" value="{{range $i, $v := .SMB.Interfaces}}{{if $i}}, {{end}}{{$v}}{{end}}" placeholder="{{t "em0, em1"}}"></label>
+<label><input type="checkbox" name="bind_interfaces_only" value="1" {{if .SMB.BindInterfaces}}checked{{end}}> {{t "Écouter uniquement sur ces interfaces"}}</label>
+<label>{{t "Protocole minimum"}}
   <select name="min_protocol">
-    <option value="SMB2_02" {{if or (eq .SMB.MinProtocol "") (eq .SMB.MinProtocol "SMB2_02")}}selected{{end}}>SMB 2.0.2</option>
-    <option value="SMB2_10" {{if eq .SMB.MinProtocol "SMB2_10"}}selected{{end}}>SMB 2.1</option>
-    <option value="SMB3_00" {{if eq .SMB.MinProtocol "SMB3_00"}}selected{{end}}>SMB 3.0</option>
-    <option value="NT1" {{if eq .SMB.MinProtocol "NT1"}}selected{{end}}>SMB1 / NT1 (déconseillé)</option>
+    <option value="SMB2_02" {{if or (eq .SMB.MinProtocol "") (eq .SMB.MinProtocol "SMB2_02")}}selected{{end}}>{{t "SMB 2.0.2"}}</option>
+    <option value="SMB2_10" {{if eq .SMB.MinProtocol "SMB2_10"}}selected{{end}}>{{t "SMB 2.1"}}</option>
+    <option value="SMB3_00" {{if eq .SMB.MinProtocol "SMB3_00"}}selected{{end}}>{{t "SMB 3.0"}}</option>
+    <option value="NT1" {{if eq .SMB.MinProtocol "NT1"}}selected{{end}}>{{t "SMB1 / NT1 (déconseillé)"}}</option>
   </select>
 </label>
-<label>Protocole maximum
+<label>{{t "Protocole maximum"}}
   <select name="max_protocol">
-    <option value="SMB3_11" {{if or (eq .SMB.MaxProtocol "") (eq .SMB.MaxProtocol "SMB3_11")}}selected{{end}}>SMB 3.1.1</option>
-    <option value="SMB3_10" {{if eq .SMB.MaxProtocol "SMB3_10"}}selected{{end}}>SMB 3.1</option>
-    <option value="SMB3_02" {{if eq .SMB.MaxProtocol "SMB3_02"}}selected{{end}}>SMB 3.0.2</option>
-    <option value="SMB3_00" {{if eq .SMB.MaxProtocol "SMB3_00"}}selected{{end}}>SMB 3.0</option>
+    <option value="SMB3_11" {{if or (eq .SMB.MaxProtocol "") (eq .SMB.MaxProtocol "SMB3_11")}}selected{{end}}>{{t "SMB 3.1.1"}}</option>
+    <option value="SMB3_10" {{if eq .SMB.MaxProtocol "SMB3_10"}}selected{{end}}>{{t "SMB 3.1"}}</option>
+    <option value="SMB3_02" {{if eq .SMB.MaxProtocol "SMB3_02"}}selected{{end}}>{{t "SMB 3.0.2"}}</option>
+    <option value="SMB3_00" {{if eq .SMB.MaxProtocol "SMB3_00"}}selected{{end}}>{{t "SMB 3.0"}}</option>
   </select>
 </label>
 </div>
 </fieldset>
 
-<fieldset><legend>Accès et fichiers</legend>
+<fieldset><legend>{{t "Accès et fichiers"}}</legend>
 <div class="grid">
-<label>Mapping invité
+<label>{{t "Mapping invité"}}
   <select name="map_to_guest">
-    <option value="Never" {{if or (eq .SMB.MapToGuest "") (eq .SMB.MapToGuest "Never")}}selected{{end}}>Jamais</option>
-    <option value="Bad User" {{if eq .SMB.MapToGuest "Bad User"}}selected{{end}}>Utilisateur inconnu</option>
-    <option value="Bad Password" {{if eq .SMB.MapToGuest "Bad Password"}}selected{{end}}>Mot de passe invalide</option>
+    <option value="Never" {{if or (eq .SMB.MapToGuest "") (eq .SMB.MapToGuest "Never")}}selected{{end}}>{{t "Jamais"}}</option>
+    <option value="Bad User" {{if eq .SMB.MapToGuest "Bad User"}}selected{{end}}>{{t "Utilisateur inconnu"}}</option>
+    <option value="Bad Password" {{if eq .SMB.MapToGuest "Bad Password"}}selected{{end}}>{{t "Mot de passe invalide"}}</option>
   </select>
 </label>
-<label><input type="checkbox" name="null_passwords" value="1" {{if .SMB.NullPasswords}}checked{{end}}> Autoriser les mots de passe vides (déconseillé)</label>
-<label><input type="hidden" name="unix_extensions" value="0"><input type="checkbox" name="unix_extensions" value="1" {{if .SMB.UnixExtensionsEnabled}}checked{{end}}> Extensions Unix</label>
-<label><input type="checkbox" name="ea_support" value="1" {{if .SMB.EASupport}}checked{{end}}> Support EA (attributs étendus)</label>
-<label><input type="checkbox" name="store_dos_attributes" value="1" {{if .SMB.StoreDOSAttrs}}checked{{end}}> Stocker les attributs DOS</label>
-<label>Hôtes autorisés <input name="hosts_allow" value="{{.SMB.HostsAllow}}" placeholder="192.168.1.0/24"></label>
-<label>Hôtes refusés <input name="hosts_deny" value="{{.SMB.HostsDeny}}" placeholder="all"></label>
-<label>Niveau de log <input type="number" name="log_level" min="0" max="10" value="{{.SMB.LogLevel}}"></label>
-<label>Charset Unix <input name="unix_charset" value="{{.SMB.UnixCharset}}" placeholder="UTF-8"></label>
-<label>Charset DOS <input name="dos_charset" value="{{.SMB.DOSCharset}}" placeholder="CP850"></label>
+<label><input type="checkbox" name="null_passwords" value="1" {{if .SMB.NullPasswords}}checked{{end}}> {{t "Autoriser les mots de passe vides (déconseillé)"}}</label>
+<label><input type="hidden" name="unix_extensions" value="0"><input type="checkbox" name="unix_extensions" value="1" {{if .SMB.UnixExtensionsEnabled}}checked{{end}}> {{t "Extensions Unix"}}</label>
+<label><input type="checkbox" name="ea_support" value="1" {{if .SMB.EASupport}}checked{{end}}> {{t "Support EA (attributs étendus)"}}</label>
+<label><input type="checkbox" name="store_dos_attributes" value="1" {{if .SMB.StoreDOSAttrs}}checked{{end}}> {{t "Stocker les attributs DOS"}}</label>
+<label>{{t "Hôtes autorisés"}} <input name="hosts_allow" value="{{.SMB.HostsAllow}}" placeholder="192.168.1.0/24"></label>
+<label>{{t "Hôtes refusés"}} <input name="hosts_deny" value="{{.SMB.HostsDeny}}" placeholder="all"></label>
+<label>{{t "Niveau de log"}} <input type="number" name="log_level" min="0" max="10" value="{{.SMB.LogLevel}}"></label>
+<label>{{t "Charset Unix"}} <input name="unix_charset" value="{{.SMB.UnixCharset}}" placeholder="{{t "UTF-8"}}"></label>
+<label>{{t "Charset DOS"}} <input name="dos_charset" value="{{.SMB.DOSCharset}}" placeholder="{{t "CP850"}}"></label>
 </div>
 </fieldset>
 
-<details><summary>Options auxiliaires Samba (global)</summary>
-<p class="muted">Une ligne « paramètre = valeur » par ligne. Sections et include interdits.</p>
-<textarea name="extra" rows="5" placeholder="server multi channel support = yes">{{.SMB.Extra}}</textarea>
+<details><summary>{{t "Options auxiliaires Samba (global)"}}</summary>
+<p class="muted">{{t "Une ligne « paramètre = valeur » par ligne. Sections et include interdits."}}</p>
+<textarea name="extra" rows="5" placeholder="{{t "server multi channel support = yes"}}">{{.SMB.Extra}}</textarea>
 </details>
-<button type="submit">Enregistrer la configuration générale</button>
+<button type="submit">{{t "Enregistrer la configuration générale"}}</button>
 </form>
 </div>
 </body></html>{{end}}

@@ -2,10 +2,10 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 )
 
@@ -53,7 +53,7 @@ func registerSlotsAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		path := strings.TrimSpace(v.Get("path"))
 		if !strings.HasPrefix(path, "/mnt/") || strings.Contains(path, "..") {
-			apiFail(w, r, isJSON, "/system/slots", fmt.Errorf("chemin d'image invalide: %q (attendu sous /mnt)", path))
+			apiFail(w, r, isJSON, "/system/slots", i18n.Errorf("chemin d'image invalide: %q (attendu sous /mnt)", path))
 			return
 		}
 		args := []string{path}

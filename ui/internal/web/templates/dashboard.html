@@ -1,5 +1,5 @@
 {{define "dashboard.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Tableau de bord — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Tableau de bord — FreeBSDLeNAS"}}</title>
 <meta http-equiv="refresh" content="60">
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px}
@@ -13,33 +13,33 @@ nav{margin-bottom:10px}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/">Tableau de bord</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/config">Configuration</a> · <a href="/api/v1/dashboard">JSON</a> · {{template "logout"}}</nav>
+<nav><a href="/">{{t "Tableau de bord"}}</a> · <a href="/pools">{{t "Stockage"}}</a> · <a href="/shares/smb/shares">{{t "Partages"}}</a> · <a href="/network">{{t "Réseau"}}</a> · <a href="/bastille">{{t "Bastille"}}</a> · <a href="/config">{{t "Configuration"}}</a> · <a href="/api/v1/dashboard">JSON</a> · {{template "logout"}}</nav>
 
 {{if .SmartAlerts}}<div style="background:#fde2e1;border:1px solid #a00;padding:8px 10px;margin:10px 0">
-<strong>Alerte(s) SMART : {{len .SmartAlerts}}</strong> — <a href="/system/smart">voir le détail</a>
+<strong>{{t "Alerte(s) SMART :"}} {{len .SmartAlerts}}</strong> — <a href="/system/smart">{{t "voir le détail"}}</a>
 </div>{{end}}
-<h2>Informations système</h2>
+<h2>{{t "Informations système"}}</h2>
 <table>
-<tr><th>Nom d'hôte</th><td>{{.Hostname}}</td></tr>
-<tr><th>Version</th><td>FreeBSDLeNAS {{.ProductVersion}}</td></tr>
-<tr><th>Compilé</th><td>{{.BuildDate}}</td></tr>
-<tr><th>Plateforme OS</th><td>FreeBSD {{.OSVersion}} / {{.Platform}}</td></tr>
-<tr><th>Plateforme</th><td>{{.Platform}}</td></tr>
-<tr><th>Système</th><td>{{if .System}}{{.System}}{{else}}—{{end}}</td></tr>
+<tr><th>{{t "Nom d'hôte"}}</th><td>{{.Hostname}}</td></tr>
+<tr><th>{{t "Version"}}</th><td>{{t "FreeBSDLeNAS"}} {{.ProductVersion}}</td></tr>
+<tr><th>{{t "Compilé"}}</th><td>{{.BuildDate}}</td></tr>
+<tr><th>{{t "Plateforme OS"}}</th><td>{{t "FreeBSD"}} {{.OSVersion}} / {{.Platform}}</td></tr>
+<tr><th>{{t "Plateforme"}}</th><td>{{.Platform}}</td></tr>
+<tr><th>{{t "Système"}}</th><td>{{if .System}}{{.System}}{{else}}—{{end}}</td></tr>
 <tr><th>BIOS</th><td>{{if .BIOS}}{{.BIOS}}{{else}}—{{end}}</td></tr>
-<tr><th>Heure système</th><td>{{.Time}}</td></tr>
-<tr><th>Temps de fonctionnement</th><td>{{if .Uptime}}{{.Uptime}}{{else}}—{{end}}</td></tr>
-<tr><th>Changement de configuration</th><td>{{.ConfigChanged}}</td></tr>
-<tr><th>Fréquence du processeur</th><td>{{.CPUFreq}}</td></tr>
-<tr><th>Utilisation du processeur</th><td><span class="bar"><span style="width:{{printf "%.0f" .CPUUsage}}%"></span></span> {{printf "%.1f" .CPUUsage}} %</td></tr>
+<tr><th>{{t "Heure système"}}</th><td>{{.Time}}</td></tr>
+<tr><th>{{t "Temps de fonctionnement"}}</th><td>{{if .Uptime}}{{.Uptime}}{{else}}—{{end}}</td></tr>
+<tr><th>{{t "Changement de configuration"}}</th><td>{{.ConfigChanged}}</td></tr>
+<tr><th>{{t "Fréquence du processeur"}}</th><td>{{.CPUFreq}}</td></tr>
+<tr><th>{{t "Utilisation du processeur"}}</th><td><span class="bar"><span style="width:{{printf "%.0f" .CPUUsage}}%"></span></span> {{printf "%.1f" .CPUUsage}} %</td></tr>
 {{range .Cores}}
-<tr><th>Cœur {{.Index}}</th><td><span class="bar"><span style="width:{{printf "%.0f" .Usage}}%"></span></span> {{printf "%.1f" .Usage}} % — Température : {{.Temp}}</td></tr>
+<tr><th>{{t "Cœur"}} {{.Index}}</th><td><span class="bar"><span style="width:{{printf "%.0f" .Usage}}%"></span></span> {{printf "%.1f" .Usage}} {{t "% — Température :"}} {{.Temp}}</td></tr>
 {{end}}
-<tr><th>Utilisation de la mémoire</th><td><span class="bar"><span style="width:{{printf "%.0f" .Memory.Percent}}%"></span></span> {{.Memory.UsedText}} utilisés, {{.Memory.FreeText}} disponibles sur {{.Memory.TotalText}}</td></tr>
-<tr><th>Utilisation du swap</th><td>{{if .Swap.Total}}Total : {{.Swap.Total}} | Utilisé : {{.Swap.Used}} | Disponible : {{.Swap.Free}}{{else}}aucun swap{{end}}</td></tr>
-<tr><th>Moyennes de charge</th><td>{{.LoadAvg}}</td></tr>
+<tr><th>{{t "Utilisation de la mémoire"}}</th><td><span class="bar"><span style="width:{{printf "%.0f" .Memory.Percent}}%"></span></span> {{.Memory.UsedText}} {{t "utilisés,"}} {{.Memory.FreeText}} {{t "disponibles sur"}} {{.Memory.TotalText}}</td></tr>
+<tr><th>{{t "Utilisation du swap"}}</th><td>{{if .Swap.Total}}{{t "Total :"}} {{.Swap.Total}} {{t "| Utilisé :"}} {{.Swap.Used}} {{t "| Disponible :"}} {{.Swap.Free}}{{else}}{{t "aucun swap"}}{{end}}</td></tr>
+<tr><th>{{t "Moyennes de charge"}}</th><td>{{.LoadAvg}}</td></tr>
 {{range .Pools}}
-<tr><th>Pool {{.Name}}</th><td><span class="bar"><span style="width:50%"></span></span> Total : {{.Size}} | Alloué : {{.Allocated}} | Libre : {{.Free}} | État : {{.Health}}</td></tr>
+<tr><th>{{t "Pool"}} {{.Name}}</th><td><span class="bar"><span style="width:50%"></span></span> {{t "Total :"}} {{.Size}} {{t "| Alloué :"}} {{.Allocated}} {{t "| Libre :"}} {{.Free}} {{t "| État :"}} {{.Health}}</td></tr>
 {{end}}
 </table>
 </body></html>{{end}}

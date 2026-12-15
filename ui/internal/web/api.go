@@ -9,6 +9,7 @@ import (
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/auth"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/system"
 )
@@ -94,7 +95,7 @@ func (v values) Mounts(k string) ([]config.JailMount, error) {
 		b, _ := json.Marshal(raw)
 		var out []config.JailMount
 		if err := json.Unmarshal(b, &out); err != nil {
-			return nil, fmt.Errorf("mounts: %w", err)
+			return nil, i18n.Errorf("mounts: %w", err)
 		}
 		return out, nil
 	}
@@ -106,7 +107,7 @@ func (v values) Mounts(k string) ([]config.JailMount, error) {
 		}
 		parts := strings.Split(line, ":")
 		if len(parts) < 2 {
-			return nil, fmt.Errorf("mount ligne %d invalide: %q (source:target[:ro|rw])", i+1, line)
+			return nil, i18n.Errorf("mount ligne %d invalide: %q (source:target[:ro|rw])", i+1, line)
 		}
 		mnt := config.JailMount{
 			Source:   strings.TrimSpace(parts[0]),
@@ -232,7 +233,7 @@ func apiConfigGet(cfgPath string) http.HandlerFunc {
 func apiConfigPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/config", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/config", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -252,14 +253,14 @@ func apiConfigPut(cfgPath string) http.HandlerFunc {
 		} else if isJSON {
 			data, err = json.Marshal(v.m)
 		} else {
-			err = fmt.Errorf("champ config vide")
+			err = i18n.Errorf("champ config vide")
 		}
 		if err != nil {
 			apiFail(w, r, isJSON, "/config", err)
 			return
 		}
 		if !json.Valid(data) {
-			apiFail(w, r, isJSON, "/config", fmt.Errorf("JSON invalide"))
+			apiFail(w, r, isJSON, "/config", i18n.Errorf("JSON invalide"))
 			return
 		}
 		if err := nasctl.Write(cfgPath, data); err != nil {
@@ -273,7 +274,7 @@ func apiConfigPut(cfgPath string) http.HandlerFunc {
 func apiSetup(cfgPath string, sessions *sessionStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if configExists(cfgPath) {
-			apiFailStatus(w, r, isJSONRequest(r), "/setup", http.StatusConflict, fmt.Errorf("configuration déjà initialisée"))
+			apiFailStatus(w, r, isJSONRequest(r), "/setup", http.StatusConflict, i18n.Errorf("configuration déjà initialisée"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -283,11 +284,11 @@ func apiSetup(cfgPath string, sessions *sessionStore) http.HandlerFunc {
 		}
 		password := v.Get("password")
 		if len(password) < 8 {
-			apiFail(w, r, isJSON, "/setup", fmt.Errorf("mot de passe trop court (8 caractères minimum)"))
+			apiFail(w, r, isJSON, "/setup", i18n.Errorf("mot de passe trop court (8 caractères minimum)"))
 			return
 		}
 		if password != v.Get("confirm") {
-			apiFail(w, r, isJSON, "/setup", fmt.Errorf("les mots de passe ne correspondent pas"))
+			apiFail(w, r, isJSON, "/setup", i18n.Errorf("les mots de passe ne correspondent pas"))
 			return
 		}
 		hash, err := auth.Hash(password)
@@ -350,7 +351,7 @@ func registerAPI(mux *http.ServeMux, cfgPath string, sessions *sessionStore, lim
 				return
 			}
 			if !isDel && v.Get("_method") != "DELETE" {
-				jsonError(w, fmt.Errorf("utiliser _method=DELETE depuis un formulaire"), http.StatusBadRequest)
+				jsonError(w, i18n.Errorf("utiliser _method=DELETE depuis un formulaire"), http.StatusBadRequest)
 				return
 			}
 			name := r.PathValue("name")
@@ -387,7 +388,7 @@ func registerAPI(mux *http.ServeMux, cfgPath string, sessions *sessionStore, lim
 		case "DELETE":
 			apiSMBShareDelete(cfgPath)(w, r)
 		default:
-			apiFail(w, r, false, "/shares/smb/shares", fmt.Errorf("utiliser _method=PUT ou _method=DELETE"))
+			apiFail(w, r, false, "/shares/smb/shares", i18n.Errorf("utiliser _method=PUT ou _method=DELETE"))
 		}
 	})
 
@@ -416,7 +417,7 @@ func registerAPI(mux *http.ServeMux, cfgPath string, sessions *sessionStore, lim
 	})
 	mux.HandleFunc("POST /api/v1/shares/nfs/{path...}", func(w http.ResponseWriter, r *http.Request) {
 		if r.PostFormValue("_method") != "DELETE" {
-			apiFail(w, r, false, "/shares/nfs", fmt.Errorf("utiliser _method=DELETE depuis un formulaire"))
+			apiFail(w, r, false, "/shares/nfs", i18n.Errorf("utiliser _method=DELETE depuis un formulaire"))
 			return
 		}
 		isJSON := isJSONRequest(r)

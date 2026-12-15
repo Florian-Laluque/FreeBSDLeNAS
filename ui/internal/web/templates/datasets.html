@@ -1,39 +1,39 @@
 {{define "datasets.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Datasets — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Datasets — FreeBSDLeNAS"}}</title>{{template "storagecss"}}</head>
 <body>{{template "shell" .}}
-<h1>Datasets</h1>
-<p><a href="/datasets">↻ Rafraîchir</a> · <a href="/snapshots">Snapshots</a> · <a href="/volumes">Volumes</a></p>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<h1>{{t "Datasets"}}</h1>
+<p><a href="/datasets">{{t "↻ Rafraîchir"}}</a> · <a href="/snapshots">{{t "Snapshots"}}</a> · <a href="/volumes">{{t "Volumes"}}</a></p>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 {{range .Pools}}
 {{$pool := .}}
-<h2>Pool {{.Name}}</h2>
+<h2>{{t "Pool"}} {{.Name}}</h2>
 <table>
-<tr><th>Dataset</th><th>Mountpoint</th><th>Compression</th><th>Quota</th><th>RO</th><th>Utilisé / dispo</th><th>Actions</th></tr>
+<tr><th>{{t "Dataset"}}</th><th>{{t "Mountpoint"}}</th><th>{{t "Compression"}}</th><th>{{t "Quota"}}</th><th>RO</th><th>{{t "Utilisé / dispo"}}</th><th>{{t "Actions"}}</th></tr>
 {{range .Datasets}}<tr>
-<td>{{.Name}}{{if eq .Name $pool.Name}} <span class="badge muted">racine</span>{{end}}</td>
+<td>{{.Name}}{{if eq .Name $pool.Name}} <span class="badge muted">{{t "racine"}}</span>{{end}}</td>
 <td>{{.Mountpoint}}</td><td>{{.Compression}}</td><td>{{.Quota}}</td><td>{{.Readonly}}</td><td>{{.Used}} / {{.Available}}</td>
 <td>
-  <details><summary>Propriétés</summary>
+  <details><summary>{{t "Propriétés"}}</summary>
     <form class="formrow" method="post" action="/api/v1/datasets/update">
       <input type="hidden" name="dataset" value="{{.Name}}">
-      <select name="property"><option value="compression">compression</option><option value="quota">quota</option><option value="readonly">readonly</option><option value="mountpoint">mountpoint</option></select>
-      <input name="value" placeholder="lz4, 100G, on…" required><button type="submit">Appliquer</button>
+      <select name="property"><option value="compression">{{t "compression"}}</option><option value="quota">{{t "quota"}}</option><option value="readonly">{{t "readonly"}}</option><option value="mountpoint">{{t "mountpoint"}}</option></select>
+      <input name="value" placeholder="{{t "lz4, 100G, on…"}}" required><button type="submit">{{t "Appliquer"}}</button>
     </form>
   </details>
-  <a href="/snapshots">Snapshots</a>
+  <a href="/snapshots">{{t "Snapshots"}}</a>
   {{if .Deletable}}
-  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="dataset_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Supprimer…</button></form>
-  {{else}}<span class="muted" title="{{.DeleteReason}}">non supprimable : {{.DeleteReason}}</span>{{end}}
+  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="dataset_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">{{t "Supprimer…"}}</button></form>
+  {{else}}<span class="muted" title="{{.DeleteReason}}">{{t "non supprimable :"}} {{.DeleteReason}}</span>{{end}}
 </td></tr>{{end}}</table>
 <form class="formrow" method="post" action="/api/v1/pools/{{.Name}}/datasets">
   <input name="name" placeholder="data" required>
   <span class="muted">{{.Name}}/</span>
   <input name="mountpoint" placeholder="/mnt/{{.Name}}/data (optionnel)">
-  <select name="compression"><option value="lz4">lz4</option><option value="zstd">zstd</option><option value="gzip">gzip</option><option value="off">off</option></select>
-  <input name="quota" placeholder="quota (ex. 100G)">
-  <label><input type="checkbox" name="readonly"> lecture seule</label>
-  <button type="submit">Créer le dataset</button>
+  <select name="compression"><option value="lz4">{{t "lz4"}}</option><option value="zstd">{{t "zstd"}}</option><option value="gzip">{{t "gzip"}}</option><option value="off">{{t "off"}}</option></select>
+  <input name="quota" placeholder="{{t "quota (ex. 100G)"}}">
+  <label><input type="checkbox" name="readonly"> {{t "lecture seule"}}</label>
+  <button type="submit">{{t "Créer le dataset"}}</button>
 </form>
 {{end}}
-{{if not .Pools}}<p class="muted">Aucun pool importé.</p>{{end}}
+{{if not .Pools}}<p class="muted">{{t "Aucun pool importé."}}</p>{{end}}
 </body></html>{{end}}

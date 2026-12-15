@@ -2,11 +2,11 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/vmbhyve"
 )
 
@@ -68,7 +68,7 @@ func registerVMsAPI(mux *http.ServeMux, cfgPath string) {
 	mux.HandleFunc("PUT /api/v1/vms/config", putConfig)
 	mux.HandleFunc("POST /api/v1/vms/config", func(w http.ResponseWriter, r *http.Request) {
 		if r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/vms", fmt.Errorf("utiliser _method=PUT"))
+			apiFail(w, r, false, "/vms", i18n.Errorf("utiliser _method=PUT"))
 			return
 		}
 		putConfig(w, r)
@@ -101,7 +101,7 @@ func registerVMsAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		for _, existing := range c.VMs.Entries {
 			if strings.EqualFold(existing.Name, e.Name) {
-				apiFail(w, r, isJSON, "/vms", fmt.Errorf("VM déjà déclarée: %s", e.Name))
+				apiFail(w, r, isJSON, "/vms", i18n.Errorf("VM déjà déclarée: %s", e.Name))
 				return
 			}
 		}
@@ -144,7 +144,7 @@ func registerVMsAPI(mux *http.ServeMux, cfgPath string) {
 			}
 		}
 		if !found {
-			apiFail(w, r, isJSON, "/vms", fmt.Errorf("VM inconnue: %s", name))
+			apiFail(w, r, isJSON, "/vms", i18n.Errorf("VM inconnue: %s", name))
 			return
 		}
 		m, err := vmbhyve.New(c)
@@ -162,7 +162,7 @@ func registerVMsAPI(mux *http.ServeMux, cfgPath string) {
 			out, err = m.Restart(name)
 		case "destroy":
 			if !v.Bool("confirm") || strings.TrimSpace(v.Get("confirmation")) != name {
-				apiFail(w, r, isJSON, "/vms", fmt.Errorf("destruction refusée : confirm=true et confirmation=%q requis", name))
+				apiFail(w, r, isJSON, "/vms", i18n.Errorf("destruction refusée : confirm=true et confirmation=%q requis", name))
 				return
 			}
 			out, err = m.Destroy(name)
@@ -178,7 +178,7 @@ func registerVMsAPI(mux *http.ServeMux, cfgPath string) {
 				err = saveConfig(cfgPath, c)
 			}
 		default:
-			apiFail(w, r, isJSON, "/vms", fmt.Errorf("action inconnue: %s", action))
+			apiFail(w, r, isJSON, "/vms", i18n.Errorf("action inconnue: %s", action))
 			return
 		}
 		if err != nil {

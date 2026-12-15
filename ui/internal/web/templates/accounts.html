@@ -1,5 +1,5 @@
 {{define "accounts.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Comptes — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Comptes — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -19,39 +19,39 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/accounts">Comptes</a> · <a href="/config">Configuration</a></nav>
-<h1>Comptes et groupes</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<nav><a href="/accounts">{{t "Comptes"}}</a> · <a href="/config">{{t "Configuration"}}</a></nav>
+<h1>{{t "Comptes et groupes"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 <datalist id="account-homes">{{range .HostPaths}}<option value="{{.}}">{{end}}</datalist>
 
-<h2>Groupes</h2>
+<h2>{{t "Groupes"}}</h2>
 <div class="card">
 <form method="post" action="/api/v1/accounts/groups">
 <input type="hidden" name="_method" value="PUT">
 <div class="grid">
-  <label>Groupe principal <input name="group" value="{{.Accounts.Group}}" placeholder="nasusers" required></label>
-  <label>GID principal <input type="number" name="gid" min="1" value="{{.Accounts.GID}}" required></label>
-  <label>Groupe SFTP <input name="sftp_group" value="{{.Accounts.SFTPGroup}}" placeholder="sftp" required></label>
-  <label>GID SFTP <input type="number" name="sftp_gid" min="1" value="{{.Accounts.SFTPGID}}" required></label>
+  <label>{{t "Groupe principal"}} <input name="group" value="{{.Accounts.Group}}" placeholder="nasusers" required></label>
+  <label>{{t "GID principal"}} <input type="number" name="gid" min="1" value="{{.Accounts.GID}}" required></label>
+  <label>{{t "Groupe SFTP"}} <input name="sftp_group" value="{{.Accounts.SFTPGroup}}" placeholder="sftp" required></label>
+  <label>{{t "GID SFTP"}} <input type="number" name="sftp_gid" min="1" value="{{.Accounts.SFTPGID}}" required></label>
 </div>
-<button type="submit">Enregistrer les groupes</button>
+<button type="submit">{{t "Enregistrer les groupes"}}</button>
 </form>
 </div>
 
-<h2>Utilisateurs</h2>
+<h2>{{t "Utilisateurs"}}</h2>
 <div class="card">
-<table><tr><th>Nom</th><th>UID</th><th>GID</th><th>Home</th><th>Mot de passe</th><th>SFTP</th><th>SMB</th><th>Actions</th></tr>
+<table><tr><th>{{t "Nom"}}</th><th>UID</th><th>GID</th><th>{{t "Home"}}</th><th>{{t "Mot de passe"}}</th><th>SFTP</th><th>SMB</th><th>{{t "Actions"}}</th></tr>
 {{range .Accounts.Users}}<tr>
 <td>{{.Name}}</td><td>{{.UID}}</td><td>{{.GID}}</td><td>{{.Home}}</td>
-<td>{{if .PasswordHash}}<span class="badge ok">défini</span>{{else}}<span class="muted">—</span>{{end}}</td>
-<td>{{if .SFTP}}<span class="badge ok">oui</span>{{else}}—{{end}}</td>
-<td>{{if .SMB}}<span class="badge info">oui</span>{{else}}—{{end}}</td>
+<td>{{if .PasswordHash}}<span class="badge ok">{{t "défini"}}</span>{{else}}<span class="muted">—</span>{{end}}</td>
+<td>{{if .SFTP}}<span class="badge ok">{{t "oui"}}</span>{{else}}—{{end}}</td>
+<td>{{if .SMB}}<span class="badge info">{{t "oui"}}</span>{{else}}—{{end}}</td>
 <td>
-<details><summary>Modifier</summary>
+<details><summary>{{t "Modifier"}}</summary>
 <form method="post" action="/api/v1/accounts/users/{{.Name}}">
 <input type="hidden" name="_method" value="PUT">
 <div class="grid">
-  <label>Nom <input name="name" value="{{.Name}}" readonly></label>
+  <label>{{t "Nom"}} <input name="name" value="{{.Name}}" readonly></label>
   <label>UID <input type="number" name="uid" min="1" value="{{.UID}}" required></label>
   <label>GID
     <select name="gid">
@@ -59,33 +59,33 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
       <option value="{{$.Accounts.SFTPGID}}" {{if eq .GID $.Accounts.SFTPGID}}selected{{end}}>{{$.Accounts.SFTPGroup}} ({{$.Accounts.SFTPGID}})</option>
     </select>
   </label>
-  <label>Home <input name="home" value="{{.Home}}" list="account-homes" required> <button type="button" class="dirpick" data-input="home">Choisir…</button></label>
+  <label>{{t "Home"}} <input name="home" value="{{.Home}}" list="account-homes" required> <button type="button" class="dirpick" data-input="home">{{t "Choisir…"}}</button></label>
   <label><input type="checkbox" name="sftp" value="1" {{if .SFTP}}checked{{end}}> SFTP</label>
   <label><input type="checkbox" name="smb" value="1" {{if .SMB}}checked{{end}}> SMB</label>
 </div>
-<button type="submit">Enregistrer</button>
+<button type="submit">{{t "Enregistrer"}}</button>
 </form>
 <form method="post" action="/api/v1/accounts/users/{{.Name}}">
 <input type="hidden" name="_method" value="DELETE">
-<label><input type="checkbox" name="confirm" value="1" required> confirmer le retrait de la config</label>
-<button type="submit">Retirer de la configuration</button>
+<label><input type="checkbox" name="confirm" value="1" required> {{t "confirmer le retrait de la config"}}</label>
+<button type="submit">{{t "Retirer de la configuration"}}</button>
 </form>
 </details>
-<details><summary>Mot de passe</summary>
+<details><summary>{{t "Mot de passe"}}</summary>
 <form method="post" action="/api/v1/accounts/users/{{.Name}}/password">
-  <label>Nouveau mot de passe <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
-  <label>Confirmation <input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
-  <button type="submit">Définir le mot de passe</button>
+  <label>{{t "Nouveau mot de passe"}} <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+  <label>{{t "Confirmation"}} <input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+  <button type="submit">{{t "Définir le mot de passe"}}</button>
 </form>
-<p class="muted">Compte système{{if .SMB}} + mot de passe SMB local{{end}}. Aucun mot de passe en clair n'est stocké.</p>
+<p class="muted">{{t "Compte système"}}{{if .SMB}} {{t "+ mot de passe SMB local"}}{{end}}{{t ". Aucun mot de passe en clair n'est stocké."}}</p>
 </details>
 </td></tr>{{end}}</table>
-{{if not .Accounts.Users}}<p class="muted">Aucun utilisateur déclaré.</p>{{end}}
+{{if not .Accounts.Users}}<p class="muted">{{t "Aucun utilisateur déclaré."}}</p>{{end}}
 
-<details class="card"><summary>Ajouter un utilisateur</summary>
+<details class="card"><summary>{{t "Ajouter un utilisateur"}}</summary>
 <form method="post" action="/api/v1/accounts/users">
 <div class="grid">
-  <label>Nom <input name="name" placeholder="alice" required></label>
+  <label>{{t "Nom"}} <input name="name" placeholder="alice" required></label>
   <label>UID <input type="number" name="uid" min="1" placeholder="2101" required></label>
   <label>GID
     <select name="gid">
@@ -93,20 +93,20 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
       <option value="{{.Accounts.SFTPGID}}">{{.Accounts.SFTPGroup}} ({{.Accounts.SFTPGID}})</option>
     </select>
   </label>
-  <label>Home <input name="home" list="account-homes" placeholder="/mnt/zdata/data/users/alice" required> <button type="button" class="dirpick" data-input="home">Choisir…</button></label>
+  <label>{{t "Home"}} <input name="home" list="account-homes" placeholder="/mnt/zdata/data/users/alice" required> <button type="button" class="dirpick" data-input="home">{{t "Choisir…"}}</button></label>
   <label><input type="checkbox" name="sftp" value="1"> SFTP</label>
   <label><input type="checkbox" name="smb" value="1"> SMB</label>
 </div>
-<button type="submit">Ajouter le compte</button>
+<button type="submit">{{t "Ajouter le compte"}}</button>
 </form>
 </details>
 </div>
 
-<h2>Application système</h2>
+<h2>{{t "Application système"}}</h2>
 <div class="card">
-<p class="muted">Les comptes et groupes sont créés au boot et après chaque enregistrement via <code>pw</code>. Le retrait de la configuration ne supprime pas le compte système ni son répertoire home : c'est volontaire. En revanche, l'entrée SMB du compte est retirée immédiatement.</p>
-<p class="muted">Authentification locale uniquement (pas d'AD/LDAP). Un mot de passe défini ici est appliqué au compte système et, si le compte est SMB, au backend <code>tdbsam</code> local. Le hash système est conservé dans <code>config.json</code> et réappliqué au boot ; l'état Samba (<code>passdb.tdb</code>, <code>secrets.tdb</code>) est persisté sur <code>/conf</code> et restauré en RAM avant le démarrage de Samba. SFTP utilise les clés SSH (mot de passe SSH désactivé). Utilisez ce formulaire plutôt que <code>passwd</code> en console pour garder SMB synchronisé.</p>
-<form method="post" action="/api/v1/accounts/apply"><button type="submit">Réappliquer les comptes maintenant</button></form>
+<p class="muted">{{t "Les comptes et groupes sont créés au boot et après chaque enregistrement via"}} <code>pw</code>{{t ". Le retrait de la configuration ne supprime pas le compte système ni son répertoire home : c'est volontaire. En revanche, l'entrée SMB du compte est retirée immédiatement."}}</p>
+<p class="muted">{{t "Authentification locale uniquement (pas d'AD/LDAP). Un mot de passe défini ici est appliqué au compte système et, si le compte est SMB, au backend"}} <code>tdbsam</code> {{t "local. Le hash système est conservé dans"}} <code>config.json</code> {{t "et réappliqué au boot ; l'état Samba ("}}<code>passdb.tdb</code>, <code>secrets.tdb</code>{{t ") est persisté sur"}} <code>/conf</code> {{t "et restauré en RAM avant le démarrage de Samba. SFTP utilise les clés SSH (mot de passe SSH désactivé). Utilisez ce formulaire plutôt que"}} <code>passwd</code> {{t "en console pour garder SMB synchronisé."}}</p>
+<form method="post" action="/api/v1/accounts/apply"><button type="submit">{{t "Réappliquer les comptes maintenant"}}</button></form>
 </div>
 {{template "dirpicker" .}}
 </body></html>{{end}}

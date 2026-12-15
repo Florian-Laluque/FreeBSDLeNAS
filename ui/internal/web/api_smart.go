@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/nasctl"
 )
 
@@ -31,7 +32,7 @@ func registerSmartAPI(mux *http.ServeMux, cfgPath string) {
 	mux.HandleFunc("PUT /api/v1/smart", apiSmartPut(cfgPath))
 	mux.HandleFunc("POST /api/v1/smart", func(w http.ResponseWriter, r *http.Request) {
 		if r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/system/smart", fmt.Errorf("utiliser _method=PUT"))
+			apiFail(w, r, false, "/system/smart", i18n.Errorf("utiliser _method=PUT"))
 			return
 		}
 		apiSmartPut(cfgPath)(w, r)

@@ -1,24 +1,24 @@
 {{define "volumes.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Volumes — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Volumes — FreeBSDLeNAS"}}</title>{{template "storagecss"}}</head>
 <body>{{template "shell" .}}
-<h1>Volumes (zvol)</h1>
-<p><a href="/volumes">↻ Rafraîchir</a> · <a href="/shares/iscsi">iSCSI</a></p>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<h1>{{t "Volumes (zvol)"}}</h1>
+<p><a href="/volumes">{{t "↻ Rafraîchir"}}</a> · <a href="/shares/iscsi">{{t "iSCSI"}}</a></p>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 <div class="card">
-<h3>Créer un volume</h3>
+<h3>{{t "Créer un volume"}}</h3>
 <form class="formrow" method="post" action="/api/v1/pools/volumes">
   <select name="pool" required>{{range .Pools}}<option value="{{.Name}}">{{.Name}}</option>{{end}}</select>
   <input name="name" placeholder="disk0" required>
-  <input name="size" placeholder="taille (ex. 100G)" required>
-  <input name="blocksize" placeholder="blocksize (ex. 16K)">
-  <button type="submit">Créer le zvol</button>
+  <input name="size" placeholder="{{t "taille (ex. 100G)"}}" required>
+  <input name="blocksize" placeholder="{{t "blocksize (ex. 16K)"}}">
+  <button type="submit">{{t "Créer le zvol"}}</button>
 </form>
 </div>
 {{range .Pools}}{{if .Volumes}}
-<h2>Pool {{.Name}}</h2>
-<table><tr><th>Volume</th><th>Taille</th><th>Utilisé</th><th>Dispo</th><th>Blocksize</th><th>Actions</th></tr>
+<h2>{{t "Pool"}} {{.Name}}</h2>
+<table><tr><th>{{t "Volume"}}</th><th>{{t "Taille"}}</th><th>{{t "Utilisé"}}</th><th>{{t "Dispo"}}</th><th>{{t "Blocksize"}}</th><th>{{t "Actions"}}</th></tr>
 {{range .Volumes}}<tr><td>{{.Name}}</td><td>{{.Size}}</td><td>{{.Used}}</td><td>{{.Available}}</td><td>{{.Blocksize}}</td>
-<td><form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="volume_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Supprimer…</button></form></td></tr>{{end}}</table>
+<td><form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="volume_delete"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">{{t "Supprimer…"}}</button></form></td></tr>{{end}}</table>
 {{end}}{{end}}
-{{if not .Pools}}<p class="muted">Aucun pool importé.</p>{{end}}
+{{if not .Pools}}<p class="muted">{{t "Aucun pool importé."}}</p>{{end}}
 </body></html>{{end}}

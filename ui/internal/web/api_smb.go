@@ -1,10 +1,10 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 func apiSMBGlobalGet(cfgPath string) http.HandlerFunc {
@@ -21,7 +21,7 @@ func apiSMBGlobalGet(cfgPath string) http.HandlerFunc {
 func apiSMBGlobalPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/shares/smb", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/shares/smb", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -51,7 +51,7 @@ func apiSMBGlobalPut(cfgPath string) http.HandlerFunc {
 		}
 		if err := reloadSMB(c); err != nil {
 			apiFailStatus(w, r, isJSON, "/shares/smb", http.StatusInternalServerError,
-				fmt.Errorf("configuration enregistrée, mais Samba n'a pas redémarré: %w", err))
+				i18n.Errorf("configuration enregistrée, mais Samba n'a pas redémarré: %w", err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/shares/smb", map[string]any{"smb": "updated"})
@@ -105,7 +105,7 @@ func apiSMBShareCreate(cfgPath string) http.HandlerFunc {
 		}
 		if err := reloadSMB(c); err != nil {
 			apiFailStatus(w, r, isJSON, "/shares/smb/shares", http.StatusInternalServerError,
-				fmt.Errorf("partage enregistré, mais Samba n'a pas redémarré: %w", err))
+				i18n.Errorf("partage enregistré, mais Samba n'a pas redémarré: %w", err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/shares/smb/shares", map[string]any{"created": share.Name})
@@ -149,7 +149,7 @@ func apiSMBShareUpdate(cfgPath string) http.HandlerFunc {
 		}
 		if err := reloadSMB(c); err != nil {
 			apiFailStatus(w, r, isJSON, "/shares/smb/shares", http.StatusInternalServerError,
-				fmt.Errorf("partage enregistré, mais Samba n'a pas redémarré: %w", err))
+				i18n.Errorf("partage enregistré, mais Samba n'a pas redémarré: %w", err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/shares/smb/shares", map[string]any{"updated": share.Name})
@@ -180,7 +180,7 @@ func apiSMBShareDelete(cfgPath string) http.HandlerFunc {
 		}
 		if err := reloadSMB(c); err != nil {
 			apiFailStatus(w, r, isJSON, "/shares/smb/shares", http.StatusInternalServerError,
-				fmt.Errorf("partage supprimé, mais Samba n'a pas redémarré: %w", err))
+				i18n.Errorf("partage supprimé, mais Samba n'a pas redémarré: %w", err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/shares/smb/shares", map[string]any{"deleted": name})

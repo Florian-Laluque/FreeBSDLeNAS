@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -9,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 // browseBase est la seule racine exposée par le navigateur de répertoires.
@@ -108,22 +108,22 @@ func resolveBrowsePath(raw string) (string, error) {
 		raw = base
 	}
 	if !filepath.IsAbs(raw) {
-		return "", fmt.Errorf("chemin absolu requis: %q", raw)
+		return "", i18n.Errorf("chemin absolu requis: %q", raw)
 	}
 	clean := filepath.Clean(raw)
 	if !withinBrowseBase(clean) {
-		return "", fmt.Errorf("chemin hors de %s refusé: %q", base, raw)
+		return "", i18n.Errorf("chemin hors de %s refusé: %q", base, raw)
 	}
 	real, err := filepath.EvalSymlinks(clean)
 	if err != nil {
-		return "", fmt.Errorf("répertoire introuvable: %q", raw)
+		return "", i18n.Errorf("répertoire introuvable: %q", raw)
 	}
 	if !withinBrowseBase(real) {
-		return "", fmt.Errorf("lien symbolique hors de %s refusé: %q", base, raw)
+		return "", i18n.Errorf("lien symbolique hors de %s refusé: %q", base, raw)
 	}
 	info, err := os.Stat(real)
 	if err != nil || !info.IsDir() {
-		return "", fmt.Errorf("répertoire introuvable: %q", raw)
+		return "", i18n.Errorf("répertoire introuvable: %q", raw)
 	}
 	return real, nil
 }
@@ -147,7 +147,7 @@ func browseDirectory(c *config.Config, raw string) (browseResponse, error) {
 	}
 	items, err := os.ReadDir(path)
 	if err != nil {
-		return browseResponse{}, fmt.Errorf("lecture de %s impossible: %w", path, err)
+		return browseResponse{}, i18n.Errorf("lecture de %s impossible: %w", path, err)
 	}
 	for _, item := range items {
 		if !item.IsDir() {

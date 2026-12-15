@@ -1,86 +1,86 @@
 {{define "pools.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Pools — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Pools — FreeBSDLeNAS"}}</title>{{template "storagecss"}}</head>
 <body>{{template "shell" .}}
-<h1>Pools</h1>
-<p><a href="/pools">↻ Rafraîchir</a> · <a href="/disks">Disques</a> · <a href="/storage/import">Import</a></p>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
-{{range .Pools}}{{if ne .Health "ONLINE"}}<p class="warn">Le pool {{.Name}} est en état {{.Health}} : consultez son statut ci-dessous.</p>{{end}}{{end}}
-{{range .Declared}}{{if not .Imported}}<p class="warn">Le pool déclaré {{.Name}} n'est pas importé. Vérifiez les disques ou importez-le.</p>{{end}}{{end}}
+<h1>{{t "Pools"}}</h1>
+<p><a href="/pools">{{t "↻ Rafraîchir"}}</a> · <a href="/disks">{{t "Disques"}}</a> · <a href="/storage/import">{{t "Import"}}</a></p>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
+{{range .Pools}}{{if ne .Health "ONLINE"}}<p class="warn">{{t "Le pool"}} {{.Name}} {{t "est en état"}} {{.Health}} {{t ": consultez son statut ci-dessous."}}</p>{{end}}{{end}}
+{{range .Declared}}{{if not .Imported}}<p class="warn">{{t "Le pool déclaré"}} {{.Name}} {{t "n'est pas importé. Vérifiez les disques ou importez-le."}}</p>{{end}}{{end}}
 <datalist id="disk-names">{{range .Disks}}<option value="{{.Name}}">{{end}}</datalist>
 <div class="card">
-<h3>Créer un pool</h3>
-<p class="muted">Un seul vdev par création. Seuls les disques <code>EMPTY</code> ou <code>EMPTY_ZFS_PARTITION</code> sont proposés.</p>
+<h3>{{t "Créer un pool"}}</h3>
+<p class="muted">{{t "Un seul vdev par création. Seuls les disques"}} <code>EMPTY</code> {{t "ou"}} <code>EMPTY_ZFS_PARTITION</code> {{t "sont proposés."}}</p>
 {{if .HasEmpty}}
 <form id="create-pool" method="post" action="/api/v1/storage/preview" class="formrow" onsubmit="document.getElementById('pool-disks').value=Array.from(document.querySelectorAll('[data-disk]:checked')).map(x=>x.dataset.disk).join(',')">
   <input type="hidden" name="kind" value="pool_create">
   <input type="hidden" name="disks" id="pool-disks">
-  <input name="name" placeholder="Nom du pool (ex. zdata)" required>
+  <input name="name" placeholder="{{t "Nom du pool (ex. zdata)"}}" required>
   <select name="vdev_type">
-    <option value="stripe">STRIPE (1+ disque)</option>
-    <option value="mirror">MIRROR (2+ disques)</option>
-    <option value="raidz">RAID-Z1 (3+ disques)</option>
-    <option value="raidz2">RAID-Z2 (4+ disques)</option>
-    <option value="raidz3">RAID-Z3 (5+ disques)</option>
+    <option value="stripe">{{t "STRIPE (1+ disque)"}}</option>
+    <option value="mirror">{{t "MIRROR (2+ disques)"}}</option>
+    <option value="raidz">{{t "RAID-Z1 (3+ disques)"}}</option>
+    <option value="raidz2">{{t "RAID-Z2 (4+ disques)"}}</option>
+    <option value="raidz3">{{t "RAID-Z3 (5+ disques)"}}</option>
   </select>
   <input name="mountpoint" placeholder="/mnt/zdata">
-  <button type="submit">Vérifier et confirmer…</button>
-  <span class="muted">cochez les disques <a href="/disks">ici</a></span>
+  <button type="submit">{{t "Vérifier et confirmer…"}}</button>
+  <span class="muted">{{t "cochez les disques"}} <a href="/disks">{{t "ici"}}</a></span>
 </form>
 <table>
-<tr><th>Utiliser</th><th>Disque</th><th>Taille</th><th>État</th></tr>
+<tr><th>{{t "Utiliser"}}</th><th>{{t "Disque"}}</th><th>{{t "Taille"}}</th><th>{{t "État"}}</th></tr>
 {{range .Disks}}{{if or (eq .State "EMPTY") (eq .State "EMPTY_ZFS_PARTITION")}}<tr>
-<td><input type="checkbox" data-disk="{{.Name}}"></td><td>{{.Name}}</td><td>{{.Mediasize}}</td><td>{{.State}}</td>
+<td><input type="checkbox" data-disk="{{.Name}}"></td><td>{{.Name}}</td><td>{{.Mediasize}}</td><td>{{t .State}}</td>
 </tr>{{end}}{{end}}</table>
-{{else}}<p class="warn">Aucun disque vide. Libérez un disque ou importez un pool existant.</p>{{end}}
+{{else}}<p class="warn">{{t "Aucun disque vide. Libérez un disque ou importez un pool existant."}}</p>{{end}}
 </div>
-<h2>Pools importés</h2>
-{{if not .Pools}}<p class="card">Aucun pool importé.</p>{{end}}
+<h2>{{t "Pools importés"}}</h2>
+{{if not .Pools}}<p class="card">{{t "Aucun pool importé."}}</p>{{end}}
 {{range .Pools}}
 <div class="card">
 <div class="card-head">
   <h3>{{.Name}}</h3>
   <span class="badge {{if eq .Health "ONLINE"}}ok{{else if eq .Health "DEGRADED"}}warn{{else}}err{{end}}">{{.Health}}</span>
-  <span class="muted">{{.Capacity}} utilisé · {{.Free}} libre · mountpoint {{.Mountpoint}}</span>
+  <span class="muted">{{.Capacity}} {{t "utilisé ·"}} {{.Free}} {{t "libre · mountpoint"}} {{.Mountpoint}}</span>
 </div>
 <span class="bar"><span {{if ge .CapacityPct 85}}class="hot"{{end}} style="width:{{.CapacityPct}}%"></span></span>
 <table class="kv">
-<tr><th>Taille</th><td>{{.Size}}</td><th>Alloué</th><td>{{.Allocated}}</td></tr>
-<tr><th>Datasets</th><td>{{len .Datasets}}</td><th>Snapshots</th><td>{{len .Snapshots}}</td></tr>
-<tr><th>Volumes</th><td>{{len .Volumes}}</td><th>Altroot</th><td>{{.Altroot}}</td></tr>
+<tr><th>{{t "Taille"}}</th><td>{{.Size}}</td><th>{{t "Alloué"}}</th><td>{{.Allocated}}</td></tr>
+<tr><th>{{t "Datasets"}}</th><td>{{len .Datasets}}</td><th>{{t "Snapshots"}}</th><td>{{len .Snapshots}}</td></tr>
+<tr><th>{{t "Volumes"}}</th><td>{{len .Volumes}}</td><th>{{t "Altroot"}}</th><td>{{.Altroot}}</td></tr>
 </table>
 <div class="actions">
-  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="scrub"><button type="submit">Lancer un scrub</button></form>
-  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="clear"><button type="submit">Clear erreurs</button></form>
-  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="online"><input name="device" list="disk-names" placeholder="disque" size="9"><button type="submit">Online</button></form>
+  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="scrub"><button type="submit">{{t "Lancer un scrub"}}</button></form>
+  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="clear"><button type="submit">{{t "Clear erreurs"}}</button></form>
+  <form class="inline" method="post" action="/api/v1/pools/{{.Name}}/tools"><input type="hidden" name="action" value="online"><input name="device" list="disk-names" placeholder="disque" size="9"><button type="submit">{{t "Online"}}</button></form>
 </div>
-<details><summary>zpool status</summary><pre>{{.Status}}</pre></details>
-<details><summary>Historique récent (80 dernières lignes)</summary><pre>{{if .History}}{{.History}}{{else}}—{{end}}</pre></details>
-<details><summary>Outils avancés (confirmation obligatoire)</summary>
+<details><summary>{{t "zpool status"}}</summary><pre>{{t .Status}}</pre></details>
+<details><summary>{{t "Historique récent (80 dernières lignes)"}}</summary><pre>{{if .History}}{{.History}}{{else}}—{{end}}</pre></details>
+<details><summary>{{t "Outils avancés (confirmation obligatoire)"}}</summary>
   <div class="actions">
     <form class="inline" method="post" action="/api/v1/storage/preview">
       <input type="hidden" name="kind" value="pool_tool"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="action" value="offline">
-      <input name="device" list="disk-names" placeholder="disque à mettre offline" size="16"><button type="submit">Offline…</button>
+      <input name="device" list="disk-names" placeholder="{{t "disque à mettre offline"}}" size="16"><button type="submit">{{t "Offline…"}}</button>
     </form>
     <form class="inline" method="post" action="/api/v1/storage/preview">
       <input type="hidden" name="kind" value="pool_tool"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="action" value="replace">
-      <input name="device" list="disk-names" placeholder="ancien disque" size="14"><input name="new_device" list="disk-names" placeholder="nouveau disque" size="14"><button type="submit">Remplacer…</button>
+      <input name="device" list="disk-names" placeholder="{{t "ancien disque"}}" size="14"><input name="new_device" list="disk-names" placeholder="{{t "nouveau disque"}}" size="14"><button type="submit">{{t "Remplacer…"}}</button>
     </form>
     <form class="inline" method="post" action="/api/v1/storage/preview">
       <input type="hidden" name="kind" value="pool_tool"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="action" value="add">
-      <input name="new_device" placeholder="disques séparés par des virgules" size="26"><button type="submit">Ajouter un vdev…</button>
+      <input name="new_device" placeholder="{{t "disques séparés par des virgules"}}" size="26"><button type="submit">{{t "Ajouter un vdev…"}}</button>
     </form>
     <form class="inline" method="post" action="/api/v1/storage/preview">
       <input type="hidden" name="kind" value="pool_tool"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="action" value="export">
-      <button type="submit">Exporter le pool…</button>
+      <button type="submit">{{t "Exporter le pool…"}}</button>
     </form>
   </div>
 </details>
 </div>
 {{end}}
-<h2>Pools déclarés dans la configuration</h2>
-<table><tr><th>Pool</th><th>Mountpoint</th><th>Datasets déclarés</th><th>État</th></tr>
+<h2>{{t "Pools déclarés dans la configuration"}}</h2>
+<table><tr><th>{{t "Pool"}}</th><th>{{t "Mountpoint"}}</th><th>{{t "Datasets déclarés"}}</th><th>{{t "État"}}</th></tr>
 {{range .Declared}}<tr><td>{{.Name}}</td><td>{{.Mountpoint}}</td><td>{{.Datasets}}</td>
-<td>{{if .Imported}}<span class="badge ok">importé</span>{{else}}<span class="badge warn">non importé</span>{{end}}</td></tr>{{end}}</table>
-{{if not .Declared}}<p class="muted">Aucun pool déclaré dans config.json.</p>{{end}}
-<p class="muted">Un pool déclaré est réimporté et ses datasets remontés à chaque boot. Un pool exporté reste déclaré : il revient au prochain démarrage.</p>
+<td>{{if .Imported}}<span class="badge ok">{{t "importé"}}</span>{{else}}<span class="badge warn">{{t "non importé"}}</span>{{end}}</td></tr>{{end}}</table>
+{{if not .Declared}}<p class="muted">{{t "Aucun pool déclaré dans config.json."}}</p>{{end}}
+<p class="muted">{{t "Un pool déclaré est réimporté et ses datasets remontés à chaque boot. Un pool exporté reste déclaré : il revient au prochain démarrage."}}</p>
 </body></html>{{end}}

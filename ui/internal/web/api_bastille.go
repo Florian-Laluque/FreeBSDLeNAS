@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"io"
 	"net/http"
 	"os/exec"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/bastille"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 var jailDatasetRelRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)*$`)
@@ -133,7 +133,7 @@ func reloadBastille(c *config.Config) error {
 		if !c.Jails.Enable {
 			return nil
 		}
-		return fmt.Errorf("service nas_bastille %s: %s: %w", action, strings.TrimSpace(string(out)), err)
+		return i18n.Errorf("service nas_bastille %s: %s: %w", action, strings.TrimSpace(string(out)), err)
 	}
 	return nil
 }
@@ -147,14 +147,14 @@ func commitBastille(cfgPath string, c *config.Config, restart bool) error {
 	}
 	if m, err := bastilleManager(c); err == nil {
 		if err := m.Sync(); err != nil {
-			return fmt.Errorf("configuration enregistrée, mais sync Bastille échoué: %w", err)
+			return i18n.Errorf("configuration enregistrée, mais sync Bastille échoué: %w", err)
 		}
 	} else if c.Jails.Enable {
 		return err
 	}
 	if restart {
 		if err := reloadBastille(c); err != nil {
-			return fmt.Errorf("configuration enregistrée, mais service Bastille non redémarré: %w", err)
+			return i18n.Errorf("configuration enregistrée, mais service Bastille non redémarré: %w", err)
 		}
 	}
 	return nil
@@ -185,7 +185,7 @@ func apiBastilleConfigGet(cfgPath string) http.HandlerFunc {
 func apiBastilleConfigPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/bastille", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/bastille", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -221,7 +221,7 @@ func apiBastilleNetworkGet(cfgPath string) http.HandlerFunc {
 func apiBastilleNetworkPut(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/bastille/network", fmt.Errorf("utiliser _method=PUT depuis un formulaire"))
+			apiFail(w, r, false, "/bastille/network", i18n.Errorf("utiliser _method=PUT depuis un formulaire"))
 			return
 		}
 		v, isJSON, err := apiValues(r)
@@ -262,7 +262,7 @@ func apiBastilleInit(cfgPath string) http.HandlerFunc {
 		}
 		rel = strings.Trim(rel, "/")
 		if !jailDatasetRelRE.MatchString(rel) || strings.Contains(rel, "..") {
-			apiFail(w, r, isJSON, "/bastille/setup", fmt.Errorf("nom de dataset invalide: %q", rel))
+			apiFail(w, r, isJSON, "/bastille/setup", i18n.Errorf("nom de dataset invalide: %q", rel))
 			return
 		}
 		idx := -1
@@ -273,7 +273,7 @@ func apiBastilleInit(cfgPath string) http.HandlerFunc {
 			}
 		}
 		if idx < 0 {
-			apiFail(w, r, isJSON, "/bastille/setup", fmt.Errorf("pool inconnu: %s", poolName))
+			apiFail(w, r, isJSON, "/bastille/setup", i18n.Errorf("pool inconnu: %s", poolName))
 			return
 		}
 		dataset := poolName + "/" + rel
@@ -282,7 +282,7 @@ func apiBastilleInit(cfgPath string) http.HandlerFunc {
 			mountpoint = "/mnt/" + dataset
 		}
 		if !strings.HasPrefix(mountpoint, "/mnt/") || strings.Contains(mountpoint, "..") {
-			apiFail(w, r, isJSON, "/bastille/setup", fmt.Errorf("mountpoint invalide: %q", mountpoint))
+			apiFail(w, r, isJSON, "/bastille/setup", i18n.Errorf("mountpoint invalide: %q", mountpoint))
 			return
 		}
 		exists := false
@@ -296,7 +296,7 @@ func apiBastilleInit(cfgPath string) http.HandlerFunc {
 		if !exists {
 			if _, err := exec.Command("zfs", "list", "-H", "-o", "name", dataset).CombinedOutput(); err != nil {
 				if out, err := exec.Command("zfs", "create", "-o", "mountpoint="+mountpoint, dataset).CombinedOutput(); err != nil {
-					apiFail(w, r, isJSON, "/bastille/setup", fmt.Errorf("zfs create %s: %s: %w", dataset, strings.TrimSpace(string(out)), err))
+					apiFail(w, r, isJSON, "/bastille/setup", i18n.Errorf("zfs create %s: %s: %w", dataset, strings.TrimSpace(string(out)), err))
 					return
 				}
 			}
@@ -305,7 +305,7 @@ func apiBastilleInit(cfgPath string) http.HandlerFunc {
 		// Le dataset doit être monté avant d'écrire la configuration Bastille.
 		if out, err := exec.Command("zfs", "mount", dataset).CombinedOutput(); err != nil &&
 			!strings.Contains(string(out), "already mounted") && !strings.Contains(string(out), "filesystem already") {
-			apiFail(w, r, isJSON, "/bastille/setup", fmt.Errorf("montage %s: %s: %w", dataset, strings.TrimSpace(string(out)), err))
+			apiFail(w, r, isJSON, "/bastille/setup", i18n.Errorf("montage %s: %s: %w", dataset, strings.TrimSpace(string(out)), err))
 			return
 		}
 		c.Storage.JailsDataset = dataset
@@ -344,7 +344,7 @@ func apiBastilleBootstrap(cfgPath string, jobs *jobManager) http.HandlerFunc {
 			release = c.Jails.Release
 		}
 		if release == "" {
-			apiFail(w, r, isJSON, "/bastille", fmt.Errorf("release requise"))
+			apiFail(w, r, isJSON, "/bastille", i18n.Errorf("release requise"))
 			return
 		}
 		m, err := bastilleManager(c)
@@ -357,7 +357,7 @@ func apiBastilleBootstrap(cfgPath string, jobs *jobManager) http.HandlerFunc {
 			return m.Bootstrap(release, pkgbase, out)
 		})
 		if id == "" {
-			apiFail(w, r, isJSON, "/bastille", fmt.Errorf("impossible de créer le job"))
+			apiFail(w, r, isJSON, "/bastille", i18n.Errorf("impossible de créer le job"))
 			return
 		}
 		if isJSON {
@@ -396,11 +396,11 @@ func apiBastilleReleaseDelete(cfgPath string) http.HandlerFunc {
 			name = strings.TrimSpace(v.Get("release"))
 		}
 		if name == "" {
-			apiFail(w, r, isJSON, "/bastille", fmt.Errorf("release requise"))
+			apiFail(w, r, isJSON, "/bastille", i18n.Errorf("release requise"))
 			return
 		}
 		if !v.Bool("confirm") || strings.TrimSpace(v.Get("confirmation")) != name {
-			apiFail(w, r, isJSON, "/bastille", fmt.Errorf("confirmation obligatoire: saisissez %s", name))
+			apiFail(w, r, isJSON, "/bastille", i18n.Errorf("confirmation obligatoire: saisissez %s", name))
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -414,7 +414,7 @@ func apiBastilleReleaseDelete(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if out, err := m.DestroyRelease(name); err != nil {
-			apiFail(w, r, isJSON, "/bastille", fmt.Errorf("%s: %w", out, err))
+			apiFail(w, r, isJSON, "/bastille", i18n.Errorf("%s: %w", out, err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/bastille", map[string]any{"deleted": name})
@@ -491,12 +491,12 @@ func apiBastilleJailCreate(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if entry.Name == "" || entry.Release == "" {
-			apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("nom et release requis"))
+			apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("nom et release requis"))
 			return
 		}
 		for _, existing := range c.Jails.Entries {
 			if strings.EqualFold(existing.Name, entry.Name) {
-				apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("jail déjà déclarée: %s", entry.Name))
+				apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("jail déjà déclarée: %s", entry.Name))
 				return
 			}
 		}
@@ -517,12 +517,12 @@ func apiBastilleJailCreate(cfgPath string) http.HandlerFunc {
 		}
 		c.Jails.Entries = append(c.Jails.Entries, entry)
 		if err := commitBastille(cfgPath, c, false); err != nil {
-			apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("jail créée mais configuration non enregistrée: %w", err))
+			apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("jail créée mais configuration non enregistrée: %w", err))
 			return
 		}
 		if entry.Template != "" {
 			if out, err := m.ApplyTemplate(entry.Name, entry.Template); err != nil {
-				apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("jail créée mais template échoué: %s: %w", out, err))
+				apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("jail créée mais template échoué: %s: %w", out, err))
 				return
 			}
 		}
@@ -541,7 +541,7 @@ func apiBastilleJailCreate(cfgPath string) http.HandlerFunc {
 				out, err = m.Start(entry.Name)
 			}
 			if err != nil {
-				apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("jail créée mais démarrage échoué: %s: %w", out, err))
+				apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("jail créée mais démarrage échoué: %s: %w", out, err))
 				return
 			}
 		} else {
@@ -586,7 +586,7 @@ func apiBastilleJailAction(cfgPath string) http.HandlerFunc {
 			out, err = m.Restart(name)
 		case "destroy":
 			if !v.Bool("confirm") || strings.TrimSpace(v.Get("confirmation")) != name {
-				apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("confirmation obligatoire: saisissez %s", name))
+				apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("confirmation obligatoire: saisissez %s", name))
 				return
 			}
 			out, err = m.Destroy(name)
@@ -599,11 +599,11 @@ func apiBastilleJailAction(cfgPath string) http.HandlerFunc {
 				}
 			}
 		default:
-			apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("action inconnue: %q", action))
+			apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("action inconnue: %q", action))
 			return
 		}
 		if err != nil {
-			apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("%s: %w", out, err))
+			apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("%s: %w", out, err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/bastille/jails", map[string]any{"output": out, "action": action})
@@ -633,7 +633,7 @@ func apiBastilleJobGet(jobs *jobManager) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		j, ok := jobs.Get(r.PathValue("id"))
 		if !ok {
-			jsonError(w, fmt.Errorf("job inconnu"), http.StatusNotFound)
+			jsonError(w, i18n.Errorf("job inconnu"), http.StatusNotFound)
 			return
 		}
 		writeJSON(w, j)
@@ -678,7 +678,7 @@ func apiBastilleJailMounts(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if r.Method == http.MethodPost && r.PostFormValue("_method") != "PUT" {
-			apiFail(w, r, false, "/bastille/jails", fmt.Errorf("utiliser _method=PUT"))
+			apiFail(w, r, false, "/bastille/jails", i18n.Errorf("utiliser _method=PUT"))
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -694,7 +694,7 @@ func apiBastilleJailMounts(cfgPath string) http.HandlerFunc {
 			}
 		}
 		if idx < 0 {
-			apiFail(w, r, isJSON, "/bastille/jails", fmt.Errorf("jail inconnue: %s", name))
+			apiFail(w, r, isJSON, "/bastille/jails", i18n.Errorf("jail inconnue: %s", name))
 			return
 		}
 		mounts, err := v.Mounts("mounts")

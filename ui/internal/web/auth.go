@@ -15,6 +15,7 @@ import (
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/auth"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 const (
@@ -47,7 +48,7 @@ func (s *sessionStore) purgeLocked(now time.Time) {
 func (s *sessionStore) Create() (string, time.Time, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
-		return "", time.Time{}, fmt.Errorf("jeton de session: %w", err)
+		return "", time.Time{}, i18n.Errorf("jeton de session: %w", err)
 	}
 	token := base64.RawURLEncoding.EncodeToString(buf)
 	s.mu.Lock()
@@ -232,6 +233,9 @@ func publicPath(path string) bool {
 		"/setup", "/api/v1/setup", "/favicon.ico":
 		return true
 	}
+	if strings.HasPrefix(path, "/lang/") {
+		return true
+	}
 	return false
 }
 
@@ -290,7 +294,7 @@ func requireAuth(sessions *sessionStore, cfgPath string, next http.Handler) http
 		}
 		if !configExists(cfgPath) {
 			if isAPIPath(r.URL.Path) {
-				jsonError(w, fmt.Errorf("configuration initiale requise"), http.StatusServiceUnavailable)
+				jsonError(w, i18n.Errorf("configuration initiale requise"), http.StatusServiceUnavailable)
 				return
 			}
 			http.Redirect(w, r, "/setup", http.StatusFound)
@@ -298,14 +302,14 @@ func requireAuth(sessions *sessionStore, cfgPath string, next http.Handler) http
 		}
 		if _, ok := sessions.Lookup(sessionToken(r)); !ok {
 			if isAPIPath(r.URL.Path) {
-				jsonError(w, fmt.Errorf("authentification requise"), http.StatusUnauthorized)
+				jsonError(w, i18n.Errorf("authentification requise"), http.StatusUnauthorized)
 				return
 			}
 			http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
 			return
 		}
 		if unsafeMethod(r.Method) && !sameOrigin(r) {
-			jsonError(w, fmt.Errorf("origine de la requête refusée"), http.StatusForbidden)
+			jsonError(w, i18n.Errorf("origine de la requête refusée"), http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -322,7 +326,7 @@ func loginPageHandler(cfgPath string, sessions *sessionStore) http.HandlerFunc {
 			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
-		render(w, "login.html", struct {
+		render(w, r, "login.html", struct {
 			Error string
 			Next  string
 		}{Next: safeNext(r.URL.Query().Get("next"))})
@@ -338,7 +342,7 @@ func loginSubmitHandler(cfgPath string, sessions *sessionStore, limiter *loginLi
 		next := safeNext(r.PostForm.Get("next"))
 		ip := clientIP(r)
 		fail := func(message string, code int) {
-			renderStatus(w, "login.html", struct {
+			renderStatus(w, r, "login.html", struct {
 				Error string
 				Next  string
 			}{Error: message, Next: next}, code)
@@ -384,12 +388,12 @@ func apiLoginHandler(cfgPath string, sessions *sessionStore, limiter *loginLimit
 		}
 		ip := clientIP(r)
 		if !limiter.Allow(ip) {
-			jsonError(w, fmt.Errorf("trop de tentatives, réessayez plus tard"), http.StatusTooManyRequests)
+			jsonError(w, i18n.Errorf("trop de tentatives, réessayez plus tard"), http.StatusTooManyRequests)
 			return
 		}
 		c, err := config.Load(cfgPath)
 		if errors.Is(err, os.ErrNotExist) {
-			jsonError(w, fmt.Errorf("configuration initiale requise"), http.StatusConflict)
+			jsonError(w, i18n.Errorf("configuration initiale requise"), http.StatusConflict)
 			return
 		}
 		if err != nil {
@@ -399,7 +403,7 @@ func apiLoginHandler(cfgPath string, sessions *sessionStore, limiter *loginLimit
 		password := v.Get("password")
 		if c.System.AdminPasswordHash == "" || !auth.Verify(c.System.AdminPasswordHash, password) {
 			limiter.Fail(ip)
-			jsonError(w, fmt.Errorf("identifiants invalides"), http.StatusUnauthorized)
+			jsonError(w, i18n.Errorf("identifiants invalides"), http.StatusUnauthorized)
 			return
 		}
 		limiter.Success(ip)
@@ -467,7 +471,7 @@ func apiPasswordHandler(cfgPath string, sessions *sessionStore, save func(string
 			return
 		}
 		if c.System.AdminPasswordHash == "" || !auth.Verify(c.System.AdminPasswordHash, v.Get("current")) {
-			apiFailStatus(w, r, isJSON, "/config", http.StatusForbidden, fmt.Errorf("mot de passe actuel incorrect"))
+			apiFailStatus(w, r, isJSON, "/config", http.StatusForbidden, i18n.Errorf("mot de passe actuel incorrect"))
 			return
 		}
 		next := v.Get("password")
@@ -475,11 +479,11 @@ func apiPasswordHandler(cfgPath string, sessions *sessionStore, save func(string
 			next = v.Get("new_password")
 		}
 		if len(next) < 8 {
-			apiFail(w, r, isJSON, "/config", fmt.Errorf("nouveau mot de passe trop court (8 caractères minimum)"))
+			apiFail(w, r, isJSON, "/config", i18n.Errorf("nouveau mot de passe trop court (8 caractères minimum)"))
 			return
 		}
 		if next != v.Get("confirm") {
-			apiFail(w, r, isJSON, "/config", fmt.Errorf("les mots de passe ne correspondent pas"))
+			apiFail(w, r, isJSON, "/config", i18n.Errorf("les mots de passe ne correspondent pas"))
 			return
 		}
 		hash, err := auth.Hash(next)
@@ -509,10 +513,14 @@ func apiPasswordHandler(cfgPath string, sessions *sessionStore, save func(string
 	}
 }
 
-func renderStatus(w http.ResponseWriter, name string, data any, code int) {
+func renderStatus(w http.ResponseWriter, r *http.Request, name string, data any, code int) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)
-	if err := tpl.ExecuteTemplate(w, name, data); err != nil {
+	t := templatesByLang[langFromRequest(r)]
+	if t == nil {
+		t = tpl
+	}
+	if err := t.ExecuteTemplate(w, name, data); err != nil {
 		fmt.Fprintf(os.Stderr, "template %s: %v\n", name, err)
 	}
 }

@@ -1,5 +1,5 @@
 {{define "login.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Connexion — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Connexion — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;background:#eee;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .card{background:#f4f4f4;border:1px solid #888;padding:24px;width:340px}
@@ -12,14 +12,15 @@ button{margin-top:14px;padding:7px 14px}
 </style></head>
 <body>
 <div class="card">
-<h1>FreeBSDLeNAS — Administration</h1>
-{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<h1>{{t "FreeBSDLeNAS — Administration"}}</h1>
+{{if .Error}}<p class="error">{{t .Error}}</p>{{end}}
 <form method="post" action="/login">
   <input type="hidden" name="next" value="{{.Next}}">
-  <label for="password">Mot de passe administrateur</label>
+  <label for="password">{{t "Mot de passe administrateur"}}</label>
   <input id="password" type="password" name="password" required autofocus autocomplete="current-password">
-  <button type="submit">Se connecter</button>
+  <button type="submit">{{t "Se connecter"}}</button>
 </form>
-<p class="muted">Connexion HTTPS avec certificat auto-signé. Les sessions expirent après 12 heures.</p>
+<p class="muted">{{t "Connexion HTTPS avec certificat auto-signé. Les sessions expirent après 12 heures."}}</p>
+<p class="muted"><a href="/lang/fr" onclick="document.cookie='nas_lang=fr;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">Français</a> · <a href="/lang/en" onclick="document.cookie='nas_lang=en;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">English</a></p>
 </div>
 </body></html>{{end}}

@@ -1,21 +1,21 @@
 {{define "disks.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Disques — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Disques — FreeBSDLeNAS"}}</title>{{template "storagecss"}}</head>
 <body>{{template "shell" .}}
-<h1>Disques</h1>
-<p><a href="/disks">↻ Rafraîchir</a> · <a href="/pools">Pools</a> · <a href="/storage/import">Import</a></p>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<h1>{{t "Disques"}}</h1>
+<p><a href="/disks">{{t "↻ Rafraîchir"}}</a> · <a href="/pools">{{t "Pools"}}</a> · <a href="/storage/import">{{t "Import"}}</a></p>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 <div class="stats">
-  <div class="stat"><b>{{.EmptyDisks}}</b>disque(s) disponible(s)</div>
-  <div class="stat"><b>{{.UsedDisks}}</b>disque(s) utilisé(s)</div>
-  <div class="stat"><b>{{.BootDisks}}</b>disque(s) de boot</div>
+  <div class="stat"><b>{{.EmptyDisks}}</b>{{t "disque(s) disponible(s)"}}</div>
+  <div class="stat"><b>{{.UsedDisks}}</b>{{t "disque(s) utilisé(s)"}}</div>
+  <div class="stat"><b>{{.BootDisks}}</b>{{t "disque(s) de boot"}}</div>
 </div>
 <table>
-<tr><th>Disque</th><th>Taille</th><th>Label GPT</th><th>État</th><th>Pool</th><th>Temp.</th><th>Santé SMART</th></tr>
+<tr><th>{{t "Disque"}}</th><th>{{t "Taille"}}</th><th>{{t "Label GPT"}}</th><th>{{t "État"}}</th><th>{{t "Pool"}}</th><th>Temp.</th><th>{{t "Santé SMART"}}</th></tr>
 {{range .Disks}}<tr>
 <td>{{.Name}}</td><td>{{.Mediasize}}</td>
 <td>{{if .Label}}{{.Label}}{{else}}—{{end}}</td>
-<td><span class="badge {{if or (eq .State "EMPTY") (eq .State "EMPTY_ZFS_PARTITION")}}ok{{else if eq .State "ZFS_MEMBER"}}info{{else if eq .State "IMPORTABLE_POOL"}}warn{{else if eq .State "BOOT"}}muted{{else}}err{{end}}">{{.State}}</span><br><small>{{.Reason}}</small></td>
-<td>{{if .UsedBy}}{{.UsedBy}}{{else}}libre{{end}}</td><td>{{.Temp}}</td><td>{{.Health}}</td>
+<td><span class="badge {{if or (eq .State "EMPTY") (eq .State "EMPTY_ZFS_PARTITION")}}ok{{else if eq .State "ZFS_MEMBER"}}info{{else if eq .State "IMPORTABLE_POOL"}}warn{{else if eq .State "BOOT"}}muted{{else}}err{{end}}">{{t .State}}</span><br><small>{{t .Reason}}</small></td>
+<td>{{if .UsedBy}}{{.UsedBy}}{{else}}{{t "libre"}}{{end}}</td><td>{{.Temp}}</td><td>{{.Health}}</td>
 </tr>{{end}}</table>
-{{if not .Disks}}<p class="muted">Aucun disque détecté.</p>{{end}}
+{{if not .Disks}}<p class="muted">{{t "Aucun disque détecté."}}</p>{{end}}
 </body></html>{{end}}

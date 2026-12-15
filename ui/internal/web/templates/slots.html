@@ -1,5 +1,5 @@
 {{define "slots.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Mises à jour A/B — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Mises à jour A/B — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -14,32 +14,32 @@ form.inline{display:inline-flex;gap:4px;align-items:center}
 code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head><body>
 {{template "shell" .}}
-<h1>Mises à jour A/B</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
-{{with .Error}}<p class="warn">Slots : {{.}}</p>{{end}}
-<p class="muted">Le slot actif est celui qui porte l'attribut GPT <code>bootme</code> (respecté par gptboot en BIOS et gptboot.efi en UEFI). La config (<code>nascfg</code>) est commune aux deux slots.</p>
+<h1>{{t "Mises à jour A/B"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
+{{with .Error}}<p class="warn">{{t "Slots :"}} {{t .}}</p>{{end}}
+<p class="muted">{{t "Le slot actif est celui qui porte l'attribut GPT"}} <code>bootme</code> {{t "(respecté par gptboot en BIOS et gptboot.efi en UEFI). La config ("}}<code>nascfg</code>{{t ") est commune aux deux slots."}}</p>
 
-<h2>Slots système</h2>
+<h2>{{t "Slots système"}}</h2>
 <table>
-<tr><th>Slot</th><th>Périphérique</th><th>Version</th><th>État</th><th>Action</th></tr>
+<tr><th>{{t "Slot"}}</th><th>{{t "Périphérique"}}</th><th>{{t "Version"}}</th><th>{{t "État"}}</th><th>{{t "Action"}}</th></tr>
 {{range .Slots}}<tr>
 <td>{{.Slot}}</td><td><code>{{.Device}}</code></td><td>{{if .Version}}{{.Version}}{{else}}—{{end}}</td>
-<td>{{if .Bootme}}<strong>actif (bootme)</strong>{{else}}inactif{{end}}</td>
+<td>{{if .Bootme}}<strong>{{t "actif (bootme)"}}</strong>{{else}}{{t "inactif"}}{{end}}</td>
 <td>
-{{if not .Bootme}}<form class="inline" method="post" action="/api/v1/system/slots/switch"><input type="hidden" name="slot" value="{{.Slot}}"><button type="submit">Démarrer sur {{.Slot}}</button></form>{{end}}
+{{if not .Bootme}}<form class="inline" method="post" action="/api/v1/system/slots/switch"><input type="hidden" name="slot" value="{{.Slot}}"><button type="submit">{{t "Démarrer sur"}} {{.Slot}}</button></form>{{end}}
 </td></tr>{{end}}
 </table>
-<form method="post" action="/api/v1/system/slots/rollback"><button type="submit">Rollback : basculer sur l'autre slot</button></form>
+<form method="post" action="/api/v1/system/slots/rollback"><button type="submit">{{t "Rollback : basculer sur l'autre slot"}}</button></form>
 
-<h2>Écrire une image d'update sur le slot inactif</h2>
+<h2>{{t "Écrire une image d'update sur le slot inactif"}}</h2>
 <div class="card">
 <form method="post" action="/api/v1/system/slots/update">
-<label>Image d'update sur le pool (<code>/mnt/…</code>, fichier <code>*-slot.ufs.gz</code>)
-  <input name="path" placeholder="/mnt/tank/data/FreeBSDLeNAS-15.2-RELEASE-1-amd64-pkgbase-slot.ufs.gz" required>
+<label>{{t "Image d'update sur le pool ("}}<code>/mnt/…</code>{{t ", fichier"}} <code>*-slot.ufs.gz</code>)
+  <input name="path" placeholder="{{t "/mnt/tank/data/FreeBSDLeNAS-15.2-RELEASE-1-amd64-pkgbase-slot.ufs.gz"}}" required>
 </label>
-<label><input type="checkbox" name="activate" value="1" checked> activer le nouveau slot après écriture (sinon bascule manuelle)</label>
-<button type="submit">Écrire sur le slot inactif</button>
+<label><input type="checkbox" name="activate" value="1" checked> {{t "activer le nouveau slot après écriture (sinon bascule manuelle)"}}</label>
+<button type="submit">{{t "Écrire sur le slot inactif"}}</button>
 </form>
-<p class="muted">L'image est vérifiée par sa somme SHA-256 (<code>fichier.gz.sha256</code>), écrite sur le slot inactif, montée en RO pour vérifier <code>VERSION</code>/<code>mfsroot.gz</code>/<code>mdlocal.uzip</code>/<code>boot</code>, puis <code>bootme</code> bascule si « activer » est coché. Le slot actif n'est jamais modifié ; rollback = rebasculer <code>bootme</code>.</p>
+<p class="muted">{{t "L'image est vérifiée par sa somme SHA-256 ("}}<code>fichier.gz.sha256</code>{{t "), écrite sur le slot inactif, montée en RO pour vérifier"}} <code>VERSION</code>/<code>mfsroot.gz</code>/<code>mdlocal.uzip</code>/<code>boot</code>{{t ", puis"}} <code>bootme</code> {{t "bascule si « activer » est coché. Le slot actif n'est jamais modifié ; rollback = rebasculer"}} <code>bootme</code>.</p>
 </div>
 </body></html>{{end}}

@@ -1,11 +1,11 @@
 package web
 
 import (
-	"fmt"
 	"os/exec"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 // reloadNFS applique immédiatement un changement d'export. mountd lit
@@ -32,9 +32,9 @@ func runNFSService(name, action string) error {
 	text := strings.TrimSpace(string(out))
 	if err != nil {
 		if text == "" {
-			return fmt.Errorf("service %s %s: %w", name, action, err)
+			return i18n.Errorf("service %s %s: %w", name, action, err)
 		}
-		return fmt.Errorf("service %s %s: %s: %w", name, action, text, err)
+		return i18n.Errorf("service %s %s: %s: %w", name, action, text, err)
 	}
 	return nil
 }

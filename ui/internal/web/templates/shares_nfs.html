@@ -1,5 +1,5 @@
 {{define "shares_nfs.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Exports NFS — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Exports NFS — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -14,27 +14,27 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/shares/smb">Configuration Samba</a> · <a href="/shares/smb/shares">Partages SMB</a> · <a href="/shares/nfs">Exports NFS</a></nav>
-<h1>Exports NFS</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
+<nav><a href="/shares/smb">{{t "Configuration Samba"}}</a> · <a href="/shares/smb/shares">{{t "Partages SMB"}}</a> · <a href="/shares/nfs">{{t "Exports NFS"}}</a></nav>
+<h1>{{t "Exports NFS"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
 
 <datalist id="nfs-paths">{{range .HostPaths}}<option value="{{.}}">{{end}}</datalist>
 
 <div class="card">
-<table><tr><th>Chemin</th><th>Clients</th><th>Options</th><th></th></tr>
+<table><tr><th>{{t "Chemin"}}</th><th>{{t "Clients"}}</th><th>{{t "Options"}}</th><th></th></tr>
 {{range .NFS.Exports}}
 <tr><td>{{.Path}}</td><td>{{.Clients}}</td><td>{{.Options}}</td>
-<td><form method="post" action="/api/v1/shares/nfs/{{.Path}}"><input type="hidden" name="_method" value="DELETE"><button>Supprimer</button></form></td></tr>
+<td><form method="post" action="/api/v1/shares/nfs/{{.Path}}"><input type="hidden" name="_method" value="DELETE"><button>{{t "Supprimer"}}</button></form></td></tr>
 {{end}}</table>
-{{if not .NFS.Exports}}<p class="muted">Aucun export NFS.</p>{{end}}
+{{if not .NFS.Exports}}<p class="muted">{{t "Aucun export NFS."}}</p>{{end}}
 <form method="post" action="/api/v1/shares/nfs" class="formrow">
   <input name="path" list="nfs-paths" placeholder="/mnt/zdata/public" required>
-  <button type="button" class="dirpick">Choisir…</button>
+  <button type="button" class="dirpick">{{t "Choisir…"}}</button>
   <input name="clients" placeholder="192.168.1.0/24">
   <input name="options" placeholder="rw">
-  <button>Ajouter un export</button>
+  <button>{{t "Ajouter un export"}}</button>
 </form>
-<p class="muted">NFSv3 : les exports sont générés dans <code>/etc/exports</code> et appliqués au prochain démarrage des services NFS.</p>
+<p class="muted">{{t "NFSv3 : les exports sont générés dans"}} <code>/etc/exports</code> {{t "et appliqués au prochain démarrage des services NFS."}}</p>
 </div>
 {{template "dirpicker" .}}
 </body></html>{{end}}

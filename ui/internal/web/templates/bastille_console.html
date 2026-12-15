@@ -1,5 +1,5 @@
 {{define "bastille_console.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Console {{.Name}} — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Console"}} {{.Name}} {{t "— FreeBSDLeNAS"}}</title>
 <link rel="stylesheet" href="/static/xterm/xterm.css">
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
@@ -16,13 +16,13 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head>
 <body>
 {{template "shell" .}}
-<h1>Console — {{.Name}}</h1>
-<p class="muted">Session root dans la jail, journalisée dans <code>/var/log/nas-console.log</code>. Fermer l'onglet termine la session. Durée maximale : 30 minutes.</p>
-{{if .Error}}<p class="warn">{{.Error}}</p>{{end}}
+<h1>{{t "Console —"}} {{.Name}}</h1>
+<p class="muted">{{t "Session root dans la jail, journalisée dans"}} <code>/var/log/nas-console.log</code>{{t ". Fermer l'onglet termine la session. Durée maximale : 30 minutes."}}</p>
+{{if .Error}}<p class="warn">{{t .Error}}</p>{{end}}
 <div class="toolbar">
-  <a href="/bastille/jails">← Retour aux jails</a>
-  <button type="button" id="reconnect">Reconnecter</button>
-  <span id="status" class="badge">connexion…</span>
+  <a href="/bastille/jails">{{t "← Retour aux jails"}}</a>
+  <button type="button" id="reconnect">{{t "Reconnecter"}}</button>
+  <span id="status" class="badge">{{t "connexion…"}}</span>
 </div>
 <div class="console-wrap"><div id="terminal"></div></div>
 <script src="/static/xterm/xterm.js"></script>
@@ -80,7 +80,7 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
       ws = new WebSocket(proto + '//' + location.host + j.data.websocket);
       ws.binaryType = 'arraybuffer';
       ws.onopen = function(){
-        setStatus('connecté', true);
+        setStatus('{{t "connecté"}}', true);
         fit.fit();
         sendResize();
         term.focus();
@@ -90,8 +90,8 @@ code{background:#fff;padding:1px 4px;border:1px solid #ddd}
         else term.write(new Uint8Array(ev.data));
       };
       ws.onclose = function(){
-        setStatus('session terminée', false);
-        term.write('\r\n\x1b[33m[session terminée]\x1b[0m\r\n');
+        setStatus('{{t "session terminée"}}', false);
+        term.write('\r\n\x1b[33m[{{t "session terminée"}}]\x1b[0m\r\n');
       };
       ws.onerror = function(){
         setStatus('erreur websocket', false);

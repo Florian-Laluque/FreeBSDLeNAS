@@ -1,13 +1,12 @@
 {{define "setup.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Configuration initiale — FreeBSDLeNAS</title></head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Configuration initiale — FreeBSDLeNAS"}}</title></head>
 <body>
-<h1>Premier démarrage</h1>
-<p>Aucune configuration trouvée. Le NAS fonctionne en DHCP avec uniquement SSH
-et l'interface d'administration actifs. Choisissez un mot de passe administrateur
-(8 caractères minimum) pour créer <code>/conf/config.json</code>.</p>
+<h1>{{t "Premier démarrage"}}</h1>
+<p>{{t "Aucune configuration trouvée. Le NAS fonctionne en DHCP avec uniquement SSH et l'interface d'administration actifs. Choisissez un mot de passe administrateur (8 caractères minimum) pour créer"}} <code>/conf/config.json</code>.</p>
 <form method="post" action="/api/v1/setup">
-  <p>Mot de passe : <input type="password" name="password" required minlength="8"></p>
-  <p>Confirmation : <input type="password" name="confirm" required minlength="8"></p>
-  <p><button type="submit">Enregistrer et redémarrer les services</button></p>
+  <p>{{t "Mot de passe :"}} <input type="password" name="password" required minlength="8"></p>
+  <p>{{t "Confirmation :"}} <input type="password" name="confirm" required minlength="8"></p>
+  <p><button type="submit">{{t "Enregistrer et redémarrer les services"}}</button></p>
 </form>
+<p><a href="/lang/fr" onclick="document.cookie='nas_lang=fr;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">Français</a> · <a href="/lang/en" onclick="document.cookie='nas_lang=en;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">English</a></p>
 </body></html>{{end}}

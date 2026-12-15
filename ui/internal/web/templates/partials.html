@@ -1,4 +1,4 @@
-{{define "logout"}}<form method="post" action="/logout" style="display:inline"><button type="submit">Déconnexion</button></form>{{end}}
+{{define "logout"}}<form method="post" action="/logout" style="display:inline"><button type="submit">{{t "Déconnexion"}}</button></form>{{end}}
 
 {{define "shell"}}
 <style>
@@ -40,51 +40,53 @@ body>nav{display:none!important}
 }
 </style>
 <aside class="sidebar">
-  <div class="brand"><span class="brand-mark">◈</span><span>FreeBSDLeNAS<small>NAS ADMIN</small></span></div>
+  <div class="brand"><span class="brand-mark">◈</span><span>{{t "FreeBSDLeNAS"}}<small>{{t "NAS ADMIN"}}</small></span></div>
   <nav class="menu">
-    <a href="/" data-path="/"><span class="ico">▦</span> Tableau de bord</a>
+    <a href="/" data-path="/"><span class="ico">▦</span> {{t "Tableau de bord"}}</a>
 
-    <div class="section">Opérations</div>
-    <a href="/shares/smb/shares" data-path="/shares/smb/shares"><span class="ico">▣</span> Partages SMB</a>
-    <a href="/shares/nfs" data-path="/shares/nfs"><span class="ico">▣</span> Exports NFS</a>
-    <a href="/shares/iscsi" data-path="/shares/iscsi"><span class="ico">▣</span> Cibles iSCSI</a>
-    <a href="/snapshots" data-path="/snapshots"><span class="ico">◷</span> Snapshots</a>
-    <a href="/bastille/jails" data-path="/bastille/jails"><span class="ico">▥</span> Jails</a>
-    <a href="/vms" data-path="/vms"><span class="ico">▥</span> VM bhyve</a>
+    <div class="section">{{t "Opérations"}}</div>
+    <a href="/shares/smb/shares" data-path="/shares/smb/shares"><span class="ico">▣</span> {{t "Partages SMB"}}</a>
+    <a href="/shares/nfs" data-path="/shares/nfs"><span class="ico">▣</span> {{t "Exports NFS"}}</a>
+    <a href="/shares/iscsi" data-path="/shares/iscsi"><span class="ico">▣</span> {{t "Cibles iSCSI"}}</a>
+    <a href="/snapshots" data-path="/snapshots"><span class="ico">◷</span> {{t "Snapshots"}}</a>
+    <a href="/bastille/jails" data-path="/bastille/jails"><span class="ico">▥</span> {{t "Jails"}}</a>
+    <a href="/vms" data-path="/vms"><span class="ico">▥</span> {{t "VM bhyve"}}</a>
 
-    <div class="section">Stockage</div>
-    <a href="/disks" data-path="/disks"><span class="ico">▤</span> Disques</a>
-    <a href="/pools" data-path="/pools"><span class="ico">▤</span> Pools</a>
-    <a href="/datasets" data-path="/datasets"><span class="ico">▤</span> Datasets</a>
-    <a href="/volumes" data-path="/volumes"><span class="ico">▤</span> Volumes</a>
-    <a href="/storage/import" data-path="/storage/import"><span class="ico">▤</span> Import / détection</a>
+    <div class="section">{{t "Stockage"}}</div>
+    <a href="/disks" data-path="/disks"><span class="ico">▤</span> {{t "Disques"}}</a>
+    <a href="/pools" data-path="/pools"><span class="ico">▤</span> {{t "Pools"}}</a>
+    <a href="/datasets" data-path="/datasets"><span class="ico">▤</span> {{t "Datasets"}}</a>
+    <a href="/volumes" data-path="/volumes"><span class="ico">▤</span> {{t "Volumes"}}</a>
+    <a href="/storage/import" data-path="/storage/import"><span class="ico">▤</span> {{t "Import / détection"}}</a>
 
     <details>
-      <summary><span class="ico">⚙</span> Administration</summary>
+      <summary><span class="ico">⚙</span> {{t "Administration"}}</summary>
       <div class="sub">
-        <a href="/network" data-path="/network">Réseau</a>
-        <a href="/accounts" data-path="/accounts">Comptes</a>
-        <a href="/system/cron" data-path="/system/cron">Tâches planifiées</a>
+        <a href="/network" data-path="/network">{{t "Réseau"}}</a>
+        <a href="/accounts" data-path="/accounts">{{t "Comptes"}}</a>
+        <a href="/system/cron" data-path="/system/cron">{{t "Tâches planifiées"}}</a>
         <a href="/system/smart" data-path="/system/smart">SMART</a>
-        <a href="/system/slots" data-path="/system/slots">Mises à jour A/B</a>
-        <a href="/shares/smb" data-path="/shares/smb">Configuration Samba</a>
-        <a href="/bastille/templates" data-path="/bastille/templates">Templates Bastille</a>
-        <a href="/bastille/setup" data-path="/bastille/setup">Assistant Bastille</a>
-        <a href="/bastille/network" data-path="/bastille/network">Réseau des jails</a>
-        <a href="/bastille/releases" data-path="/bastille/releases">Releases Bastille</a>
-        <a href="/bastille" data-path="/bastille">Configuration Bastille</a>
-        <a href="/config" data-path="/config">Configuration système</a>
-        <a href="/config/download">Télécharger la configuration</a>
+        <a href="/system/slots" data-path="/system/slots">{{t "Mises à jour A/B"}}</a>
+        <a href="/shares/smb" data-path="/shares/smb">{{t "Configuration Samba"}}</a>
+        <a href="/bastille/templates" data-path="/bastille/templates">{{t "Templates Bastille"}}</a>
+        <a href="/bastille/setup" data-path="/bastille/setup">{{t "Assistant Bastille"}}</a>
+        <a href="/bastille/network" data-path="/bastille/network">{{t "Réseau des jails"}}</a>
+        <a href="/bastille/releases" data-path="/bastille/releases">{{t "Releases Bastille"}}</a>
+        <a href="/bastille" data-path="/bastille">{{t "Configuration Bastille"}}</a>
+        <a href="/config" data-path="/config">{{t "Configuration système"}}</a>
+        <a href="/config/download">{{t "Télécharger la configuration"}}</a>
       </div>
     </details>
   </nav>
 </aside>
 <header class="topbar">
-  <button type="button" class="hamburger" id="nav-toggle-btn" aria-label="Menu">☰</button>
-  <div class="crumb"><span class="home">⌂</span><span id="crumb-title">Tableau de bord</span></div>
+  <button type="button" class="hamburger" id="nav-toggle-btn" aria-label="{{t "Menu"}}">☰</button>
+  <div class="crumb"><span class="home">⌂</span><span id="crumb-title">{{t "Tableau de bord"}}</span></div>
   <div class="top-right">
-    <span id="nas-host">FreeBSDLeNAS</span>
-    <a href="/config" title="Configuration">⚙</a>
+    <a href="/lang/fr" title="Français" style="font-size:12px!important;opacity:.9" onclick="document.cookie='nas_lang=fr;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">FR</a>
+    <a href="/lang/en" title="English" style="font-size:12px!important;opacity:.9" onclick="document.cookie='nas_lang=en;path=/;max-age=31536000;SameSite=Lax';location.reload();return false">EN</a>
+    <span id="nas-host">{{t "FreeBSDLeNAS"}}</span>
+    <a href="/config" title="{{t "Configuration"}}">⚙</a>
     {{template "logout"}}
   </div>
 </header>
@@ -123,13 +125,13 @@ body>nav{display:none!important}
 
 {{define "dirpicker"}}
 <dialog id="dir-picker">
-  <div class="dp-head"><strong>Choisir un répertoire</strong><button type="button" class="dp-x" id="dp-close" aria-label="Fermer">×</button></div>
+  <div class="dp-head"><strong>{{t "Choisir un répertoire"}}</strong><button type="button" class="dp-x" id="dp-close" aria-label="{{t "Fermer"}}">{{t "×"}}</button></div>
   <div class="dp-roots" id="dp-roots"></div>
   <div class="dp-path" id="dp-path">/mnt</div>
   <ul class="dp-list" id="dp-list"></ul>
   <div class="dp-actions">
-    <button type="button" class="dp-cancel" id="dp-cancel">Annuler</button>
-    <button type="button" class="dp-select" id="dp-select">Choisir ce répertoire</button>
+    <button type="button" class="dp-cancel" id="dp-cancel">{{t "Annuler"}}</button>
+    <button type="button" class="dp-select" id="dp-select">{{t "Choisir ce répertoire"}}</button>
   </div>
 </dialog>
 <style>
@@ -168,7 +170,7 @@ body>nav{display:none!important}
         return j;
       });
     }).then(render).catch(function(e){
-      pathEl.textContent='Erreur : '+e.message;
+      pathEl.textContent='{{t "Erreur : "}}'+e.message;
       listEl.textContent='';
       rootsEl.textContent='';
     });
@@ -198,7 +200,7 @@ body>nav{display:none!important}
     (d.entries||[]).forEach(function(e){ addDir(e.name+'/', e.path, ''); });
     if(!d.entries || !d.entries.length){
       var li=document.createElement('li');
-      li.className='dp-empty'; li.textContent='Aucun sous-répertoire.';
+      li.className='dp-empty'; li.textContent='{{t "Aucun sous-répertoire."}}';
       listEl.appendChild(li);
     }
   }

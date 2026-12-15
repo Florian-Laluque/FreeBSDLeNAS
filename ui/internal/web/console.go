@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -21,6 +20,7 @@ import (
 	"github.com/creack/pty"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/bastille"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 const consoleTicketTTL = 30 * time.Second
@@ -74,14 +74,14 @@ func (s *consoleTicketStore) Consume(token, session, jail, remote string) error 
 	defer s.mu.Unlock()
 	t, ok := s.m[token]
 	if !ok {
-		return fmt.Errorf("ticket inconnu ou déjà utilisé")
+		return i18n.Errorf("ticket inconnu ou déjà utilisé")
 	}
 	if time.Now().After(t.Expires) {
 		delete(s.m, token)
-		return fmt.Errorf("ticket expiré")
+		return i18n.Errorf("ticket expiré")
 	}
 	if t.Session != session || t.Jail != jail || t.Remote != remote {
-		return fmt.Errorf("ticket invalide pour cette session, cette jail ou cette IP")
+		return i18n.Errorf("ticket invalide pour cette session, cette jail ou cette IP")
 	}
 	delete(s.m, token)
 	return nil
@@ -170,12 +170,12 @@ func apiConsoleTicket(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if !v.Bool("confirm") {
-			jsonError(w, fmt.Errorf("confirmation requise pour ouvrir une console"), http.StatusBadRequest)
+			jsonError(w, i18n.Errorf("confirmation requise pour ouvrir une console"), http.StatusBadRequest)
 			return
 		}
 		name := r.PathValue("name")
 		if !jailTargetRE.MatchString(name) {
-			jsonError(w, fmt.Errorf("nom de jail invalide: %q", name), http.StatusBadRequest)
+			jsonError(w, i18n.Errorf("nom de jail invalide: %q", name), http.StatusBadRequest)
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -194,22 +194,22 @@ func apiConsoleTicket(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if !found {
-			jsonError(w, fmt.Errorf("jail inconnue: %s", name), http.StatusNotFound)
+			jsonError(w, i18n.Errorf("jail inconnue: %s", name), http.StatusNotFound)
 			return
 		}
 		if !jailRunning(j.State) {
-			jsonError(w, fmt.Errorf("la jail %s n'est pas démarrée", name), http.StatusConflict)
+			jsonError(w, i18n.Errorf("la jail %s n'est pas démarrée", name), http.StatusConflict)
 			return
 		}
 		sess := sessionToken(r)
 		remote := remoteHost(r)
 		ticket, expires := consoleTickets.Issue(sess, name, remote)
 		if ticket == "" {
-			jsonError(w, fmt.Errorf("impossible de générer le ticket console"), http.StatusInternalServerError)
+			jsonError(w, i18n.Errorf("impossible de générer le ticket console"), http.StatusInternalServerError)
 			return
 		}
 		if err := consoleAudit.Record("ticket", name, remote, sessionHash(sess), nil); err != nil {
-			jsonError(w, fmt.Errorf("audit console indisponible: %w", err), http.StatusInternalServerError)
+			jsonError(w, i18n.Errorf("audit console indisponible: %w", err), http.StatusInternalServerError)
 			return
 		}
 		ws := "/api/v1/bastille/jails/" + url.PathEscape(name) + "/console?ticket=" + url.QueryEscape(ticket)
@@ -228,13 +228,13 @@ func consoleWSHandler(cfgPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
 		if !jailTargetRE.MatchString(name) {
-			jsonError(w, fmt.Errorf("nom de jail invalide: %q", name), http.StatusBadRequest)
+			jsonError(w, i18n.Errorf("nom de jail invalide: %q", name), http.StatusBadRequest)
 			return
 		}
 		// Le handshake WebSocket est un GET : le middleware ne vérifie pas
 		// Origin pour les méthodes sûres. On le fait ici explicitement.
 		if !sameOrigin(r) {
-			jsonError(w, fmt.Errorf("origine de la requête refusée"), http.StatusForbidden)
+			jsonError(w, i18n.Errorf("origine de la requête refusée"), http.StatusForbidden)
 			return
 		}
 		sess := sessionToken(r)
@@ -260,7 +260,7 @@ func consoleWSHandler(cfgPath string) http.HandlerFunc {
 			return
 		}
 		if !found || !jailRunning(j.State) {
-			jsonError(w, fmt.Errorf("jail %s non démarrée ou inconnue", name), http.StatusConflict)
+			jsonError(w, i18n.Errorf("jail %s non démarrée ou inconnue", name), http.StatusConflict)
 			return
 		}
 		cmd, err := m.ConsoleCommand(name)
@@ -271,7 +271,7 @@ func consoleWSHandler(cfgPath string) http.HandlerFunc {
 		ptmx, err := pty.Start(cmd)
 		if err != nil {
 			_ = consoleAudit.Record("error", name, remote, sessionHash(sess), err)
-			jsonError(w, fmt.Errorf("démarrage de la console: %w", err), http.StatusInternalServerError)
+			jsonError(w, i18n.Errorf("démarrage de la console: %w", err), http.StatusInternalServerError)
 			return
 		}
 		defer ptmx.Close()
@@ -280,7 +280,7 @@ func consoleWSHandler(cfgPath string) http.HandlerFunc {
 		case consoleSlots <- struct{}{}:
 		default:
 			killCommand(cmd)
-			jsonError(w, fmt.Errorf("trop de consoles ouvertes (%d max)", consoleMaxSessions), http.StatusTooManyRequests)
+			jsonError(w, i18n.Errorf("trop de consoles ouvertes (%d max)", consoleMaxSessions), http.StatusTooManyRequests)
 			return
 		}
 		defer func() { <-consoleSlots }()

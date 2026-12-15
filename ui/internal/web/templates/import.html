@@ -1,17 +1,17 @@
 {{define "import.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Import de pool — FreeBSDLeNAS</title>{{template "storagecss"}}</head>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Import de pool — FreeBSDLeNAS"}}</title>{{template "storagecss"}}</head>
 <body>{{template "shell" .}}
-<h1>Importer un pool existant</h1>
-<p><a href="/storage/import">↻ Rafraîchir</a> · <a href="/disks">Disques</a> · <a href="/pools">Pools</a></p>
+<h1>{{t "Importer un pool existant"}}</h1>
+<p><a href="/storage/import">{{t "↻ Rafraîchir"}}</a> · <a href="/disks">{{t "Disques"}}</a> · <a href="/pools">{{t "Pools"}}</a></p>
 {{if .Importable}}
-<h2>Pools détectés</h2>
-<table><tr><th>Pool détecté</th><th>État</th><th>Action</th></tr>
-{{range .Importable}}<tr><td>{{.Name}}</td><td>{{.State}}</td><td>
-  <form class="inline" method="post" action="/api/v1/pools/import"><input type="hidden" name="pool" value="{{.Name}}"><input name="new_name" placeholder="renommer (optionnel)" size="14"><button type="submit">Importer</button></form>
-  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="pool_import_force"><input type="hidden" name="name" value="{{.Name}}"><input name="new_name" placeholder="renommer (optionnel)" size="14"><button type="submit">Import forcé…</button></form>
+<h2>{{t "Pools détectés"}}</h2>
+<table><tr><th>{{t "Pool détecté"}}</th><th>{{t "État"}}</th><th>{{t "Action"}}</th></tr>
+{{range .Importable}}<tr><td>{{.Name}}</td><td>{{t .State}}</td><td>
+  <form class="inline" method="post" action="/api/v1/pools/import"><input type="hidden" name="pool" value="{{.Name}}"><input name="new_name" placeholder="{{t "renommer (optionnel)"}}" size="14"><button type="submit">{{t "Importer"}}</button></form>
+  <form class="inline" method="post" action="/api/v1/storage/preview"><input type="hidden" name="kind" value="pool_import_force"><input type="hidden" name="name" value="{{.Name}}"><input name="new_name" placeholder="{{t "renommer (optionnel)"}}" size="14"><button type="submit">{{t "Import forcé…"}}</button></form>
 </td></tr>{{end}}</table>
-<p class="muted">L'import normal n'efface rien. L'import forcé est une opération distincte avec confirmation.</p>
-{{else}}<p class="muted">Aucun pool exporté détecté.</p>{{end}}
-{{if .Imported}}<p>Pools déjà importés :
+<p class="muted">{{t "L'import normal n'efface rien. L'import forcé est une opération distincte avec confirmation."}}</p>
+{{else}}<p class="muted">{{t "Aucun pool exporté détecté."}}</p>{{end}}
+{{if .Imported}}<p>{{t "Pools déjà importés :"}}
 {{range .Imported}}<span class="badge info">{{.Name}}</span> {{end}}</p>{{end}}
 </body></html>{{end}}

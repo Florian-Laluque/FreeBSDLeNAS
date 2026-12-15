@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/zfs"
 )
 
@@ -59,14 +60,14 @@ func (a *auditLogger) Record(event auditEvent) error {
 	event.Time = time.Now().UTC().Format(time.RFC3339Nano)
 	f, err := os.OpenFile(a.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
-		return fmt.Errorf("ouverture du journal d'audit: %w", err)
+		return i18n.Errorf("ouverture du journal d'audit: %w", err)
 	}
 	defer f.Close()
 	if err := json.NewEncoder(f).Encode(event); err != nil {
-		return fmt.Errorf("écriture du journal d'audit: %w", err)
+		return i18n.Errorf("écriture du journal d'audit: %w", err)
 	}
 	if err := f.Sync(); err != nil {
-		return fmt.Errorf("sync du journal d'audit: %w", err)
+		return i18n.Errorf("sync du journal d'audit: %w", err)
 	}
 	return nil
 }
@@ -103,7 +104,7 @@ func (g *storageGuard) buildPlan(kind string, v values, pool string, c *config.C
 		if c != nil {
 			for _, target := range c.Services.ISCSI.Targets {
 				if target.Zvol == name {
-					return zfs.Plan{}, fmt.Errorf("volume utilisé par une cible iSCSI: %s", name)
+					return zfs.Plan{}, i18n.Errorf("volume utilisé par une cible iSCSI: %s", name)
 				}
 			}
 		}
@@ -115,7 +116,7 @@ func (g *storageGuard) buildPlan(kind string, v values, pool string, c *config.C
 	case "pool_import_force":
 		return zfs.PlanPoolImportForce(v.Get("name"), v.Get("new_name"))
 	default:
-		return zfs.Plan{}, fmt.Errorf("opération inconnue: %q", kind)
+		return zfs.Plan{}, i18n.Errorf("opération inconnue: %q", kind)
 	}
 }
 
@@ -138,7 +139,7 @@ func (g *storageGuard) preview(w http.ResponseWriter, r *http.Request) {
 	}
 	token, expires := g.confirmations.Issue(plan)
 	if token == "" {
-		apiFail(w, r, isJSON, "/storage", fmt.Errorf("impossible de générer le jeton de confirmation"))
+		apiFail(w, r, isJSON, "/storage", i18n.Errorf("impossible de générer le jeton de confirmation"))
 		return
 	}
 	_ = g.audit.Record(auditEvent{
@@ -156,7 +157,7 @@ func (g *storageGuard) preview(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	render(w, "confirm.html", struct {
+	render(w, r, "confirm.html", struct {
 		Plan         zfs.Plan
 		Token        string
 		Expires      time.Time
@@ -184,34 +185,34 @@ func (g *storageGuard) deny(r *http.Request, kind, target, token string, err err
 
 func (g *storageGuard) executeExpected(w http.ResponseWriter, r *http.Request, v values, token, kind, target string, isJSON bool) error {
 	if token == "" {
-		return g.deny(r, kind, target, "", fmt.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
+		return g.deny(r, kind, target, "", i18n.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
 	}
 	stored, ok := g.confirmations.Peek(token)
 	if !ok {
-		return g.deny(r, kind, target, token, fmt.Errorf("%w : jeton inconnu, expiré ou déjà utilisé", errConfirmationRequired))
+		return g.deny(r, kind, target, token, i18n.Errorf("%w : jeton inconnu, expiré ou déjà utilisé", errConfirmationRequired))
 	}
 	if kind != "" && stored.Kind != kind {
-		return g.deny(r, kind, target, token, fmt.Errorf("jeton prévu pour %s, pas pour %s", stored.Kind, kind))
+		return g.deny(r, kind, target, token, i18n.Errorf("jeton prévu pour %s, pas pour %s", stored.Kind, kind))
 	}
 	if target != "" && stored.Target != target {
-		return g.deny(r, kind, target, token, fmt.Errorf("jeton prévu pour %s, pas pour %s", stored.Target, target))
+		return g.deny(r, kind, target, token, i18n.Errorf("jeton prévu pour %s, pas pour %s", stored.Target, target))
 	}
 	return g.executeToken(w, r, v, token, isJSON)
 }
 
 func (g *storageGuard) executeToken(w http.ResponseWriter, r *http.Request, v values, token string, isJSON bool) error {
 	if token == "" {
-		return g.deny(r, "", "", "", fmt.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
+		return g.deny(r, "", "", "", i18n.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
 	}
 	stored, ok := g.confirmations.Peek(token)
 	if !ok {
-		return g.deny(r, "", "", token, fmt.Errorf("%w : jeton inconnu, expiré ou déjà utilisé", errConfirmationRequired))
+		return g.deny(r, "", "", token, i18n.Errorf("%w : jeton inconnu, expiré ou déjà utilisé", errConfirmationRequired))
 	}
 	if !v.Bool("confirm") {
-		return g.deny(r, stored.Kind, stored.Target, token, fmt.Errorf("case de confirmation obligatoire"))
+		return g.deny(r, stored.Kind, stored.Target, token, i18n.Errorf("case de confirmation obligatoire"))
 	}
 	if v.Get("confirmation") != stored.Target {
-		return g.deny(r, stored.Kind, stored.Target, token, fmt.Errorf("saisissez exactement le nom de la cible pour confirmer: %s", stored.Target))
+		return g.deny(r, stored.Kind, stored.Target, token, i18n.Errorf("saisissez exactement le nom de la cible pour confirmer: %s", stored.Target))
 	}
 	c, err := loadConfig(g.cfgPath)
 	if err != nil {
@@ -226,7 +227,7 @@ func (g *storageGuard) executeToken(w http.ResponseWriter, r *http.Request, v va
 		TokenHash: tokenHash(token), Confirmation: v.Get("confirmation"), Command: stored.Command, Disks: stored.Disks,
 	}
 	if err := g.audit.Record(started); err != nil {
-		return fmt.Errorf("audit obligatoire avant écriture: %w", err)
+		return i18n.Errorf("audit obligatoire avant écriture: %w", err)
 	}
 	if err := g.confirmations.Consume(token, rebuilt); err != nil {
 		_ = g.audit.Record(auditEvent{Event: "execute_denied", Remote: r.RemoteAddr, Kind: stored.Kind, Target: stored.Target, TokenHash: tokenHash(token), Error: err.Error()})
@@ -235,15 +236,15 @@ func (g *storageGuard) executeToken(w http.ResponseWriter, r *http.Request, v va
 	out, execErr := zfs.ExecutePlan(rebuilt)
 	if execErr != nil {
 		_ = g.audit.Record(auditEvent{Event: "execute_failed", Remote: r.RemoteAddr, Kind: stored.Kind, Target: stored.Target, TokenHash: tokenHash(token), Error: execErr.Error()})
-		return fmt.Errorf("%s: %w", out, execErr)
+		return i18n.Errorf("%s: %w", out, execErr)
 	}
 
 	if err := g.persistPlan(c, rebuilt); err != nil {
 		_ = g.audit.Record(auditEvent{Event: "config_save_failed", Remote: r.RemoteAddr, Kind: stored.Kind, Target: stored.Target, TokenHash: tokenHash(token), Error: err.Error()})
-		return fmt.Errorf("opération ZFS réussie mais configuration non persistée: %w", err)
+		return i18n.Errorf("opération ZFS réussie mais configuration non persistée: %w", err)
 	}
 	if err := g.audit.Record(auditEvent{Event: "execute_succeeded", Remote: r.RemoteAddr, Kind: stored.Kind, Target: stored.Target, TokenHash: tokenHash(token)}); err != nil {
-		return fmt.Errorf("opération réussie mais audit final en échec: %w", err)
+		return i18n.Errorf("opération réussie mais audit final en échec: %w", err)
 	}
 	apiWrite(w, r, isJSON, "/storage", map[string]any{"output": out, "target": stored.Target})
 	return nil
@@ -254,7 +255,7 @@ func (g *storageGuard) persistPlan(c *config.Config, plan zfs.Plan) error {
 	case "pool_create":
 		name := plan.Target
 		if poolIndex(c, name) >= 0 {
-			return fmt.Errorf("pool déjà déclaré: %s", name)
+			return i18n.Errorf("pool déjà déclaré: %s", name)
 		}
 		vdevs, _ := plan.Request["vdevs"].([]config.Vdev)
 		c.Storage.Pools = append(c.Storage.Pools, config.Pool{

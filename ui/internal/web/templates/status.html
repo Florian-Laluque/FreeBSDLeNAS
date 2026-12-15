@@ -1,13 +1,13 @@
 {{define "status.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>État — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "État — FreeBSDLeNAS"}}</title>
 <script src="https://unpkg.com/htmx.org@2.0.4"></script></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/">État</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
-<h1>État système</h1>
-<p>Hôte : <strong>{{.Hostname}}</strong> — pool : <strong>{{.Pool}}</strong> — jails : <strong>{{.Jails}}</strong></p>
-<h2>Services</h2>
-<table border="1"><tr><th>Service</th><th>État</th></tr>
-{{range .Services}}<tr><td>{{.Name}}</td><td>{{.State}}</td></tr>{{end}}
+<nav><a href="/">{{t "État"}}</a> · <a href="/pools">{{t "Stockage"}}</a> · <a href="/shares/smb/shares">{{t "Partages"}}</a> · <a href="/network">{{t "Réseau"}}</a> · <a href="/bastille">{{t "Bastille"}}</a> · <a href="/config">{{t "Configuration"}}</a> · {{template "logout"}}</nav>
+<h1>{{t "État système"}}</h1>
+<p>{{t "Hôte :"}} <strong>{{.Hostname}}</strong> {{t "— pool :"}} <strong>{{.Pool}}</strong> {{t "— jails :"}} <strong>{{.Jails}}</strong></p>
+<h2>{{t "Services"}}</h2>
+<table border="1"><tr><th>{{t "Service"}}</th><th>{{t "État"}}</th></tr>
+{{range .Services}}<tr><td>{{.Name}}</td><td>{{t .State}}</td></tr>{{end}}
 </table>
 </body></html>{{end}}

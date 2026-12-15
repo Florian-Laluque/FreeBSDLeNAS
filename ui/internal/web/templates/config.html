@@ -1,23 +1,23 @@
 {{define "config.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Configuration — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Configuration — FreeBSDLeNAS"}}</title>
 <script src="https://unpkg.com/htmx.org@2.0.4"></script></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/">État</a> · <a href="/pools">Stockage</a> · <a href="/shares/smb/shares">Partages</a> · <a href="/network">Réseau</a> · <a href="/bastille">Bastille</a> · <a href="/config">Configuration</a> · {{template "logout"}}</nav>
-<h1>Configuration</h1>
+<nav><a href="/">{{t "État"}}</a> · <a href="/pools">{{t "Stockage"}}</a> · <a href="/shares/smb/shares">{{t "Partages"}}</a> · <a href="/network">{{t "Réseau"}}</a> · <a href="/bastille">{{t "Bastille"}}</a> · <a href="/config">{{t "Configuration"}}</a> · {{template "logout"}}</nav>
+<h1>{{t "Configuration"}}</h1>
 <form hx-post="/api/v1/config" hx-trigger="submit">
   <input type="hidden" name="_method" value="PUT">
   <textarea name="config" rows="28" cols="100">{{.Content}}</textarea>
-  <p><button type="submit">Appliquer</button></p>
+  <p><button type="submit">{{t "Appliquer"}}</button></p>
 </form>
-<button hx-post="/config/revert" hx-confirm="Revenir à la configuration précédente ?">Revert</button>
-<a href="/config/download">Download configuration</a>
+<button hx-post="/config/revert" hx-confirm="Revenir à la configuration précédente ?">{{t "Revert"}}</button>
+<a href="/config/download">{{t "Download configuration"}}</a>
 
-<h2>Mot de passe administrateur</h2>
+<h2>{{t "Mot de passe administrateur"}}</h2>
 <form method="post" action="/api/v1/password">
-  <p><input type="password" name="current" placeholder="mot de passe actuel" required autocomplete="current-password"></p>
-  <p><input type="password" name="password" placeholder="nouveau mot de passe (8 caractères min.)" required minlength="8" autocomplete="new-password"></p>
-  <p><input type="password" name="confirm" placeholder="confirmer le nouveau mot de passe" required minlength="8" autocomplete="new-password"></p>
-  <p><button type="submit">Changer le mot de passe</button></p>
+  <p><input type="password" name="current" placeholder="{{t "mot de passe actuel"}}" required autocomplete="current-password"></p>
+  <p><input type="password" name="password" placeholder="{{t "nouveau mot de passe (8 caractères min.)"}}" required minlength="8" autocomplete="new-password"></p>
+  <p><input type="password" name="confirm" placeholder="{{t "confirmer le nouveau mot de passe"}}" required minlength="8" autocomplete="new-password"></p>
+  <p><button type="submit">{{t "Changer le mot de passe"}}</button></p>
 </form>
 </body></html>{{end}}

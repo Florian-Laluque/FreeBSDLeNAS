@@ -2,13 +2,13 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/zfs"
 )
 
@@ -28,23 +28,23 @@ func validateProperty(property, value string) error {
 	switch property {
 	case "compression":
 		if !validCompression(value) {
-			return fmt.Errorf("compression invalide: %q", value)
+			return i18n.Errorf("compression invalide: %q", value)
 		}
 	case "quota":
 		if !validSize(value) {
-			return fmt.Errorf("quota invalide: %q (ex. 100G ou none)", value)
+			return i18n.Errorf("quota invalide: %q (ex. 100G ou none)", value)
 		}
 	case "readonly", "atime":
 		if value != "on" && value != "off" {
-			return fmt.Errorf("%s attend on ou off", property)
+			return i18n.Errorf("%s attend on ou off", property)
 		}
 	case "mountpoint":
 		if value != "none" && value != "legacy" &&
 			(!strings.HasPrefix(value, "/mnt/") || strings.Contains(value, "..")) {
-			return fmt.Errorf("mountpoint invalide: %q (attendu /mnt/..., none ou legacy)", value)
+			return i18n.Errorf("mountpoint invalide: %q (attendu /mnt/..., none ou legacy)", value)
 		}
 	default:
-		return fmt.Errorf("propriété non autorisée: %q", property)
+		return i18n.Errorf("propriété non autorisée: %q", property)
 	}
 	return nil
 }
@@ -103,7 +103,7 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			return
 		}
 		apiFail(w, r, isJSON, "/storage",
-			fmt.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
+			i18n.Errorf("%w : obtenez un jeton via /api/v1/storage/preview", errConfirmationRequired))
 	})
 
 	mux.HandleFunc("POST /api/v1/pools/import", func(w http.ResponseWriter, r *http.Request) {
@@ -124,7 +124,7 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 				return
 			}
 			apiFail(w, r, isJSON, "/storage",
-				fmt.Errorf("%w : import -f via /api/v1/storage/preview", errConfirmationRequired))
+				i18n.Errorf("%w : import -f via /api/v1/storage/preview", errConfirmationRequired))
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -167,12 +167,12 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		if destructiveTools[action] {
 			apiFail(w, r, isJSON, "/storage",
-				fmt.Errorf("%w : action %s via /api/v1/storage/preview", errConfirmationRequired, action))
+				i18n.Errorf("%w : action %s via /api/v1/storage/preview", errConfirmationRequired, action))
 			return
 		}
 		out, err := zfs.Tool(name, action, v.Get("device"), v.Get("new_device"), false)
 		if err != nil {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("%s: %w", out, err))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("%s: %w", out, err))
 			return
 		}
 		apiWrite(w, r, isJSON, "/storage", map[string]any{"output": out})
@@ -202,25 +202,25 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			name = pool + "/" + name
 		}
 		if !datasetNameRE.MatchString(name) {
-			return fmt.Errorf("nom de dataset invalide: %q", name)
+			return i18n.Errorf("nom de dataset invalide: %q", name)
 		}
 		mp := strings.TrimSpace(v.Get("mountpoint"))
 		if mp == "" {
 			mp = "/mnt/" + name
 		}
 		if !strings.HasPrefix(mp, "/mnt/") || strings.Contains(mp, "..") {
-			return fmt.Errorf("mountpoint invalide: %q (attendu /mnt/...)", mp)
+			return i18n.Errorf("mountpoint invalide: %q (attendu /mnt/...)", mp)
 		}
 		compression := strings.TrimSpace(v.Get("compression"))
 		if compression == "" {
 			compression = "lz4"
 		}
 		if !validCompression(compression) {
-			return fmt.Errorf("compression invalide: %q", compression)
+			return i18n.Errorf("compression invalide: %q", compression)
 		}
 		quota := strings.TrimSpace(v.Get("quota"))
 		if quota != "" && !validSize(quota) {
-			return fmt.Errorf("quota invalide: %q (ex. 100G)", quota)
+			return i18n.Errorf("quota invalide: %q (ex. 100G)", quota)
 		}
 		if err := zfs.CreateDataset(name, mp, compression, quota, v.Bool("readonly")); err != nil {
 			return err
@@ -250,7 +250,7 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			return
 		}
 		if v.Get("_method") != "DELETE" {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("utiliser _method=DELETE depuis un formulaire"))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("utiliser _method=DELETE depuis un formulaire"))
 			return
 		}
 		if err := guard.executeExpected(w, r, v, requestToken(v, r), "dataset_delete", r.PathValue("dataset"), isJSON); err != nil {
@@ -318,17 +318,17 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			name = pool + "/" + name
 		}
 		if !strings.HasPrefix(name, pool+"/") || !datasetNameRE.MatchString(name) {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("nom de volume invalide: %q (attendu %s/...)", name, pool))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("nom de volume invalide: %q (attendu %s/...)", name, pool))
 			return
 		}
 		size := strings.TrimSpace(v.Get("size"))
 		if size == "none" || !validSize(size) {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("taille de volume invalide: %q (ex. 100G)", size))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("taille de volume invalide: %q (ex. 100G)", size))
 			return
 		}
 		blocksize := strings.TrimSpace(v.Get("blocksize"))
 		if blocksize != "" && !blocksizeRE.MatchString(blocksize) {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("blocksize invalide: %q (ex. 16K)", blocksize))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("blocksize invalide: %q (ex. 16K)", blocksize))
 			return
 		}
 		if err := zfs.CreateVolume(name, size, blocksize); err != nil {
@@ -373,7 +373,7 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			return
 		}
 		if !snapshotNameRE.MatchString(v.Get("name")) {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("nom de snapshot invalide: %q", v.Get("name")))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("nom de snapshot invalide: %q", v.Get("name")))
 			return
 		}
 		if err := zfs.CreateSnapshot(v.Get("path"), v.Get("name"), v.Bool("recursive")); err != nil {
@@ -416,7 +416,7 @@ func registerZFSAPI(mux *http.ServeMux, cfgPath string) {
 			}
 		}
 		if !datasetNameRE.MatchString(target) {
-			apiFail(w, r, isJSON, "/storage", fmt.Errorf("cible de clone invalide: %q", target))
+			apiFail(w, r, isJSON, "/storage", i18n.Errorf("cible de clone invalide: %q", target))
 			return
 		}
 		if err := zfs.CloneSnapshot(snapshot, target); err != nil {
@@ -488,7 +488,7 @@ func parseSnapshotPolicy(v values) config.SnapshotPolicy {
 func setDatasetSnapshotPolicy(c *config.Config, name string, p config.SnapshotPolicy) error {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return fmt.Errorf("dataset requis")
+		return i18n.Errorf("dataset requis")
 	}
 	for i := range c.Storage.Pools {
 		for j := range c.Storage.Pools[i].Datasets {
@@ -498,5 +498,5 @@ func setDatasetSnapshotPolicy(c *config.Config, name string, p config.SnapshotPo
 			}
 		}
 	}
-	return fmt.Errorf("dataset non déclaré dans storage.pools: %s", name)
+	return i18n.Errorf("dataset non déclaré dans storage.pools: %s", name)
 }

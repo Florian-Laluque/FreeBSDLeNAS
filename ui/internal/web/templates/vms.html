@@ -1,5 +1,5 @@
 {{define "vms.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>VM bhyve — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "VM bhyve — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px;color:#222}
 h1{font-size:20px;margin:6px 0 14px}h2{background:#8c9bb3;color:#fff;padding:7px 10px;margin:22px 0 0;font-size:17px}
@@ -15,57 +15,57 @@ pre{white-space:pre-wrap;background:#fff;padding:9px;border:1px solid #ccc}
 code{background:#fff;padding:1px 4px;border:1px solid #ddd}
 </style></head><body>
 {{template "shell" .}}
-<h1>VM bhyve</h1>
-{{with .Message}}<p class="flash">{{.}}</p>{{end}}
-{{if not .Available}}<p class="warn">bhyve indisponible sur cet hôte : {{.Reason}}. La configuration reste persistée sur le dataset et sera utilisable sur une machine avec VT-x.</p>{{end}}
-<p class="muted">vm-bhyve stocke tout sous <code>{{.VMs.Dataset}}</code> (disques, configuration, ISO). Données conservées au reboot.</p>
+<h1>{{t "VM bhyve"}}</h1>
+{{with .Message}}<p class="flash">{{t .}}</p>{{end}}
+{{if not .Available}}<p class="warn">{{t "bhyve indisponible sur cet hôte :"}} {{t .Reason}}{{t ". La configuration reste persistée sur le dataset et sera utilisable sur une machine avec VT-x."}}</p>{{end}}
+<p class="muted">{{t "vm-bhyve stocke tout sous"}} <code>{{.VMs.Dataset}}</code> {{t "(disques, configuration, ISO). Données conservées au reboot."}}</p>
 
-<h2>Configuration vm-bhyve</h2>
+<h2>{{t "Configuration vm-bhyve"}}</h2>
 <div class="card">
 <form method="post" action="/api/v1/vms/config">
 <input type="hidden" name="_method" value="PUT">
-<label><input type="checkbox" name="enable" value="1" {{if .VMs.Enable}}checked{{end}}> activer les VM</label>
-<label>Dataset <select name="dataset"><option value="">— choisir —</option>{{range .Datasets}}<option value="{{.}}" {{if eq . $.VMs.Dataset}}selected{{end}}>{{.}}</option>{{end}}</select></label>
-<label>Switch <input name="switch" value="{{.VMs.Switch}}" placeholder="public"></label>
-<label>Interface du switch <select name="interface"><option value="">— aucune —</option>{{range .Interfaces}}<option value="{{.}}" {{if eq . $.VMs.Interface}}selected{{end}}>{{.}}</option>{{end}}</select></label>
-<button type="submit">Enregistrer</button>
+<label><input type="checkbox" name="enable" value="1" {{if .VMs.Enable}}checked{{end}}> {{t "activer les VM"}}</label>
+<label>{{t "Dataset"}} <select name="dataset"><option value="">{{t "— choisir —"}}</option>{{range .Datasets}}<option value="{{.}}" {{if eq . $.VMs.Dataset}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+<label>{{t "Switch"}} <input name="switch" value="{{.VMs.Switch}}" placeholder="public"></label>
+<label>{{t "Interface du switch"}} <select name="interface"><option value="">{{t "— aucune —"}}</option>{{range .Interfaces}}<option value="{{.}}" {{if eq . $.VMs.Interface}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+<button type="submit">{{t "Enregistrer"}}</button>
 </form>
-<p class="muted">Le dataset doit être déclaré dans Stockage → Datasets. vm-bhyve y crée <code>.config</code>, <code>.templates</code>, <code>.iso</code>, <code>.img</code> et un sous-dossier par VM.</p>
+<p class="muted">{{t "Le dataset doit être déclaré dans Stockage → Datasets. vm-bhyve y crée"}} <code>.config</code>, <code>.templates</code>, <code>.iso</code>, <code>.img</code> {{t "et un sous-dossier par VM."}}</p>
 </div>
 
-<h2>VM déclarées</h2>
+<h2>{{t "VM déclarées"}}</h2>
 <table>
-<tr><th>Nom</th><th>CPU</th><th>Mémoire</th><th>Disque</th><th>Loader</th><th>Autostart</th><th>Actions</th></tr>
+<tr><th>{{t "Nom"}}</th><th>CPU</th><th>{{t "Mémoire"}}</th><th>{{t "Disque"}}</th><th>{{t "Loader"}}</th><th>{{t "Autostart"}}</th><th>{{t "Actions"}}</th></tr>
 {{range .VMs.Entries}}<tr>
-<td>{{.Name}}</td><td>{{.CPUs}}</td><td>{{.Memory}}</td><td>{{.Disk}}</td><td>{{.Loader}}</td><td>{{if .Autostart}}oui{{else}}non{{end}}</td>
+<td>{{.Name}}</td><td>{{.CPUs}}</td><td>{{.Memory}}</td><td>{{.Disk}}</td><td>{{.Loader}}</td><td>{{if .Autostart}}{{t "oui"}}{{else}}{{t "non"}}{{end}}</td>
 <td>
-<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/start"><button type="submit">Démarrer</button></form>
-<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/stop"><button type="submit">Arrêter</button></form>
-<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/restart"><button type="submit">Redémarrer</button></form>
+<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/start"><button type="submit">{{t "Démarrer"}}</button></form>
+<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/stop"><button type="submit">{{t "Arrêter"}}</button></form>
+<form class="inline" method="post" action="/api/v1/vms/{{.Name}}/restart"><button type="submit">{{t "Redémarrer"}}</button></form>
 <form class="inline" method="post" action="/api/v1/vms/{{.Name}}/destroy">
   <input name="confirmation" placeholder="saisir {{.Name}}" size="12" required>
   <input type="hidden" name="confirm" value="1">
-  <button type="submit">Détruire</button>
+  <button type="submit">{{t "Détruire"}}</button>
 </form>
 </td></tr>{{end}}
 </table>
-{{if not .VMs.Entries}}<p class="muted">Aucune VM déclarée.</p>{{end}}
+{{if not .VMs.Entries}}<p class="muted">{{t "Aucune VM déclarée."}}</p>{{end}}
 
-<h2>Ajouter une VM</h2>
+<h2>{{t "Ajouter une VM"}}</h2>
 <div class="card">
 <form method="post" action="/api/v1/vms">
-<label>Nom <input name="name" placeholder="web01" required></label>
+<label>{{t "Nom"}} <input name="name" placeholder="web01" required></label>
 <label>CPU <input name="cpus" type="number" min="1" max="64" value="2"></label>
-<label>Mémoire <input name="memory" placeholder="2G" value="2G"></label>
-<label>Disque <input name="disk" placeholder="20G" value="20G"></label>
-<label>Loader
-  <select name="loader"><option value="uefi">uefi (bhyve-firmware)</option><option value="bhyveload">bhyveload (FreeBSD)</option><option value="grub">grub</option></select>
+<label>{{t "Mémoire"}} <input name="memory" placeholder="{{t "2G"}}" value="2G"></label>
+<label>{{t "Disque"}} <input name="disk" placeholder="{{t "20G"}}" value="20G"></label>
+<label>{{t "Loader"}}
+  <select name="loader"><option value="uefi">{{t "uefi (bhyve-firmware)"}}</option><option value="bhyveload">{{t "bhyveload (FreeBSD)"}}</option><option value="grub">{{t "grub"}}</option></select>
 </label>
-<label><input type="checkbox" name="autostart" value="1" checked> démarrer au boot</label>
-<button type="submit">Créer la VM</button>
+<label><input type="checkbox" name="autostart" value="1" checked> {{t "démarrer au boot"}}</label>
+<button type="submit">{{t "Créer la VM"}}</button>
 </form>
-<p class="muted">Le disque est un fichier sparse dans le dataset ; l'installation se fait ensuite par <code>vm install</code> / <code>vm console</code> en SSH sur l'hôte (phase 1).</p>
+<p class="muted">{{t "Le disque est un fichier sparse dans le dataset ; l'installation se fait ensuite par"}} <code>vm install</code> / <code>vm console</code> {{t "en SSH sur l'hôte (phase 1)."}}</p>
 </div>
 
-{{if .List}}<h2>État vm-bhyve</h2><pre>{{.List}}</pre>{{end}}
+{{if .List}}<h2>{{t "État vm-bhyve"}}</h2><pre>{{.List}}</pre>{{end}}
 </body></html>{{end}}

@@ -2,11 +2,11 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 // registerCronAPI expose les tâches planifiées déclarées dans config.json.
@@ -29,13 +29,13 @@ func registerCronAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		raw, ok := v.m["jobs"]
 		if !ok {
-			apiFail(w, r, isJSON, "/system/cron", fmt.Errorf("champ jobs requis"))
+			apiFail(w, r, isJSON, "/system/cron", i18n.Errorf("champ jobs requis"))
 			return
 		}
 		b, _ := json.Marshal(raw)
 		var jobs []config.CronJob
 		if err := json.Unmarshal(b, &jobs); err != nil {
-			apiFail(w, r, isJSON, "/system/cron", fmt.Errorf("jobs: %w", err))
+			apiFail(w, r, isJSON, "/system/cron", i18n.Errorf("jobs: %w", err))
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -70,7 +70,7 @@ func registerCronAPI(mux *http.ServeMux, cfgPath string) {
 		}
 		for _, existing := range c.System.Cron {
 			if strings.EqualFold(existing.Name, job.Name) {
-				apiFail(w, r, isJSON, "/system/cron", fmt.Errorf("tâche déjà déclarée: %s", job.Name))
+				apiFail(w, r, isJSON, "/system/cron", i18n.Errorf("tâche déjà déclarée: %s", job.Name))
 				return
 			}
 		}
@@ -97,7 +97,7 @@ func registerCronAPI(mux *http.ServeMux, cfgPath string) {
 			kept = append(kept, j)
 		}
 		if !found {
-			apiFail(w, r, isJSON, "/system/cron", fmt.Errorf("tâche inconnue: %s", name))
+			apiFail(w, r, isJSON, "/system/cron", i18n.Errorf("tâche inconnue: %s", name))
 			return
 		}
 		c.System.Cron = kept
@@ -112,7 +112,7 @@ func registerCronAPI(mux *http.ServeMux, cfgPath string) {
 	})
 	mux.HandleFunc("POST /api/v1/system/cron/{name}", func(w http.ResponseWriter, r *http.Request) {
 		if err := r.ParseForm(); err != nil || r.PostFormValue("_method") != "DELETE" {
-			apiFail(w, r, false, "/system/cron", fmt.Errorf("utiliser _method=DELETE"))
+			apiFail(w, r, false, "/system/cron", i18n.Errorf("utiliser _method=DELETE"))
 			return
 		}
 		deleteJob(w, r, r.PathValue("name"), false)

@@ -1,12 +1,12 @@
 package web
 
 import (
-	"fmt"
 	"os"
 	"os/exec"
 	"strings"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/config"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 // reloadSMB applique immédiatement la configuration Samba. Sans cela, une
@@ -28,9 +28,9 @@ func runSambaService(action string) error {
 	text := strings.TrimSpace(string(out))
 	if err != nil {
 		if text == "" {
-			return fmt.Errorf("service samba_server %s: %w", action, err)
+			return i18n.Errorf("service samba_server %s: %w", action, err)
 		}
-		return fmt.Errorf("service samba_server %s: %s: %w", action, text, err)
+		return i18n.Errorf("service samba_server %s: %s: %w", action, text, err)
 	}
 	return nil
 }

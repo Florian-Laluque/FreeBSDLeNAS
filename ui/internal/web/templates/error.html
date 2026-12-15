@@ -1,5 +1,5 @@
 {{define "error.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Erreur — FreeBSDLeNAS</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Erreur — FreeBSDLeNAS"}}</title>
 <style>
 body{font-family:sans-serif;background:#eee;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .card{background:#f4f4f4;border:1px solid #888;padding:22px;max-width:720px;width:90%}
@@ -8,7 +8,7 @@ pre{white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:10px}
 a{color:#245}
 </style></head>
 <body><div class="card">
-<h1>Opération refusée ou impossible</h1>
-<pre>{{.Message}}</pre>
-<p><a href="{{.Back}}">← Revenir</a></p>
+<h1>{{t "Opération refusée ou impossible"}}</h1>
+<pre>{{t .Message}}</pre>
+<p><a href="{{.Back}}">{{t "← Revenir"}}</a></p>
 </div></body></html>{{end}}

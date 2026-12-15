@@ -63,7 +63,7 @@ func bastilleHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Configuration Bastille enregistrée."
 		}
-		render(w, "bastille.html", bastilleData(c, msg))
+		render(w, r, "bastille.html", bastilleData(c, msg))
 	}
 }
 
@@ -74,7 +74,7 @@ func bastilleSetupHandler(cfgPath string) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		render(w, "bastille_setup.html", bastilleData(c, ""))
+		render(w, r, "bastille_setup.html", bastilleData(c, ""))
 	}
 }
 
@@ -112,7 +112,7 @@ func bastilleTemplatesHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			message = "Catalogue rafraîchi."
 		}
-		render(w, "bastille_templates.html", struct {
+		render(w, r, "bastille_templates.html", struct {
 			Status    bastilleStatus
 			Catalog   []templateView
 			Installed []string
@@ -134,7 +134,7 @@ func bastilleNetworkHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Configuration réseau enregistrée et jails redémarrées."
 		}
-		render(w, "bastille_network.html", struct {
+		render(w, r, "bastille_network.html", struct {
 			Jails   config.Jails
 			Status  bastilleStatus
 			Message string
@@ -154,7 +154,7 @@ func bastilleJailsHandler(cfgPath string) http.HandlerFunc {
 			msg = "Opération appliquée."
 		}
 		st := collectBastilleStatus(c)
-		render(w, "bastille_jails.html", struct {
+		render(w, r, "bastille_jails.html", struct {
 			Jails     config.Jails
 			Status    bastilleStatus
 			Releases  []string
@@ -176,7 +176,7 @@ func bastilleReleasesHandler(cfgPath string) http.HandlerFunc {
 		if r.URL.Query().Get("ok") != "" {
 			msg = "Opération sur les releases appliquée."
 		}
-		render(w, "bastille_releases.html", bastilleData(c, msg))
+		render(w, r, "bastille_releases.html", bastilleData(c, msg))
 	}
 }
 
@@ -188,7 +188,7 @@ func bastilleConsoleHandler(cfgPath string) http.HandlerFunc {
 			Error string
 		}{Name: name}
 		if !jailTargetRE.MatchString(name) {
-			http.Error(w, "nom de jail invalide", http.StatusBadRequest)
+			http.Error(w, tr(r, "nom de jail invalide"), http.StatusBadRequest)
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -199,18 +199,18 @@ func bastilleConsoleHandler(cfgPath string) http.HandlerFunc {
 		m, err := bastilleManager(c)
 		if err != nil {
 			data.Error = err.Error()
-			render(w, "bastille_console.html", data)
+			render(w, r, "bastille_console.html", data)
 			return
 		}
 		j, found, err := findJail(m, name)
 		if err != nil {
 			data.Error = err.Error()
 		} else if !found {
-			data.Error = "Jail inconnue : " + name
+			data.Error = tr(r, "Jail inconnue : ") + name
 		} else if !jailRunning(j.State) {
-			data.Error = "La jail n'est pas démarrée. Démarrez-la avant d'ouvrir une console."
+			data.Error = tr(r, "La jail n'est pas démarrée. Démarrez-la avant d'ouvrir une console.")
 		}
-		render(w, "bastille_console.html", data)
+		render(w, r, "bastille_console.html", data)
 	}
 }
 
@@ -218,10 +218,10 @@ func bastilleJobHandler(jobs *jobManager) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		j, ok := jobs.Get(r.PathValue("id"))
 		if !ok {
-			http.Error(w, "job inconnu", http.StatusNotFound)
+			http.Error(w, tr(r, "job inconnu"), http.StatusNotFound)
 			return
 		}
-		render(w, "bastille_job.html", j)
+		render(w, r, "bastille_job.html", j)
 	}
 }
 
@@ -241,7 +241,7 @@ func bastilleBootstrapHandler(cfgPath string, jobs *jobManager) http.HandlerFunc
 			release = c.Jails.Release
 		}
 		if release == "" {
-			http.Error(w, "release requise", http.StatusBadRequest)
+			http.Error(w, tr(r, "release requise"), http.StatusBadRequest)
 			return
 		}
 		m, err := bastilleManager(c)
@@ -253,7 +253,7 @@ func bastilleBootstrapHandler(cfgPath string, jobs *jobManager) http.HandlerFunc
 			return m.Bootstrap(release, r.PostForm.Get("pkgbase") != "", out)
 		})
 		if id == "" {
-			http.Error(w, "impossible de créer le job", http.StatusInternalServerError)
+			http.Error(w, tr(r, "impossible de créer le job"), http.StatusInternalServerError)
 			return
 		}
 		http.Redirect(w, r, "/bastille/job/"+id, http.StatusSeeOther)

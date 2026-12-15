@@ -1,0 +1,2651 @@
+# FreeBSDLeNAS UI translations.
+# Generated from the template/message catalog; edit via .po files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Comptes — FreeBSDLeNAS"
+msgstr "Accounts — FreeBSDLeNAS"
+
+msgid "Comptes"
+msgstr "Accounts"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Comptes et groupes"
+msgstr "Accounts and groups"
+
+msgid "Groupes"
+msgstr "Groups"
+
+msgid "Groupe principal"
+msgstr "Primary group"
+
+msgid "GID principal"
+msgstr "Primary GID"
+
+msgid "Groupe SFTP"
+msgstr "SFTP group"
+
+msgid "GID SFTP"
+msgstr "SFTP GID"
+
+msgid "Enregistrer les groupes"
+msgstr "Save groups"
+
+msgid "Utilisateurs"
+msgstr "Users"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "défini"
+msgstr "defined"
+
+msgid "oui"
+msgstr "yes"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Choisir…"
+msgstr "Choose…"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "confirmer le retrait de la config"
+msgstr "confirm removal from config"
+
+msgid "Retirer de la configuration"
+msgstr "Remove from configuration"
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid "Confirmation"
+msgstr "Confirmation"
+
+msgid "Définir le mot de passe"
+msgstr "Set password"
+
+msgid "Compte système"
+msgstr "System account"
+
+msgid "+ mot de passe SMB local"
+msgstr "+ local SMB password"
+
+msgid ". Aucun mot de passe en clair n'est stocké."
+msgstr ". No plaintext password is stored."
+
+msgid "Aucun utilisateur déclaré."
+msgstr "No users declared."
+
+msgid "Ajouter un utilisateur"
+msgstr "Add a user"
+
+msgid "Ajouter le compte"
+msgstr "Add account"
+
+msgid "Application système"
+msgstr "System application"
+
+msgid "Les comptes et groupes sont créés au boot et après chaque enregistrement via"
+msgstr "Accounts and groups are created at boot and after each save via"
+
+msgid ". Le retrait de la configuration ne supprime pas le compte système ni son répertoire home : c'est volontaire. En revanche, l'entrée SMB du compte est retirée immédiatement."
+msgstr ". Removing from the configuration does not delete the system account or its home directory: this is intentional. However, the account's SMB entry is removed immediately."
+
+msgid "Authentification locale uniquement (pas d'AD/LDAP). Un mot de passe défini ici est appliqué au compte système et, si le compte est SMB, au backend"
+msgstr "Local authentication only (no AD/LDAP). A password set here is applied to the system account and, if the account is SMB, to the backend"
+
+msgid "local. Le hash système est conservé dans"
+msgstr "local backend. The system hash is kept in"
+
+msgid "et réappliqué au boot ; l'état Samba ("
+msgstr "and reapplied at boot; Samba state ("
+
+msgid ") est persisté sur"
+msgstr ") is persisted on"
+
+msgid "et restauré en RAM avant le démarrage de Samba. SFTP utilise les clés SSH (mot de passe SSH désactivé). Utilisez ce formulaire plutôt que"
+msgstr "and restored in RAM before Samba starts. SFTP uses SSH keys (SSH password disabled). Use this form rather than"
+
+msgid "en console pour garder SMB synchronisé."
+msgstr "in the console to keep SMB synchronized."
+
+msgid "Réappliquer les comptes maintenant"
+msgstr "Reapply accounts now"
+
+msgid "Bastille — FreeBSDLeNAS"
+msgstr "Bastille — FreeBSDLeNAS"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Stockage"
+msgstr "Storage"
+
+msgid "Partages"
+msgstr "Shares"
+
+msgid "Réseau"
+msgstr "Network"
+
+msgid "Bastille"
+msgstr "Bastille"
+
+msgid "Assistant"
+msgstr "Wizard"
+
+msgid "Réseau jails"
+msgstr "Jail network"
+
+msgid "Jails"
+msgstr "Jails"
+
+msgid "Templates"
+msgstr "Templates"
+
+msgid "Bastille — configuration"
+msgstr "Bastille — configuration"
+
+msgid "Bastille installé"
+msgstr "Bastille installed"
+
+msgid "binaire bastille absent"
+msgstr "bastille binary missing"
+
+msgid "configuration sur disque data"
+msgstr "configuration on data disk"
+
+msgid "non initialisé"
+msgstr "not initialized"
+
+msgid "jails activées"
+msgstr "jails enabled"
+
+msgid "jails désactivées"
+msgstr "jails disabled"
+
+msgid "Dataset :"
+msgstr "Dataset:"
+
+msgid "— préfixe :"
+msgstr "— prefix:"
+
+msgid "Configuration :"
+msgstr "Configuration:"
+
+msgid "Bastille n'est pas initialisé."
+msgstr "Bastille is not initialized."
+
+msgid "Lancer l'assistant"
+msgstr "Launch wizard"
+
+msgid "Configuration générale"
+msgstr "General configuration"
+
+msgid "Activer les jails"
+msgstr "Enable jails"
+
+msgid "Dataset Bastille"
+msgstr "Bastille dataset"
+
+msgid "— choisir —"
+msgstr "— choose —"
+
+msgid "Préfixe"
+msgstr "Prefix"
+
+msgid "Release par défaut"
+msgstr "Default release"
+
+msgid "15.2-RELEASE"
+msgstr "15.2-RELEASE"
+
+msgid "Jeu pkgbase"
+msgstr "pkgbase set"
+
+msgid "Archives bootstrap"
+msgstr "Bootstrap archives"
+
+msgid "URL des releases"
+msgstr "Releases URL"
+
+msgid "http://ftp.freebsd.org/pub/FreeBSD/releases/"
+msgstr "http://ftp.freebsd.org/pub/FreeBSD/releases/"
+
+msgid "Tout est stocké sous le dataset data : configuration, releases, templates, jails et logs. Aucun symlink dans"
+msgstr "Everything is stored under the data dataset: configuration, releases, templates, jails and logs. No symlink in"
+
+msgid "(lecture seule)."
+msgstr "(read-only)."
+
+msgid "Enregistrer et appliquer"
+msgstr "Save and apply"
+
+msgid "Console"
+msgstr "Console"
+
+msgid "— FreeBSDLeNAS"
+msgstr "— FreeBSDLeNAS"
+
+msgid "Console —"
+msgstr "Console —"
+
+msgid "Session root dans la jail, journalisée dans"
+msgstr "Root session in the jail, logged to"
+
+msgid ". Fermer l'onglet termine la session. Durée maximale : 30 minutes."
+msgstr ". Closing the tab ends the session. Maximum duration: 30 minutes."
+
+msgid "← Retour aux jails"
+msgstr "← Back to jails"
+
+msgid "Reconnecter"
+msgstr "Reconnect"
+
+msgid "connexion…"
+msgstr "connecting…"
+
+msgid "connecté"
+msgstr "connected"
+
+msgid "session terminée"
+msgstr "session ended"
+
+msgid "Jails Bastille — FreeBSDLeNAS"
+msgstr "Bastille jails — FreeBSDLeNAS"
+
+msgid "Jails Bastille"
+msgstr "Bastille jails"
+
+msgid "Créer une jail"
+msgstr "Create a jail"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "192.168.1.50 ou inherit"
+msgstr "192.168.1.50 or inherit"
+
+msgid "Interface"
+msgstr "Interface"
+
+msgid "em0 / bridge0"
+msgstr "em0 / bridge0"
+
+msgid "Démarrage au boot"
+msgstr "Start at boot"
+
+msgid "Template"
+msgstr "Template"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Priorité"
+msgstr "Priority"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "thin"
+msgstr "thin"
+
+msgid "thick"
+msgstr "thick"
+
+msgid "Démarrer après création"
+msgstr "Start after creation"
+
+msgid "Montages ("
+msgstr "Mounts ("
+
+msgid ", un par ligne)"
+msgstr ", one per line)"
+
+msgid "Une jail standard utilise l'IP/alias configuré sur"
+msgstr "A standard jail uses the IP/alias configured on"
+
+msgid "ou l'interface partagée. Une jail VNET nécessite une interface bridge existante. Le template est appliqué après la création."
+msgstr "or the shared interface. A VNET jail requires an existing bridge interface. The template is applied after creation."
+
+msgid "Créer la jail"
+msgstr "Create jail"
+
+msgid "Aucune release installée."
+msgstr "No release installed."
+
+msgid "Bootstrap une release"
+msgstr "Bootstrap a release"
+
+msgid "avant de créer une jail."
+msgstr "before creating a jail."
+
+msgid "État"
+msgstr "State"
+
+msgid "Boot"
+msgstr "Boot"
+
+msgid "template"
+msgstr "template"
+
+msgid "non créée"
+msgstr "not created"
+
+msgid "running"
+msgstr "running"
+
+msgid "Démarrer"
+msgstr "Start"
+
+msgid "Arrêter"
+msgstr "Stop"
+
+msgid "Redémarrer"
+msgstr "Restart"
+
+msgid "confirmer"
+msgstr "confirm"
+
+msgid "Détruire"
+msgstr "Destroy"
+
+msgid "Aucune jail."
+msgstr "No jails."
+
+msgid "Montages déclarés"
+msgstr "Declared mounts"
+
+msgid "Écrits dans le"
+msgstr "Written into the"
+
+msgid "de la jail par"
+msgstr "of the jail by"
+
+msgid "; un redémarrage de la jail est nécessaire pour les appliquer."
+msgstr "; restarting the jail is necessary to apply them."
+
+msgid "ro"
+msgstr "ro"
+
+msgid "rw"
+msgstr "rw"
+
+msgid "Mettre à jour les montages"
+msgstr "Update mounts"
+
+msgid "Bastille — tâche en cours"
+msgstr "Bastille — job in progress"
+
+msgid "Job"
+msgstr "Job"
+
+msgid "— la sortie se met à jour automatiquement."
+msgstr "— output updates automatically."
+
+msgid "Terminé. <a href=\"/bastille\">Retour à Bastille</a> · <a href=\"/bastille/jails\">Jails</a> · <a href=\"/bastille/templates\">Templates</a>"
+msgstr "Done. <a href=\"/bastille\">Back to Bastille</a> · <a href=\"/bastille/jails\">Jails</a> · <a href=\"/bastille/templates\">Templates</a>"
+
+msgid "Réseau Bastille — FreeBSDLeNAS"
+msgstr "Bastille network — FreeBSDLeNAS"
+
+msgid "Réseau Bastille"
+msgstr "Bastille network"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Loopback (bastille0)"
+msgstr "Loopback (bastille0)"
+
+msgid "Partagé (interface hôte)"
+msgstr "Shared (host interface)"
+
+msgid "Interface hôte"
+msgstr "Host interface"
+
+msgid "Interface loopback"
+msgstr "Loopback interface"
+
+msgid "Interface partagée"
+msgstr "Shared interface"
+
+msgid "Passerelle IPv4"
+msgstr "IPv4 gateway"
+
+msgid "Passerelle IPv6"
+msgstr "IPv6 gateway"
+
+msgid "Type VNET"
+msgstr "VNET type"
+
+msgid "netgraph"
+msgstr "netgraph"
+
+msgid "Interface PF externe"
+msgstr "External PF interface"
+
+msgid "Table PF des jails"
+msgstr "Jails PF table"
+
+msgid "Loopback"
+msgstr "Loopback"
+
+msgid ": les IP des jails sont des alias sur"
+msgstr ": jail IPs are aliases on"
+
+msgid ", accessibles depuis l'hôte."
+msgstr ", reachable from the host."
+
+msgid "Partagé"
+msgstr "Shared"
+
+msgid ": alias sur l'interface hôte ; le filtrage/redirection reste à la charge de PF."
+msgstr ": alias on the host interface; filtering/redirection remains the responsibility of PF."
+
+msgid ": chaque jail utilise un epair sur un bridge existant ; l'interface doit être un bridge."
+msgstr ": each jail uses an epair on an existing bridge; the interface must be a bridge."
+
+msgid "Enregistrer et redémarrer les jails"
+msgstr "Save and restart jails"
+
+msgid "Le mode actuel :"
+msgstr "The current mode:"
+
+msgid ". Les modifications réécrivent"
+msgstr ". Changes rewrite"
+
+msgid "sur le disque data puis redémarrent le service"
+msgstr "on the data disk then restart the service"
+
+msgid "Releases Bastille — FreeBSDLeNAS"
+msgstr "Bastille releases — FreeBSDLeNAS"
+
+msgid "Releases Bastille"
+msgstr "Bastille releases"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Détruire la release"
+msgstr "Destroy release"
+
+msgid "Aucune release installée sur le disque data."
+msgstr "No release installed on the data disk."
+
+msgid "Télécharger une release"
+msgstr "Download a release"
+
+msgid "Release à télécharger"
+msgstr "Release to download"
+
+msgid "Bootstrap pkgbase (FreeBSD 15+)"
+msgstr "pkgbase bootstrap (FreeBSD 15+)"
+
+msgid "Lancer le bootstrap"
+msgstr "Start bootstrap"
+
+msgid "Le téléchargement s'exécute en tâche de fond ; une page de suivi affiche la sortie."
+msgstr "The download runs in the background; a follow-up page displays the output."
+
+msgid "Assistant Bastille — FreeBSDLeNAS"
+msgstr "Bastille wizard — FreeBSDLeNAS"
+
+msgid "Assistant Bastille"
+msgstr "Bastille wizard"
+
+msgid "Bastille vit entièrement sur le pool de données : configuration, releases, templates, jails et logs. Le root RAM ne conserve que le binaire."
+msgstr "Bastille lives entirely on the data pool: configuration, releases, templates, jails and logs. The RAM root only keeps the binary."
+
+msgid "1. Binaire Bastille"
+msgstr "1. Bastille binary"
+
+msgid "installé"
+msgstr "installed"
+
+msgid "Le binaire"
+msgstr "The binary"
+
+msgid "est absent. Il doit être inclus dans l'image (pkgbase/ports), pas installé à chaud : /usr/local est en lecture seule."
+msgstr "is missing. It must be included in the image (pkgbase/ports), not installed at runtime: /usr/local is read-only."
+
+msgid "2. Dataset et configuration"
+msgstr "2. Dataset and configuration"
+
+msgid "configuré"
+msgstr "configured"
+
+msgid "Choisissez un pool et un dataset. Le dataset"
+msgstr "Choose a pool and a dataset. The dataset"
+
+msgid "sera créé s'il n'existe pas ; Bastille utilisera"
+msgstr "will be created if it does not exist; Bastille will use"
+
+msgid "Pool"
+msgstr "Pool"
+
+msgid "Dataset (sous le pool)"
+msgstr "Dataset (under the pool)"
+
+msgid "Mountpoint"
+msgstr "Mountpoint"
+
+msgid "Préfixe Bastille"
+msgstr "Bastille prefix"
+
+msgid "Créer le dataset et initialiser Bastille"
+msgstr "Create dataset and initialize Bastille"
+
+msgid "Aucun pool déclaré. Créez ou importez un pool dans"
+msgstr "No pool declared. Create or import a pool in"
+
+msgid "3. Release FreeBSD"
+msgstr "3. FreeBSD release"
+
+msgid "Releases installées :"
+msgstr "Installed releases:"
+
+msgid "Téléchargez une release sur le disque data. Le bootstrap peut prendre plusieurs minutes."
+msgstr "Download a release to the data disk. Bootstrap may take several minutes."
+
+msgid "Télécharger et bootstrapper"
+msgstr "Download and bootstrap"
+
+msgid "Initialisez d'abord le dataset."
+msgstr "Initialize the dataset first."
+
+msgid "4. Réseau et jails"
+msgstr "4. Network and jails"
+
+msgid "Configurer le réseau Bastille"
+msgstr "Configure Bastille network"
+
+msgid "Gérer les jails"
+msgstr "Manage jails"
+
+msgid "Le mode loopback (bastille0) est le plus simple pour démarrer. Le mode VNET nécessite un bridge existant."
+msgstr "Loopback mode (bastille0) is the simplest to get started. VNET mode requires an existing bridge."
+
+msgid "Bastille — templates"
+msgstr "Bastille — templates"
+
+msgid "Templates Bastille"
+msgstr "Bastille templates"
+
+msgid "bastille absent"
+msgstr "bastille missing"
+
+msgid "configuré sur data"
+msgstr "configured on data"
+
+msgid "template(s) installé(s)"
+msgstr "template(s) installed"
+
+msgid "catalogue :"
+msgstr "catalog:"
+
+msgid "Initialisez Bastille dans"
+msgstr "Initialize Bastille in"
+
+msgid "l'assistant"
+msgstr "the wizard"
+
+msgid "avant de déployer un template."
+msgstr "before deploying a template."
+
+msgid "Aucune jail cible."
+msgstr "No target jail."
+
+msgid "Créez une jail"
+msgstr "Create a jail"
+
+msgid "Catalogue BastilleBSD"
+msgstr "BastilleBSD catalog"
+
+msgid "Templates du dépôt"
+msgstr "Repository templates"
+
+msgid ". Le premier déploiement d'un template non installé télécharge le catalogue sur le pool data."
+msgstr ". The first deployment of a non-installed template downloads the catalog to the data pool."
+
+msgid "(installé)"
+msgstr "(installed)"
+
+msgid "Jail cible"
+msgstr "Target jail"
+
+msgid "Arguments (une ligne CLE=valeur)"
+msgstr "Arguments (one KEY=value line)"
+
+msgid "DOMAIN=example.com&#10;ADMIN_EMAIL=admin@example.com"
+msgstr "DOMAIN=example.com&#10;ADMIN_EMAIL=admin@example.com"
+
+msgid "Je confirme : un template exécute des commandes root dans la jail."
+msgstr "I confirm: a template runs root commands in the jail."
+
+msgid "Déployer le template"
+msgstr "Deploy template"
+
+msgid "Un template Bastillefile peut installer des paquets, modifier des fichiers et exécuter des commandes dans la jail. Ne déployez que des sources de confiance."
+msgstr "A Bastillefile template can install packages, modify files, and run commands in the jail. Only deploy from trusted sources."
+
+msgid "Rafraîchir le catalogue depuis GitHub"
+msgstr "Refresh catalog from GitHub"
+
+msgid "Installer / mettre à jour tout le catalogue"
+msgstr "Install / update the entire catalog"
+
+msgid "Déployer un template Git personnalisé"
+msgstr "Deploy a custom Git template"
+
+msgid "URL Git"
+msgstr "Git URL"
+
+msgid "Sous-template (optionnel)"
+msgstr "Sub-template (optional)"
+
+msgid "CLE=valeur"
+msgstr "KEY=value"
+
+msgid "Je confirme que ce dépôt est de confiance."
+msgstr "I confirm that this repository is trusted."
+
+msgid "Déployer depuis Git"
+msgstr "Deploy from Git"
+
+msgid "Sans sous-template, Bastille bootstrappe l'URL et applique le Bastillefile à la racine du dépôt. Pour un dépôt multi-templates (comme BastilleBSD/templates), indiquez le sous-chemin, ex."
+msgstr "Without a sub-template, Bastille bootstraps the URL and applies the Bastillefile at the repository root. For a multi-template repository (such as BastilleBSD/templates), specify the sub-path, e.g."
+
+msgid "Templates installés localement"
+msgstr "Locally installed templates"
+
+msgid "Aucun template installé. Le catalogue intégré reste consultable ; le déploiement téléchargera le dépôt."
+msgstr "No template installed. The built-in catalog remains available for browsing; deployment will download the repository."
+
+msgid "Configuration — FreeBSDLeNAS"
+msgstr "Configuration — FreeBSDLeNAS"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Revert"
+msgstr "Revert"
+
+msgid "Download configuration"
+msgstr "Download configuration"
+
+msgid "Mot de passe administrateur"
+msgstr "Administrator password"
+
+msgid "mot de passe actuel"
+msgstr "current password"
+
+msgid "nouveau mot de passe (8 caractères min.)"
+msgstr "new password (minimum 8 characters)"
+
+msgid "confirmer le nouveau mot de passe"
+msgstr "confirm the new password"
+
+msgid "Changer le mot de passe"
+msgstr "Change password"
+
+msgid "Confirmation — FreeBSDLeNAS"
+msgstr "Confirmation — FreeBSDLeNAS"
+
+msgid "Annuler / retour au stockage"
+msgstr "Cancel / back to storage"
+
+msgid "Confirmation opérateur obligatoire"
+msgstr "Operator confirmation required"
+
+msgid "Cette opération peut écrire ou détruire des données. Vérifiez la cible et les disques avant de continuer."
+msgstr "This operation may write or destroy data. Check the target and disks before continuing."
+
+msgid "Opération :"
+msgstr "Operation:"
+
+msgid "Cible :"
+msgstr "Target:"
+
+msgid "Expiration :"
+msgstr "Expiration:"
+
+msgid "Commandes exactes"
+msgstr "Exact commands"
+
+msgid "Disques concernés"
+msgstr "Affected disks"
+
+msgid "Disque"
+msgstr "Disk"
+
+msgid "Taille"
+msgstr "Size"
+
+msgid "Label"
+msgstr "Label"
+
+msgid "Empreinte"
+msgstr "Fingerprint"
+
+msgid "Pour confirmer, saisissez exactement :"
+msgstr "To confirm, type exactly:"
+
+msgid "Je confirme cette opération."
+msgstr "I confirm this operation."
+
+msgid "Exécuter"
+msgstr "Execute"
+
+msgid "Tâches planifiées — FreeBSDLeNAS"
+msgstr "Scheduled tasks — FreeBSDLeNAS"
+
+msgid "Tâches planifiées"
+msgstr "Scheduled tasks"
+
+msgid "Générées dans"
+msgstr "Generated in"
+
+msgid "par"
+msgstr "by"
+
+msgid "à partir de"
+msgstr "from"
+
+msgid ". Les snapshots automatiques ajoutent leur propre tâche horaire."
+msgstr ". Automatic snapshots add their own hourly task."
+
+msgid "Planification"
+msgstr "Schedule"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Commande"
+msgstr "Command"
+
+msgid "root"
+msgstr "root"
+
+msgid "active"
+msgstr "enabled"
+
+msgid "désactivée"
+msgstr "disabled"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Aucune tâche déclarée."
+msgstr "No task declared."
+
+msgid "Ajouter une tâche"
+msgstr "Add task"
+
+msgid "Planification (5 champs)"
+msgstr "Schedule (5 fields)"
+
+msgid "/usr/local/bin/kopia snapshot create /data"
+msgstr "/usr/local/bin/kopia snapshot create /data"
+
+msgid "Tableau de bord — FreeBSDLeNAS"
+msgstr "Dashboard — FreeBSDLeNAS"
+
+msgid "Alerte(s) SMART :"
+msgstr "SMART alert(s):"
+
+msgid "voir le détail"
+msgstr "view details"
+
+msgid "Informations système"
+msgstr "System information"
+
+msgid "Nom d'hôte"
+msgstr "Hostname"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "FreeBSDLeNAS"
+msgstr "FreeBSDLeNAS"
+
+msgid "Compilé"
+msgstr "Built"
+
+msgid "Plateforme OS"
+msgstr "OS platform"
+
+msgid "FreeBSD"
+msgstr "FreeBSD"
+
+msgid "Plateforme"
+msgstr "Platform"
+
+msgid "Système"
+msgstr "System"
+
+msgid "Heure système"
+msgstr "System time"
+
+msgid "Temps de fonctionnement"
+msgstr "Uptime"
+
+msgid "Changement de configuration"
+msgstr "Configuration change"
+
+msgid "Fréquence du processeur"
+msgstr "CPU frequency"
+
+msgid "Utilisation du processeur"
+msgstr "CPU usage"
+
+msgid "Cœur"
+msgstr "Core"
+
+msgid "% — Température :"
+msgstr "% — Temperature:"
+
+msgid "Utilisation de la mémoire"
+msgstr "Memory usage"
+
+msgid "utilisés,"
+msgstr "used,"
+
+msgid "disponibles sur"
+msgstr "available out of"
+
+msgid "Utilisation du swap"
+msgstr "Swap usage"
+
+msgid "Total :"
+msgstr "Total:"
+
+msgid "| Utilisé :"
+msgstr "| Used:"
+
+msgid "| Disponible :"
+msgstr "| Available:"
+
+msgid "aucun swap"
+msgstr "no swap"
+
+msgid "Moyennes de charge"
+msgstr "Load averages"
+
+msgid "| Alloué :"
+msgstr "| Allocated:"
+
+msgid "| Libre :"
+msgstr "| Free:"
+
+msgid "| État :"
+msgstr "| State:"
+
+msgid "Datasets — FreeBSDLeNAS"
+msgstr "Datasets — FreeBSDLeNAS"
+
+msgid "Datasets"
+msgstr "Datasets"
+
+msgid "↻ Rafraîchir"
+msgstr "↻ Refresh"
+
+msgid "Snapshots"
+msgstr "Snapshots"
+
+msgid "Volumes"
+msgstr "Volumes"
+
+msgid "Dataset"
+msgstr "Dataset"
+
+msgid "Compression"
+msgstr "Compression"
+
+msgid "Quota"
+msgstr "Quota"
+
+msgid "Utilisé / dispo"
+msgstr "Used / available"
+
+msgid "racine"
+msgstr "root"
+
+msgid "Propriétés"
+msgstr "Properties"
+
+msgid "compression"
+msgstr "compression"
+
+msgid "quota"
+msgstr "quota"
+
+msgid "readonly"
+msgstr "readonly"
+
+msgid "mountpoint"
+msgstr "mountpoint"
+
+msgid "lz4, 100G, on…"
+msgstr "lz4, 100G, on…"
+
+msgid "Supprimer…"
+msgstr "Delete…"
+
+msgid "non supprimable :"
+msgstr "not deletable:"
+
+msgid "lz4"
+msgstr "lz4"
+
+msgid "zstd"
+msgstr "zstd"
+
+msgid "gzip"
+msgstr "gzip"
+
+msgid "off"
+msgstr "off"
+
+msgid "quota (ex. 100G)"
+msgstr "quota (e.g. 100G)"
+
+msgid "lecture seule"
+msgstr "read-only"
+
+msgid "Créer le dataset"
+msgstr "Create dataset"
+
+msgid "Aucun pool importé."
+msgstr "No pool imported."
+
+msgid "Disques — FreeBSDLeNAS"
+msgstr "Disks — FreeBSDLeNAS"
+
+msgid "Disques"
+msgstr "Disks"
+
+msgid "Pools"
+msgstr "Pools"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "disque(s) disponible(s)"
+msgstr "available disk(s)"
+
+msgid "disque(s) utilisé(s)"
+msgstr "used disk(s)"
+
+msgid "disque(s) de boot"
+msgstr "boot disk(s)"
+
+msgid "Label GPT"
+msgstr "GPT label"
+
+msgid "Santé SMART"
+msgstr "SMART health"
+
+msgid "libre"
+msgstr "free"
+
+msgid "Aucun disque détecté."
+msgstr "No disk detected."
+
+msgid "Erreur — FreeBSDLeNAS"
+msgstr "Error — FreeBSDLeNAS"
+
+msgid "Opération refusée ou impossible"
+msgstr "Operation refused or impossible"
+
+msgid "← Revenir"
+msgstr "← Back"
+
+msgid "Import de pool — FreeBSDLeNAS"
+msgstr "Pool import — FreeBSDLeNAS"
+
+msgid "Importer un pool existant"
+msgstr "Import an existing pool"
+
+msgid "Pools détectés"
+msgstr "Detected pools"
+
+msgid "Pool détecté"
+msgstr "Detected pool"
+
+msgid "renommer (optionnel)"
+msgstr "rename (optional)"
+
+msgid "Importer"
+msgstr "Import"
+
+msgid "Import forcé…"
+msgstr "Forced import…"
+
+msgid "L'import normal n'efface rien. L'import forcé est une opération distincte avec confirmation."
+msgstr "Normal import erases nothing. Forced import is a separate operation with confirmation."
+
+msgid "Aucun pool exporté détecté."
+msgstr "No exported pool detected."
+
+msgid "Pools déjà importés :"
+msgstr "Already imported pools:"
+
+msgid "iSCSI — FreeBSDLeNAS"
+msgstr "iSCSI — FreeBSDLeNAS"
+
+msgid "iSCSI"
+msgstr "iSCSI"
+
+msgid "Cibles iSCSI"
+msgstr "iSCSI targets"
+
+msgid "Portail"
+msgstr "Portal"
+
+msgid ", sans authentification pour l'instant. Chaque cible expose un zvol en LUN 0. Le pare-feu ouvre 3260 dès qu'une cible existe."
+msgstr ", without authentication for now. Each target exposes a zvol as LUN 0. The firewall opens 3260 as soon as a target exists."
+
+msgid "Cible (IQN)"
+msgstr "Target (IQN)"
+
+msgid "Zvol"
+msgstr "Zvol"
+
+msgid "Aucune cible."
+msgstr "No targets."
+
+msgid "Ajouter une cible"
+msgstr "Add a target"
+
+msgid "Cible IQN"
+msgstr "IQN target"
+
+msgid "Créer la cible"
+msgstr "Create target"
+
+msgid "Aucun zvol : créez-en un dans"
+msgstr "No zvol: create one in"
+
+msgid "avant d'ajouter une cible."
+msgstr "before adding a target."
+
+msgid "Connexion — FreeBSDLeNAS"
+msgstr "Sign in — FreeBSDLeNAS"
+
+msgid "FreeBSDLeNAS — Administration"
+msgstr "FreeBSDLeNAS — Administration"
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Connexion HTTPS avec certificat auto-signé. Les sessions expirent après 12 heures."
+msgstr "HTTPS connection with self-signed certificate. Sessions expire after 12 hours."
+
+msgid "Réseau — FreeBSDLeNAS"
+msgstr "Network — FreeBSDLeNAS"
+
+msgid "Interfaces détectées"
+msgstr "Detected interfaces"
+
+msgid "IPv4"
+msgstr "IPv4"
+
+msgid "IPv6"
+msgstr "IPv6"
+
+msgid "Aucune interface détectée."
+msgstr "No interfaces detected."
+
+msgid "— DHCP sur toutes les interfaces —"
+msgstr "— DHCP on all interfaces —"
+
+msgid "Statique"
+msgstr "Static"
+
+msgid "Désactivé"
+msgstr "Disabled"
+
+msgid "Adresse IPv4 / CIDR"
+msgstr "IPv4 address / CIDR"
+
+msgid "SLAAC (route advertisement)"
+msgstr "SLAAC (route advertisement)"
+
+msgid "Adresse IPv6 / CIDR"
+msgstr "IPv6 address / CIDR"
+
+msgid "SLAAC et statique exigent une interface explicite (pas « DHCP sur toutes »). En statique, l'adresse doit être un CIDR IPv6 (ex."
+msgstr "SLAAC and static require an explicit interface (not \"DHCP on all\"). In static mode, the address must be an IPv6 CIDR (e.g."
+
+msgid "). Le mode « Désactivé » retire les adresses globales et arrête"
+msgstr "). \"Disabled\" mode removes global addresses and stops"
+
+msgid "Serveurs DNS (séparés par des virgules)"
+msgstr "DNS servers (comma-separated)"
+
+msgid "DNS vide : le résolveur est fourni par DHCP. En IP statique, renseignez au moins un DNS. IPv6 SLAAC ou statique ajoute automatiquement l'ouverture ICMPv6 dans pf."
+msgstr "Empty DNS: the resolver is provided by DHCP. With a static IP, enter at least one DNS server. IPv6 SLAAC or static automatically adds the ICMPv6 opening in pf."
+
+msgid "Règles pf supplémentaires (une par ligne)"
+msgstr "Additional pf rules (one per line)"
+
+msgid "pass in proto tcp to port 3900"
+msgstr "pass in proto tcp to port 3900"
+
+msgid "Utile pour exposer un service de jail derrière le"
+msgstr "Useful to expose a jail service behind the"
+
+msgid "généré, par exemple"
+msgstr "generated one, for example"
+
+msgid "pour Garage S3. Les règles sont ajoutées après les règles standard ; gardez-les explicites."
+msgstr "for Garage S3. Rules are added after the standard rules; keep them explicit."
+
+msgid "IPv4 :"
+msgstr "IPv4:"
+
+msgid "IPv6 :"
+msgstr "IPv6:"
+
+msgid "Appliquer maintenant"
+msgstr "Apply now"
+
+msgid "L'application immédiate modifie l'interface et les routes ; un changement d'adresse IP peut interrompre l'accès à l'UI. La configuration reste appliquée au prochain démarrage par"
+msgstr "Applying immediately modifies the interface and routes; an IP address change may interrupt access to the UI. The configuration is still applied on next boot by"
+
+msgid "Déconnexion"
+msgstr "Sign out"
+
+msgid "NAS ADMIN"
+msgstr "NAS ADMIN"
+
+msgid "Opérations"
+msgstr "Operations"
+
+msgid "Partages SMB"
+msgstr "SMB shares"
+
+msgid "Exports NFS"
+msgstr "NFS exports"
+
+msgid "VM bhyve"
+msgstr "bhyve VMs"
+
+msgid "Import / détection"
+msgstr "Import / detection"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Mises à jour A/B"
+msgstr "A/B updates"
+
+msgid "Configuration Samba"
+msgstr "Samba configuration"
+
+msgid "Réseau des jails"
+msgstr "Jails network"
+
+msgid "Configuration Bastille"
+msgstr "Bastille configuration"
+
+msgid "Configuration système"
+msgstr "System configuration"
+
+msgid "Télécharger la configuration"
+msgstr "Download configuration"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Choisir un répertoire"
+msgstr "Choose a directory"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "×"
+msgstr "×"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Choisir ce répertoire"
+msgstr "Choose this directory"
+
+msgid "Erreur : "
+msgstr "Error: "
+
+msgid "Aucun sous-répertoire."
+msgstr "No subdirectories."
+
+msgid "Pools — FreeBSDLeNAS"
+msgstr "Pools — FreeBSDLeNAS"
+
+msgid "Le pool"
+msgstr "The pool"
+
+msgid "est en état"
+msgstr "is in state"
+
+msgid ": consultez son statut ci-dessous."
+msgstr ": see its status below."
+
+msgid "Le pool déclaré"
+msgstr "The declared pool"
+
+msgid "n'est pas importé. Vérifiez les disques ou importez-le."
+msgstr "is not imported. Check the disks or import it."
+
+msgid "Créer un pool"
+msgstr "Create a pool"
+
+msgid "Un seul vdev par création. Seuls les disques"
+msgstr "One vdev per creation. Only disks"
+
+msgid "ou"
+msgstr "or"
+
+msgid "sont proposés."
+msgstr "are offered."
+
+msgid "Nom du pool (ex. zdata)"
+msgstr "Pool name (e.g. zdata)"
+
+msgid "STRIPE (1+ disque)"
+msgstr "STRIPE (1+ disk)"
+
+msgid "MIRROR (2+ disques)"
+msgstr "MIRROR (2+ disks)"
+
+msgid "RAID-Z1 (3+ disques)"
+msgstr "RAID-Z1 (3+ disks)"
+
+msgid "RAID-Z2 (4+ disques)"
+msgstr "RAID-Z2 (4+ disks)"
+
+msgid "RAID-Z3 (5+ disques)"
+msgstr "RAID-Z3 (5+ disks)"
+
+msgid "Vérifier et confirmer…"
+msgstr "Check and confirm…"
+
+msgid "cochez les disques"
+msgstr "check the disks"
+
+msgid "ici"
+msgstr "here"
+
+msgid "Utiliser"
+msgstr "Use"
+
+msgid "Aucun disque vide. Libérez un disque ou importez un pool existant."
+msgstr "No empty disks. Free up a disk or import an existing pool."
+
+msgid "Pools importés"
+msgstr "Imported pools"
+
+msgid "utilisé ·"
+msgstr "used ·"
+
+msgid "libre · mountpoint"
+msgstr "free · mountpoint"
+
+msgid "Alloué"
+msgstr "Allocated"
+
+msgid "Altroot"
+msgstr "Altroot"
+
+msgid "Lancer un scrub"
+msgstr "Start a scrub"
+
+msgid "Clear erreurs"
+msgstr "Clear errors"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "zpool status"
+msgstr "zpool status"
+
+msgid "Historique récent (80 dernières lignes)"
+msgstr "Recent history (last 80 lines)"
+
+msgid "Outils avancés (confirmation obligatoire)"
+msgstr "Advanced tools (confirmation required)"
+
+msgid "disque à mettre offline"
+msgstr "disk to take offline"
+
+msgid "Offline…"
+msgstr "Offline…"
+
+msgid "ancien disque"
+msgstr "old disk"
+
+msgid "nouveau disque"
+msgstr "new disk"
+
+msgid "Remplacer…"
+msgstr "Replace…"
+
+msgid "disques séparés par des virgules"
+msgstr "comma-separated disks"
+
+msgid "Ajouter un vdev…"
+msgstr "Add a vdev…"
+
+msgid "Exporter le pool…"
+msgstr "Export pool…"
+
+msgid "Pools déclarés dans la configuration"
+msgstr "Pools declared in the configuration"
+
+msgid "Datasets déclarés"
+msgstr "Declared datasets"
+
+msgid "importé"
+msgstr "imported"
+
+msgid "non importé"
+msgstr "not imported"
+
+msgid "Aucun pool déclaré dans config.json."
+msgstr "No pools declared in config.json."
+
+msgid "Un pool déclaré est réimporté et ses datasets remontés à chaque boot. Un pool exporté reste déclaré : il revient au prochain démarrage."
+msgstr "A declared pool is re-imported and its datasets mounted on every boot. An exported pool remains declared: it comes back on next boot."
+
+msgid "Configuration initiale — FreeBSDLeNAS"
+msgstr "Initial setup — FreeBSDLeNAS"
+
+msgid "Premier démarrage"
+msgstr "First boot"
+
+msgid "Aucune configuration trouvée. Le NAS fonctionne en DHCP avec uniquement SSH et l'interface d'administration actifs. Choisissez un mot de passe administrateur (8 caractères minimum) pour créer"
+msgstr "No configuration found. The NAS runs on DHCP with only SSH and the administration interface active. Choose an administrator password (8 characters minimum) to create"
+
+msgid "Mot de passe :"
+msgstr "Password:"
+
+msgid "Confirmation :"
+msgstr "Confirmation:"
+
+msgid "Enregistrer et redémarrer les services"
+msgstr "Save and restart services"
+
+msgid "Exports NFS — FreeBSDLeNAS"
+msgstr "NFS exports — FreeBSDLeNAS"
+
+msgid "Chemin"
+msgstr "Path"
+
+msgid "Clients"
+msgstr "Clients"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Aucun export NFS."
+msgstr "No NFS exports."
+
+msgid "Ajouter un export"
+msgstr "Add an export"
+
+msgid "NFSv3 : les exports sont générés dans"
+msgstr "NFSv3: exports are generated in"
+
+msgid "et appliqués au prochain démarrage des services NFS."
+msgstr "and applied on next start of the NFS services."
+
+msgid "Partages SMB — FreeBSDLeNAS"
+msgstr "SMB shares — FreeBSDLeNAS"
+
+msgid "Configuration globale Samba :"
+msgstr "Global Samba configuration:"
+
+msgid "réglages du service"
+msgstr "service settings"
+
+msgid "invité"
+msgstr "guest"
+
+msgid "ZFS ACL"
+msgstr "ZFS ACL"
+
+msgid "corbeille"
+msgstr "recycle bin"
+
+msgid "Apple"
+msgstr "Apple"
+
+msgid "Time Machine"
+msgstr "Time Machine"
+
+msgid "shadow copies"
+msgstr "shadow copies"
+
+msgid "Enregistrer ce partage"
+msgstr "Save this share"
+
+msgid "Supprimer ce partage"
+msgstr "Delete this share"
+
+msgid "Aucun partage SMB."
+msgstr "No SMB shares."
+
+msgid "Nouveau partage"
+msgstr "New share"
+
+msgid "Créer le partage"
+msgstr "Create share"
+
+msgid "Identité"
+msgstr "Identity"
+
+msgid "Commentaire"
+msgstr "Comment"
+
+msgid "Partage public"
+msgstr "Public share"
+
+msgid "Parcourable"
+msgstr "Browseable"
+
+msgid "Disponible"
+msgstr "Available"
+
+msgid "Lecture seule"
+msgstr "Read only"
+
+msgid "Accès invité"
+msgstr "Guest access"
+
+msgid "Invité uniquement"
+msgstr "Guest only"
+
+msgid "Énumération selon accès"
+msgstr "Access-based enumeration"
+
+msgid "Accès"
+msgstr "Access"
+
+msgid "Utilisateurs valides"
+msgstr "Valid users"
+
+msgid "alice bob"
+msgstr "alice bob"
+
+msgid "Utilisateurs invalides"
+msgstr "Invalid users"
+
+msgid "Liste lecture"
+msgstr "Read list"
+
+msgid "Liste écriture"
+msgstr "Write list"
+
+msgid "Administrateurs"
+msgstr "Administrators"
+
+msgid "Hôtes autorisés"
+msgstr "Allowed hosts"
+
+msgid "Hôtes refusés"
+msgstr "Denied hosts"
+
+msgid "Connexions max"
+msgstr "Max connections"
+
+msgid "Permissions"
+msgstr "Permissions"
+
+msgid "Force user"
+msgstr "Force user"
+
+msgid "Force group"
+msgstr "Force group"
+
+msgid "Create mask"
+msgstr "Create mask"
+
+msgid "Directory mask"
+msgstr "Directory mask"
+
+msgid "Hériter les permissions"
+msgstr "Inherit permissions"
+
+msgid "Hériter les ACL"
+msgstr "Inherit ACLs"
+
+msgid "Hériter le propriétaire"
+msgstr "Inherit owner"
+
+msgid "ACL ZFS natives"
+msgstr "Native ZFS ACLs"
+
+msgid "Fichiers"
+msgstr "Files"
+
+msgid "Afficher les fichiers cachés (dotfiles)"
+msgstr "Show hidden files (dotfiles)"
+
+msgid "Fichiers masqués"
+msgstr "Hidden files"
+
+msgid "Fichiers veto"
+msgstr "Veto files"
+
+msgid ".DS_Store/"
+msgstr ".DS_Store/"
+
+msgid "Supprimer les fichiers veto"
+msgstr "Delete veto files"
+
+msgid "Autoriser les liens larges"
+msgstr "Allow wide links"
+
+msgid "Stocker les attributs DOS"
+msgstr "Store DOS attributes"
+
+msgid "Corbeille (recycle)"
+msgstr "Recycle bin (recycle)"
+
+msgid "Activer la corbeille"
+msgstr "Enable recycle bin"
+
+msgid "Répertoire"
+msgstr "Directory"
+
+msgid "Conserver l'arborescence"
+msgstr "Preserve tree"
+
+msgid "Conserver les versions"
+msgstr "Keep versions"
+
+msgid "Mettre à jour la date"
+msgstr "Update date"
+
+msgid "Exclusions"
+msgstr "Exclusions"
+
+msgid "Apple / Time Machine"
+msgstr "Apple / Time Machine"
+
+msgid "Extensions Apple (fruit)"
+msgstr "Apple extensions (fruit)"
+
+msgid "Taille max Time Machine"
+msgstr "Max Time Machine size"
+
+msgid "1T"
+msgstr "1T"
+
+msgid "Métadonnées fruit"
+msgstr "Fruit metadata"
+
+msgid "stream"
+msgstr "stream"
+
+msgid "xattr"
+msgstr "xattr"
+
+msgid "netatalk"
+msgstr "netatalk"
+
+msgid "Ressources fruit"
+msgstr "Fruit resources"
+
+msgid "file"
+msgstr "file"
+
+msgid "Shadow copies (snapshots ZFS)"
+msgstr "Shadow copies (ZFS snapshots)"
+
+msgid "Activer shadow_copy2"
+msgstr "Enable shadow_copy2"
+
+msgid "Format des snapshots"
+msgstr "Snapshot format"
+
+msgid "auto-%Y-%m-%d-%H%M"
+msgstr "auto-%Y-%m-%d-%H%M"
+
+msgid "Le format doit correspondre aux noms de snapshots ZFS. Les snapshots sont lus dans"
+msgstr "The format must match ZFS snapshot names. Snapshots are read from"
+
+msgid "Options auxiliaires Samba (partage)"
+msgstr "Samba auxiliary options (share)"
+
+msgid "vfs objects = ..."
+msgstr "vfs objects = ..."
+
+msgid "Configuration Samba — FreeBSDLeNAS"
+msgstr "Samba configuration — FreeBSDLeNAS"
+
+msgid "Configuration générale Samba"
+msgstr "General Samba configuration"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Activer le serveur SMB"
+msgstr "Enable the SMB server"
+
+msgid "Le service est redémarré automatiquement après enregistrement."
+msgstr "The service is restarted automatically after saving."
+
+msgid "Groupe de travail"
+msgstr "Workgroup"
+
+msgid "WORKGROUP"
+msgstr "WORKGROUP"
+
+msgid "Nom NetBIOS"
+msgstr "NetBIOS name"
+
+msgid "NAS"
+msgstr "NAS"
+
+msgid "Description du serveur"
+msgstr "Server description"
+
+msgid "Compte invité"
+msgstr "Guest account"
+
+msgid "Découverte et protocoles"
+msgstr "Discovery and protocols"
+
+msgid "Maître navigateur local"
+msgstr "Local browser master"
+
+msgid "Maître de domaine"
+msgstr "Domain master"
+
+msgid "Maître préféré"
+msgstr "Preferred master"
+
+msgid "Serveur de temps SMB"
+msgstr "SMB time server"
+
+msgid "Support WINS"
+msgstr "WINS support"
+
+msgid "Serveur WINS"
+msgstr "WINS server"
+
+msgid "192.168.1.1 (vide si support WINS)"
+msgstr "192.168.1.1 (empty if WINS support)"
+
+msgid "Interfaces (séparées par des virgules)"
+msgstr "Interfaces (comma-separated)"
+
+msgid "em0, em1"
+msgstr "em0, em1"
+
+msgid "Écouter uniquement sur ces interfaces"
+msgstr "Listen only on these interfaces"
+
+msgid "Protocole minimum"
+msgstr "Minimum protocol"
+
+msgid "SMB 2.0.2"
+msgstr "SMB 2.0.2"
+
+msgid "SMB 2.1"
+msgstr "SMB 2.1"
+
+msgid "SMB 3.0"
+msgstr "SMB 3.0"
+
+msgid "SMB1 / NT1 (déconseillé)"
+msgstr "SMB1 / NT1 (not recommended)"
+
+msgid "Protocole maximum"
+msgstr "Maximum protocol"
+
+msgid "SMB 3.1.1"
+msgstr "SMB 3.1.1"
+
+msgid "SMB 3.1"
+msgstr "SMB 3.1"
+
+msgid "SMB 3.0.2"
+msgstr "SMB 3.0.2"
+
+msgid "Accès et fichiers"
+msgstr "Access and files"
+
+msgid "Mapping invité"
+msgstr "Guest mapping"
+
+msgid "Jamais"
+msgstr "Never"
+
+msgid "Utilisateur inconnu"
+msgstr "Unknown user"
+
+msgid "Mot de passe invalide"
+msgstr "Invalid password"
+
+msgid "Autoriser les mots de passe vides (déconseillé)"
+msgstr "Allow empty passwords (not recommended)"
+
+msgid "Extensions Unix"
+msgstr "Unix extensions"
+
+msgid "Support EA (attributs étendus)"
+msgstr "EA support (extended attributes)"
+
+msgid "Niveau de log"
+msgstr "Log level"
+
+msgid "Charset Unix"
+msgstr "Unix charset"
+
+msgid "UTF-8"
+msgstr "UTF-8"
+
+msgid "Charset DOS"
+msgstr "DOS charset"
+
+msgid "CP850"
+msgstr "CP850"
+
+msgid "Options auxiliaires Samba (global)"
+msgstr "Samba auxiliary options (global)"
+
+msgid "Une ligne « paramètre = valeur » par ligne. Sections et include interdits."
+msgstr "One \"parameter = value\" line per line. Sections and include are forbidden."
+
+msgid "server multi channel support = yes"
+msgstr "server multi channel support = yes"
+
+msgid "Enregistrer la configuration générale"
+msgstr "Save general configuration"
+
+msgid "Mises à jour A/B — FreeBSDLeNAS"
+msgstr "A/B updates — FreeBSDLeNAS"
+
+msgid "Slots :"
+msgstr "Slots:"
+
+msgid "Le slot actif est celui qui porte l'attribut GPT"
+msgstr "The active slot is the one carrying the GPT attribute"
+
+msgid "(respecté par gptboot en BIOS et gptboot.efi en UEFI). La config ("
+msgstr "(honored by gptboot in BIOS and gptboot.efi in UEFI). The config ("
+
+msgid ") est commune aux deux slots."
+msgstr ") is shared by both slots."
+
+msgid "Slots système"
+msgstr "System slots"
+
+msgid "Slot"
+msgstr "Slot"
+
+msgid "Périphérique"
+msgstr "Device"
+
+msgid "actif (bootme)"
+msgstr "active (bootme)"
+
+msgid "inactif"
+msgstr "inactive"
+
+msgid "Démarrer sur"
+msgstr "Boot on"
+
+msgid "Rollback : basculer sur l'autre slot"
+msgstr "Rollback: switch to the other slot"
+
+msgid "Écrire une image d'update sur le slot inactif"
+msgstr "Write an update image to the inactive slot"
+
+msgid "Image d'update sur le pool ("
+msgstr "Update image on the pool ("
+
+msgid ", fichier"
+msgstr ", file"
+
+msgid "/mnt/tank/data/FreeBSDLeNAS-15.2-RELEASE-1-amd64-pkgbase-slot.ufs.gz"
+msgstr "/mnt/tank/data/FreeBSDLeNAS-15.2-RELEASE-1-amd64-pkgbase-slot.ufs.gz"
+
+msgid "activer le nouveau slot après écriture (sinon bascule manuelle)"
+msgstr "activate the new slot after writing (otherwise switch manually)"
+
+msgid "Écrire sur le slot inactif"
+msgstr "Write to the inactive slot"
+
+msgid "L'image est vérifiée par sa somme SHA-256 ("
+msgstr "The image is verified by its SHA-256 checksum ("
+
+msgid "), écrite sur le slot inactif, montée en RO pour vérifier"
+msgstr "), written to the inactive slot, mounted RO for verification"
+
+msgid ", puis"
+msgstr ", then"
+
+msgid "bascule si « activer » est coché. Le slot actif n'est jamais modifié ; rollback = rebasculer"
+msgstr "switches if “activate” is checked. The active slot is never modified; rollback = switch back"
+
+msgid "SMART — FreeBSDLeNAS"
+msgstr "SMART — FreeBSDLeNAS"
+
+msgid "Surveillance SMART"
+msgstr "SMART monitoring"
+
+msgid "Dernier contrôle :"
+msgstr "Last check:"
+
+msgid "jamais"
+msgstr "never"
+
+msgid "Vérifier maintenant"
+msgstr "Check now"
+
+msgid "Alertes"
+msgstr "Alerts"
+
+msgid "Aucune alerte."
+msgstr "No alerts."
+
+msgid "Modèle"
+msgstr "Model"
+
+msgid "Série"
+msgstr "Serial"
+
+msgid "Santé"
+msgstr "Health"
+
+msgid "Compteurs"
+msgstr "Counters"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "SMART indisponible"
+msgstr "SMART unavailable"
+
+msgid "surveillance active"
+msgstr "monitoring enabled"
+
+msgid "Intervalle (heures)"
+msgstr "Interval (hours)"
+
+msgid "Température d'alerte (°C)"
+msgstr "Warning temperature (°C)"
+
+msgid "Température critique (°C)"
+msgstr "Critical temperature (°C)"
+
+msgid "Webhook (URL http/https, optionnel)"
+msgstr "Webhook (http/https URL, optional)"
+
+msgid "surveillance continue smartd (auto-tests + attributs)"
+msgstr "continuous smartd monitoring (self-tests + attributes)"
+
+msgid "Planification des auto-tests smartd"
+msgstr "smartd self-test schedule"
+
+msgid "S/../.././02|L/../../6/03"
+msgstr "S/../.././02|L/../../6/03"
+
+msgid "Tâche horaire"
+msgstr "Hourly task"
+
+msgid "; l'intervalle est appliqué par la commande. Les nouvelles alertes sont journalisées dans"
+msgstr "; the interval is enforced by the command. New alerts are logged in"
+
+msgid "et postées au webhook."
+msgstr "and posted to the webhook."
+
+msgid "Snapshots — FreeBSDLeNAS"
+msgstr "Snapshots — FreeBSDLeNAS"
+
+msgid "Snapshots automatiques"
+msgstr "Automatic snapshots"
+
+msgid "Intervalle"
+msgstr "Interval"
+
+msgid "Rétention"
+msgstr "Retention"
+
+msgid "h"
+msgstr "h"
+
+msgid "Aucune politique déclarée."
+msgstr "No policy declared."
+
+msgid "activer"
+msgstr "enable"
+
+msgid "intervalle (h, 24=quotidien)"
+msgstr "interval (h, 24=daily)"
+
+msgid "à conserver (ex. 30)"
+msgstr "to keep (e.g. 30)"
+
+msgid "préfixe (auto)"
+msgstr "prefix (auto)"
+
+msgid "; seuls les snapshots portant le préfixe sont élagués."
+msgstr "; only snapshots with the prefix are pruned."
+
+msgid "Créer un snapshot"
+msgstr "Create a snapshot"
+
+msgid "(volume)"
+msgstr "(volume)"
+
+msgid "nom du snapshot"
+msgstr "snapshot name"
+
+msgid "récursif"
+msgstr "recursive"
+
+msgid "Créer le snapshot"
+msgstr "Create the snapshot"
+
+msgid "Snapshot"
+msgstr "Snapshot"
+
+msgid "Utilisé"
+msgstr "Used"
+
+msgid "Référencé"
+msgstr "Referenced"
+
+msgid "Créé"
+msgstr "Created"
+
+msgid "Restaurer…"
+msgstr "Restore…"
+
+msgid "nom du clone"
+msgstr "clone name"
+
+msgid "Cloner"
+msgstr "Clone"
+
+msgid "État — FreeBSDLeNAS"
+msgstr "Status — FreeBSDLeNAS"
+
+msgid "État système"
+msgstr "System status"
+
+msgid "Hôte :"
+msgstr "Host:"
+
+msgid "— pool :"
+msgstr "— pool:"
+
+msgid "— jails :"
+msgstr "— jails:"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "VM bhyve — FreeBSDLeNAS"
+msgstr "bhyve VMs — FreeBSDLeNAS"
+
+msgid "bhyve indisponible sur cet hôte :"
+msgstr "bhyve unavailable on this host:"
+
+msgid ". La configuration reste persistée sur le dataset et sera utilisable sur une machine avec VT-x."
+msgstr ". The configuration remains persisted on the dataset and will be usable on a machine with VT-x."
+
+msgid "vm-bhyve stocke tout sous"
+msgstr "vm-bhyve stores everything under"
+
+msgid "(disques, configuration, ISO). Données conservées au reboot."
+msgstr "(disks, configuration, ISOs). Data preserved across reboots."
+
+msgid "Configuration vm-bhyve"
+msgstr "vm-bhyve configuration"
+
+msgid "activer les VM"
+msgstr "enable VMs"
+
+msgid "Switch"
+msgstr "Switch"
+
+msgid "Interface du switch"
+msgstr "Switch interface"
+
+msgid "— aucune —"
+msgstr "— none —"
+
+msgid "Le dataset doit être déclaré dans Stockage → Datasets. vm-bhyve y crée"
+msgstr "The dataset must be declared in Storage → Datasets. vm-bhyve creates"
+
+msgid "et un sous-dossier par VM."
+msgstr "and a subfolder per VM."
+
+msgid "VM déclarées"
+msgstr "Declared VMs"
+
+msgid "Mémoire"
+msgstr "Memory"
+
+msgid "Loader"
+msgstr "Loader"
+
+msgid "Autostart"
+msgstr "Autostart"
+
+msgid "non"
+msgstr "no"
+
+msgid "Aucune VM déclarée."
+msgstr "No VMs declared."
+
+msgid "Ajouter une VM"
+msgstr "Add a VM"
+
+msgid "2G"
+msgstr "2G"
+
+msgid "20G"
+msgstr "20G"
+
+msgid "uefi (bhyve-firmware)"
+msgstr "uefi (bhyve-firmware)"
+
+msgid "bhyveload (FreeBSD)"
+msgstr "bhyveload (FreeBSD)"
+
+msgid "grub"
+msgstr "grub"
+
+msgid "démarrer au boot"
+msgstr "start at boot"
+
+msgid "Créer la VM"
+msgstr "Create the VM"
+
+msgid "Le disque est un fichier sparse dans le dataset ; l'installation se fait ensuite par"
+msgstr "The disk is a sparse file in the dataset; installation is then done via"
+
+msgid "en SSH sur l'hôte (phase 1)."
+msgstr "over SSH on the host (phase 1)."
+
+msgid "État vm-bhyve"
+msgstr "vm-bhyve status"
+
+msgid "Volumes — FreeBSDLeNAS"
+msgstr "Volumes — FreeBSDLeNAS"
+
+msgid "Volumes (zvol)"
+msgstr "Volumes (zvol)"
+
+msgid "Créer un volume"
+msgstr "Create a volume"
+
+msgid "taille (ex. 100G)"
+msgstr "size (e.g. 100G)"
+
+msgid "blocksize (ex. 16K)"
+msgstr "blocksize (ex. 16K)"
+
+msgid "Créer le zvol"
+msgstr "Create the zvol"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Dispo"
+msgstr "Avail"
+
+msgid "Blocksize"
+msgstr "Blocksize"
+
+msgid "nom de pool invalide: %q"
+msgstr "invalid pool name: %q"
+
+msgid "pool déjà déclaré: %s"
+msgstr "pool already declared: %s"
+
+msgid "pool inconnu: %s"
+msgstr "unknown pool: %s"
+
+msgid "dataset invalide: %q (attendu %s/...)"
+msgstr "invalid dataset: %q (expected %s/...)"
+
+msgid "dataset déjà déclaré: %s"
+msgstr "dataset already declared: %s"
+
+msgid "nom et chemin requis"
+msgstr "name and path required"
+
+msgid "partage déjà déclaré: %s"
+msgstr "share already declared: %s"
+
+msgid "partage inconnu: %s"
+msgstr "unknown share: %s"
+
+msgid "chemin requis"
+msgstr "path required"
+
+msgid "export déjà déclaré: %s"
+msgstr "export already declared: %s"
+
+msgid "mounts: %w"
+msgstr "mounts: %w"
+
+msgid "mount ligne %d invalide: %q (source:target[:ro|rw])"
+msgstr "mount line %d invalid: %q (source:target[:ro|rw])"
+
+msgid "utiliser _method=PUT depuis un formulaire"
+msgstr "use _method=PUT from a form"
+
+msgid "champ config vide"
+msgstr "empty config field"
+
+msgid "JSON invalide"
+msgstr "invalid JSON"
+
+msgid "configuration déjà initialisée"
+msgstr "configuration already initialized"
+
+msgid "mot de passe trop court (8 caractères minimum)"
+msgstr "password too short (minimum 8 characters)"
+
+msgid "les mots de passe ne correspondent pas"
+msgstr "passwords do not match"
+
+msgid "utiliser _method=DELETE depuis un formulaire"
+msgstr "use _method=DELETE from a form"
+
+msgid "utiliser _method=PUT ou _method=DELETE"
+msgstr "use _method=PUT or _method=DELETE"
+
+msgid "GET /api/v1/session"
+msgstr "GET /api/v1/session"
+
+msgid "nom de compte invalide: %q"
+msgstr "invalid account name: %q"
+
+msgid "UID invalide"
+msgstr "invalid UID"
+
+msgid "GID invalide"
+msgstr "invalid GID"
+
+msgid "home requis"
+msgstr "home required"
+
+msgid "compte déjà déclaré: %s"
+msgstr "account already declared: %s"
+
+msgid "UID déjà utilisé: %d"
+msgstr "UID already in use: %d"
+
+msgid "renommage de compte non supporté"
+msgstr "account renaming not supported"
+
+msgid "compte inconnu: %s"
+msgstr "unknown account: %s"
+
+msgid "nom de groupe invalide"
+msgstr "invalid group name"
+
+msgid "les groupes principal et SFTP doivent être distincts"
+msgstr "primary and SFTP groups must be distinct"
+
+msgid "configuration enregistrée, mais application des comptes échouée: %w"
+msgstr "configuration saved, but account application failed: %w"
+
+msgid "confirmation requise"
+msgstr "confirmation required"
+
+msgid "service nas_bastille %s: %s: %w"
+msgstr "service nas_bastille %s: %s: %w"
+
+msgid "configuration enregistrée, mais sync Bastille échoué: %w"
+msgstr "configuration saved, but Bastille sync failed: %w"
+
+msgid "configuration enregistrée, mais service Bastille non redémarré: %w"
+msgstr "configuration saved, but Bastille service not restarted: %w"
+
+msgid "nom de dataset invalide: %q"
+msgstr "invalid dataset name: %q"
+
+msgid "mountpoint invalide: %q"
+msgstr "invalid mountpoint: %q"
+
+msgid "zfs create %s: %s: %w"
+msgstr "zfs create %s: %s: %w"
+
+msgid "montage %s: %s: %w"
+msgstr "mount %s: %s: %w"
+
+msgid "release requise"
+msgstr "release required"
+
+msgid "impossible de créer le job"
+msgstr "unable to create job"
+
+msgid "confirmation obligatoire: saisissez %s"
+msgstr "confirmation mandatory: type %s"
+
+msgid "%s: %w"
+msgstr "%s: %w"
+
+msgid "nom et release requis"
+msgstr "name and release required"
+
+msgid "jail déjà déclarée: %s"
+msgstr "jail already declared: %s"
+
+msgid "jail créée mais configuration non enregistrée: %w"
+msgstr "jail created but configuration not saved: %w"
+
+msgid "jail créée mais template échoué: %s: %w"
+msgstr "jail created but template failed: %s: %w"
+
+msgid "jail créée mais démarrage échoué: %s: %w"
+msgstr "jail created but startup failed: %s: %w"
+
+msgid "action inconnue: %q"
+msgstr "unknown action: %q"
+
+msgid "job inconnu"
+msgstr "unknown job"
+
+msgid "utiliser _method=PUT"
+msgstr "use _method=PUT"
+
+msgid "jail inconnue: %s"
+msgstr "unknown jail: %s"
+
+msgid "service"
+msgstr "service"
+
+msgid "pool"
+msgstr "pool"
+
+msgid "montages enregistrés ; redémarrez la jail pour les appliquer"
+msgstr "mounts saved; restart the jail to apply them"
+
+msgid "GitHub: %w"
+msgstr "GitHub: %w"
+
+msgid "GitHub: HTTP %d"
+msgstr "GitHub: HTTP %d"
+
+msgid "GitHub JSON: %w"
+msgstr "GitHub JSON: %w"
+
+msgid "catalogue GitHub vide"
+msgstr "empty GitHub catalog"
+
+msgid "argument invalide: %q (attendu CLE=valeur)"
+msgstr "invalid argument: %q (expected KEY=value)"
+
+msgid "argument dupliqué: %s"
+msgstr "duplicate argument: %s"
+
+msgid "confirmation obligatoire: un template exécute des commandes root"
+msgstr "confirmation mandatory: a template runs root commands"
+
+msgid "jail cible invalide: %q"
+msgstr "invalid target jail: %q"
+
+msgid "jail cible inconnue: %s"
+msgstr "unknown target jail: %s"
+
+msgid "template invalide: %q"
+msgstr "invalid template: %q"
+
+msgid "URL Git invalide: %q"
+msgstr "invalid Git URL: %q"
+
+msgid "sous-template invalide: %q"
+msgstr "invalid sub-template: %q"
+
+msgid "source inconnue: %q"
+msgstr "unknown source: %q"
+
+msgid "champ jobs requis"
+msgstr "jobs field required"
+
+msgid "jobs: %w"
+msgstr "jobs: %w"
+
+msgid "tâche déjà déclarée: %s"
+msgstr "task already declared: %s"
+
+msgid "tâche inconnue: %s"
+msgstr "unknown task: %s"
+
+msgid "utiliser _method=DELETE"
+msgstr "use _method=DELETE"
+
+msgid "chemin absolu requis: %q"
+msgstr "absolute path required: %q"
+
+msgid "chemin hors de %s refusé: %q"
+msgstr "path outside %s refused: %q"
+
+msgid "répertoire introuvable: %q"
+msgstr "directory not found: %q"
+
+msgid "lien symbolique hors de %s refusé: %q"
+msgstr "symlink outside %s refused: %q"
+
+msgid "lecture de %s impossible: %w"
+msgstr "unable to read %s: %w"
+
+msgid "cible déjà déclarée: %s"
+msgstr "target already declared: %s"
+
+msgid "zvol déjà utilisé par %s"
+msgstr "zvol already used by %s"
+
+msgid "zvol inexistant: %s"
+msgstr "nonexistent zvol: %s"
+
+msgid "cible inconnue: %s"
+msgstr "unknown target: %s"
+
+msgid "service ctld %s: %s: %w"
+msgstr "service ctld %s: %s: %w"
+
+msgid "chemin d'image invalide: %q (attendu sous /mnt)"
+msgstr "invalid image path: %q (expected under /mnt)"
+
+msgid "configuration enregistrée, mais Samba n'a pas redémarré: %w"
+msgstr "configuration saved, but Samba did not restart: %w"
+
+msgid "partage enregistré, mais Samba n'a pas redémarré: %w"
+msgstr "share saved, but Samba did not restart: %w"
+
+msgid "partage supprimé, mais Samba n'a pas redémarré: %w"
+msgstr "share deleted, but Samba did not restart: %w"
+
+msgid "VM déjà déclarée: %s"
+msgstr "VM already declared: %s"
+
+msgid "VM inconnue: %s"
+msgstr "unknown VM: %s"
+
+msgid "destruction refusée : confirm=true et confirmation=%q requis"
+msgstr "destruction refused: confirm=true and confirmation=%q required"
+
+msgid "action inconnue: %s"
+msgstr "unknown action: %s"
+
+msgid "compression invalide: %q"
+msgstr "invalid compression: %q"
+
+msgid "quota invalide: %q (ex. 100G ou none)"
+msgstr "invalid quota: %q (e.g. 100G or none)"
+
+msgid "%s attend on ou off"
+msgstr "%s expects on or off"
+
+msgid "mountpoint invalide: %q (attendu /mnt/..., none ou legacy)"
+msgstr "invalid mountpoint: %q (expected /mnt/..., none or legacy)"
+
+msgid "propriété non autorisée: %q"
+msgstr "unauthorized property: %q"
+
+msgid "%w : obtenez un jeton via /api/v1/storage/preview"
+msgstr "%w : obtain a token via /api/v1/storage/preview"
+
+msgid "%w : import -f via /api/v1/storage/preview"
+msgstr "%w : import -f via /api/v1/storage/preview"
+
+msgid "%w : action %s via /api/v1/storage/preview"
+msgstr "%w : action %s via /api/v1/storage/preview"
+
+msgid "mountpoint invalide: %q (attendu /mnt/...)"
+msgstr "invalid mountpoint: %q (expected /mnt/...)"
+
+msgid "quota invalide: %q (ex. 100G)"
+msgstr "invalid quota: %q (e.g. 100G)"
+
+msgid "nom de volume invalide: %q (attendu %s/...)"
+msgstr "invalid volume name: %q (expected %s/...)"
+
+msgid "taille de volume invalide: %q (ex. 100G)"
+msgstr "invalid volume size: %q (e.g. 100G)"
+
+msgid "blocksize invalide: %q (ex. 16K)"
+msgstr "invalid blocksize: %q (e.g. 16K)"
+
+msgid "nom de snapshot invalide: %q"
+msgstr "invalid snapshot name: %q"
+
+msgid "cible de clone invalide: %q"
+msgstr "invalid clone target: %q"
+
+msgid "dataset requis"
+msgstr "dataset required"
+
+msgid "dataset non déclaré dans storage.pools: %s"
+msgstr "dataset not declared in storage.pools: %s"
+
+msgid "jeton de session: %w"
+msgstr "session token: %w"
+
+msgid "configuration initiale requise"
+msgstr "initial configuration required"
+
+msgid "authentification requise"
+msgstr "authentication required"
+
+msgid "origine de la requête refusée"
+msgstr "request origin refused"
+
+msgid "trop de tentatives, réessayez plus tard"
+msgstr "too many attempts, try again later"
+
+msgid "identifiants invalides"
+msgstr "invalid credentials"
+
+msgid "mot de passe actuel incorrect"
+msgstr "current password incorrect"
+
+msgid "nouveau mot de passe trop court (8 caractères minimum)"
+msgstr "new password too short (minimum 8 characters)"
+
+msgid "Trop de tentatives. Réessayez dans quelques instants."
+msgstr "Too many attempts. Try again in a few moments."
+
+msgid "Mot de passe incorrect."
+msgstr "Incorrect password."
+
+msgid "Configuration Bastille enregistrée."
+msgstr "Bastille configuration saved."
+
+msgid "Catalogue rafraîchi."
+msgstr "Catalog refreshed."
+
+msgid "Configuration réseau enregistrée et jails redémarrées."
+msgstr "Network configuration saved and jails restarted."
+
+msgid "Opération appliquée."
+msgstr "Operation applied."
+
+msgid "Opération sur les releases appliquée."
+msgstr "Releases operation applied."
+
+msgid "nom de jail invalide"
+msgstr "invalid jail name"
+
+msgid "Jail inconnue : "
+msgstr "Unknown jail: "
+
+msgid "La jail n'est pas démarrée. Démarrez-la avant d'ouvrir une console."
+msgstr "The jail is not started. Start it before opening a console."
+
+msgid "ticket inconnu ou déjà utilisé"
+msgstr "unknown or already used ticket"
+
+msgid "ticket expiré"
+msgstr "expired ticket"
+
+msgid "ticket invalide pour cette session, cette jail ou cette IP"
+msgstr "invalid ticket for this session, this jail or this IP"
+
+msgid "confirmation requise pour ouvrir une console"
+msgstr "confirmation required to open a console"
+
+msgid "nom de jail invalide: %q"
+msgstr "invalid jail name: %q"
+
+msgid "la jail %s n'est pas démarrée"
+msgstr "jail %s is not started"
+
+msgid "impossible de générer le ticket console"
+msgstr "unable to generate console ticket"
+
+msgid "audit console indisponible: %w"
+msgstr "console audit unavailable: %w"
+
+msgid "jail %s non démarrée ou inconnue"
+msgstr "jail %s not started or unknown"
+
+msgid "démarrage de la console: %w"
+msgstr "console startup: %w"
+
+msgid "trop de consoles ouvertes (%d max)"
+msgstr "too many open consoles (%d max)"
+
+msgid "jail"
+msgstr "jail"
+
+msgid "session"
+msgstr "session"
+
+msgid "actif"
+msgstr "active"
+
+msgid "arrêté"
+msgstr "stopped"
+
+msgid "Cible enregistrée ; ctld redémarré."
+msgstr "Target saved; ctld restarted."
+
+msgid "Opération appliquée ; redémarrer pour booter sur le slot choisi."
+msgstr "Operation applied; reboot to boot from the chosen slot."
+
+msgid "Contrôle SMART exécuté."
+msgstr "SMART check completed."
+
+msgid "pas de configuration précédente: "
+msgstr "no previous configuration: "
+
+msgid "Configuration enregistrée. Appliquez-la maintenant ou redémarrez pour l'activer."
+msgstr "Configuration saved. Apply it now or reboot to activate it."
+
+msgid "Configuration réseau appliquée."
+msgstr "Network configuration applied."
+
+msgid "Tâche enregistrée ; /etc/cron.d/nas est régénéré."
+msgstr "Task saved; /etc/cron.d/nas is regenerated."
+
+msgid "Configuration Samba appliquée et service redémarré."
+msgstr "Samba configuration applied and service restarted."
+
+msgid "Comptes enregistrés et appliqués."
+msgstr "Accounts saved and applied."
+
+msgid "Export NFS appliqué."
+msgstr "NFS export applied."
+
+msgid "en"
+msgstr "in"
+
+msgid "vm-bhyve non configuré"
+msgstr "vm-bhyve not configured"
+
+msgid "déjà importé"
+msgstr "already imported"
+
+msgid "Partage SMB appliqué."
+msgstr "SMB share applied."
+
+msgid "service %s %s: %w"
+msgstr "service %s %s: %w"
+
+msgid "service %s %s: %s: %w"
+msgstr "service %s %s: %s: %w"
+
+msgid "option inconnue: %s"
+msgstr "unknown option: %s"
+
+msgid "%s invalide: %q"
+msgstr "invalid %s: %q"
+
+msgid "service samba_server %s: %w"
+msgstr "service samba_server %s: %w"
+
+msgid "service samba_server %s: %s: %w"
+msgstr "service samba_server %s: %s: %w"
+
+msgid "ouverture du journal d'audit: %w"
+msgstr "opening audit log: %w"
+
+msgid "écriture du journal d'audit: %w"
+msgstr "writing audit log: %w"
+
+msgid "sync du journal d'audit: %w"
+msgstr "syncing audit log: %w"
+
+msgid "volume utilisé par une cible iSCSI: %s"
+msgstr "volume used by an iSCSI target: %s"
+
+msgid "opération inconnue: %q"
+msgstr "unknown operation: %q"
+
+msgid "impossible de générer le jeton de confirmation"
+msgstr "unable to generate confirmation token"
+
+msgid "%w : jeton inconnu, expiré ou déjà utilisé"
+msgstr "%w : unknown, expired or already used token"
+
+msgid "jeton prévu pour %s, pas pour %s"
+msgstr "token intended for %s, not for %s"
+
+msgid "case de confirmation obligatoire"
+msgstr "confirmation checkbox required"
+
+msgid "saisissez exactement le nom de la cible pour confirmer: %s"
+msgstr "enter the exact target name to confirm: %s"
+
+msgid "audit obligatoire avant écriture: %w"
+msgstr "mandatory audit before write: %w"
+
+msgid "opération ZFS réussie mais configuration non persistée: %w"
+msgstr "ZFS operation succeeded but configuration not persisted: %w"
+
+msgid "opération réussie mais audit final en échec: %w"
+msgstr "operation succeeded but final audit failed: %w"
+
+msgid "confirmation opérateur obligatoire"
+msgstr "mandatory operator confirmation"
+

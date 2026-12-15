@@ -1,5 +1,5 @@
 {{define "bastille_job.html"}}<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Bastille — tâche en cours</title>
+<html lang="{{lang}}"><head><meta charset="utf-8"><title>{{t "Bastille — tâche en cours"}}</title>
 <style>
 body{font-family:sans-serif;font-size:14px;background:#eee;margin:12px}
 h1{font-size:20px;margin:6px 0 14px}nav a{margin-right:10px}
@@ -10,9 +10,9 @@ pre{white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:10px;min-
 </style></head>
 <body>
 {{template "shell" .}}
-<nav><a href="/bastille">Bastille</a> · <a href="/bastille/setup">Assistant</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a></nav>
-<h1>{{.Kind}} <span id="state" class="badge run">{{.Status}}</span></h1>
-<p class="muted">Job <code>{{.ID}}</code> — la sortie se met à jour automatiquement.</p>
+<nav><a href="/bastille">{{t "Bastille"}}</a> · <a href="/bastille/setup">{{t "Assistant"}}</a> · <a href="/bastille/jails">{{t "Jails"}}</a> · <a href="/bastille/templates">{{t "Templates"}}</a></nav>
+<h1>{{.Kind}} <span id="state" class="badge run">{{t .Status}}</span></h1>
+<p class="muted">{{t "Job"}} <code>{{.ID}}</code> {{t "— la sortie se met à jour automatiquement."}}</p>
 <pre id="out">{{.Output}}</pre>
 <p class="muted" id="done"></p>
 <script>
@@ -29,7 +29,7 @@ async function poll() {
     state.className = 'badge ' + (j.status === 'done' ? 'ok' : (j.status === 'error' ? 'err' : 'run'));
     if (j.error) out.textContent += '\n[ERREUR] ' + j.error;
     if (j.status === 'running') setTimeout(poll, 1500);
-    else document.getElementById('done').innerHTML = 'Terminé. <a href="/bastille">Retour à Bastille</a> · <a href="/bastille/jails">Jails</a> · <a href="/bastille/templates">Templates</a>';
+    else document.getElementById('done').innerHTML = '{{t "Terminé. <a href=\"/bastille\">Retour à Bastille</a> · <a href=\"/bastille/jails\">Jails</a> · <a href=\"/bastille/templates\">Templates</a>"}}';
   } catch (e) { setTimeout(poll, 3000); }
 }
 poll();

@@ -2,7 +2,6 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"regexp"
@@ -12,6 +11,7 @@ import (
 	"time"
 
 	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/bastille"
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 type templateCatalogCache struct {
@@ -43,11 +43,11 @@ func fetchRemoteCatalog() ([]bastille.TemplateInfo, error) {
 	req.Header.Set("User-Agent", "FreeBSDLeNAS")
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("GitHub: %w", err)
+		return nil, i18n.Errorf("GitHub: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GitHub: HTTP %d", resp.StatusCode)
+		return nil, i18n.Errorf("GitHub: HTTP %d", resp.StatusCode)
 	}
 	var tree struct {
 		Tree []struct {
@@ -56,7 +56,7 @@ func fetchRemoteCatalog() ([]bastille.TemplateInfo, error) {
 		} `json:"tree"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&tree); err != nil {
-		return nil, fmt.Errorf("GitHub JSON: %w", err)
+		return nil, i18n.Errorf("GitHub JSON: %w", err)
 	}
 	seen := map[string]bool{}
 	var items []bastille.TemplateInfo
@@ -80,7 +80,7 @@ func fetchRemoteCatalog() ([]bastille.TemplateInfo, error) {
 		}
 	}
 	if len(items) == 0 {
-		return nil, fmt.Errorf("catalogue GitHub vide")
+		return nil, i18n.Errorf("catalogue GitHub vide")
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].Name < items[j].Name })
 	templateCache.mu.Lock()
@@ -119,11 +119,11 @@ func parseTemplateArgs(raw string) ([]string, error) {
 			continue
 		}
 		if !templateArgRE.MatchString(line) {
-			return nil, fmt.Errorf("argument invalide: %q (attendu CLE=valeur)", line)
+			return nil, i18n.Errorf("argument invalide: %q (attendu CLE=valeur)", line)
 		}
 		key := strings.SplitN(line, "=", 2)[0]
 		if seen[key] {
-			return nil, fmt.Errorf("argument dupliqué: %s", key)
+			return nil, i18n.Errorf("argument dupliqué: %s", key)
 		}
 		seen[key] = true
 		out = append(out, line)
@@ -192,7 +192,7 @@ func apiBastilleTemplatesBootstrap(cfgPath string, jobs *jobManager) http.Handle
 			return m.BootstrapTemplate(bastille.CatalogURL, out)
 		})
 		if id == "" {
-			apiFail(w, r, isJSONRequest(r), "/bastille/templates", fmt.Errorf("impossible de créer le job"))
+			apiFail(w, r, isJSONRequest(r), "/bastille/templates", i18n.Errorf("impossible de créer le job"))
 			return
 		}
 		if isJSONRequest(r) {
@@ -211,7 +211,7 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 			return
 		}
 		if !v.Bool("confirm") {
-			apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("confirmation obligatoire: un template exécute des commandes root"))
+			apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("confirmation obligatoire: un template exécute des commandes root"))
 			return
 		}
 		c, err := loadConfig(cfgPath)
@@ -226,7 +226,7 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 		}
 		target := strings.TrimSpace(v.Get("target"))
 		if target == "" || !jailTargetRE.MatchString(target) {
-			apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("jail cible invalide: %q", target))
+			apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("jail cible invalide: %q", target))
 			return
 		}
 		jails, err := m.ListJails()
@@ -242,7 +242,7 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 			}
 		}
 		if !found {
-			apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("jail cible inconnue: %s", target))
+			apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("jail cible inconnue: %s", target))
 			return
 		}
 		args, err := parseTemplateArgs(v.Get("args"))
@@ -265,18 +265,18 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 		switch source {
 		case "catalog":
 			if !validTemplatePath(template) {
-				apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("template invalide: %q", template))
+				apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("template invalide: %q", template))
 				return
 			}
 			applyName = template
 		case "git":
 			if !gitURLRE.MatchString(gitURL) {
-				apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("URL Git invalide: %q", gitURL))
+				apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("URL Git invalide: %q", gitURL))
 				return
 			}
 			if subpath != "" {
 				if !validTemplatePath(subpath) {
-					apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("sous-template invalide: %q", subpath))
+					apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("sous-template invalide: %q", subpath))
 					return
 				}
 				applyName = subpath
@@ -284,7 +284,7 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 				applyName = gitURL
 			}
 		default:
-			apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("source inconnue: %q", source))
+			apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("source inconnue: %q", source))
 			return
 		}
 		id := jobs.Start("template "+applyName+" → "+target, func(out io.Writer) error {
@@ -310,7 +310,7 @@ func apiBastilleTemplatesApply(cfgPath string, jobs *jobManager) http.HandlerFun
 			return m.ApplyTemplateTo(target, applyName, args, out)
 		})
 		if id == "" {
-			apiFail(w, r, isJSON, "/bastille/templates", fmt.Errorf("impossible de créer le job"))
+			apiFail(w, r, isJSON, "/bastille/templates", i18n.Errorf("impossible de créer le job"))
 			return
 		}
 		if isJSON {

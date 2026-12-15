@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+
+	"github.com/Florian-Laluque/FreeBSDLeNAS/ui/internal/i18n"
 )
 
 func isJSONRequest(r *http.Request) bool {
@@ -21,12 +23,13 @@ func apiFailStatus(w http.ResponseWriter, r *http.Request, isJSON bool, back str
 	if errors.Is(err, errConfirmationRequired) {
 		code = http.StatusConflict
 	}
+	lang := langFromRequest(r)
 	if r.Method == http.MethodPost && !isJSON {
-		renderStatus(w, "error.html", struct {
+		renderStatus(w, r, "error.html", struct {
 			Message string
 			Back    string
-		}{Message: err.Error(), Back: back}, code)
+		}{Message: i18n.Localize(lang, err), Back: back}, code)
 		return
 	}
-	jsonError(w, err, code)
+	jsonError(w, errors.New(i18n.Localize(lang, err)), code)
 }
